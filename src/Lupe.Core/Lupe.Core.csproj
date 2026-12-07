@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ZXingCpp" Version="0.5.4" />
+    <PackageReference Include="ZXingCpp" Version="0.5.5" />
   </ItemGroup>
 
   <ItemGroup>
