@@ -108,6 +108,12 @@ public interface IGlobalHotkeyProvider
     /// <see cref="IGlobalHotkey.Error"/>). Wirft nicht wegen des Systems.
     /// </summary>
     IGlobalHotkey Register(Hotkey hotkey);
+
+    /// <summary>
+    /// <see cref="Register"/> kann lange warten, weil der Desktop erst den Benutzer fragt (Wayland-Portal, bis zu zwei
+    /// Minuten), und darf auf jedem Thread laufen: dann nicht auf dem Oberflächen-Thread aufrufen.
+    /// </summary>
+    bool RegistersSlowly => false;
 }
 
 /// <summary>Ein angemeldetes Tastenkürzel. Dispose meldet ab; danach kommt kein <see cref="Pressed"/> mehr.</summary>

@@ -40,7 +40,8 @@ public partial class ScreenPage : UserControl, IPage
         bool problem = _state.HotkeyError is not null && !_state.HotkeyOffInDemo;
         HotkeyWarning.IsVisible = problem;
         HotkeyWarningText.Text = problem ? _state.HotkeyError : "";
-        HotkeyNote.Text = _state.HotkeyOffInDemo ? Strings.Page_Screen_HotkeyOffInDemo : problem ? Strings.Page_Screen_HotkeyNotAvailableNow : Strings.Page_Screen_HotkeyFromAnyProgram;
+        HotkeyNote.Text = _state.HotkeyOffInDemo ? Strings.Page_Screen_HotkeyOffInDemo : problem ? Strings.Page_Screen_HotkeyNotAvailableNow
+            : _state.HotkeyActive ? Strings.Page_Screen_HotkeyFromAnyProgram : Strings.App_Main_StatusNotRegistered;
 
         var actions = settings.ScreenActions;
         var parts = new List<string>();

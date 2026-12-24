@@ -40,6 +40,9 @@ public sealed class LinuxHotkeys : IGlobalHotkeyProvider
         _ => NoSession,
     };
 
+    /// <summary>Das Portal wartet auf die Antwort des Benutzers, X11 antwortet sofort.</summary>
+    public bool RegistersSlowly => LinuxSession.Kind == SessionKind.Wayland;
+
     public IGlobalHotkey Register(Hotkey hotkey)
     {
         ArgumentNullException.ThrowIfNull(hotkey);

@@ -196,7 +196,7 @@ public partial class MainWindow : Window
             StatusCircle.SetResource(Border.BackgroundProperty, "AccentFillColorDefaultBrush");
             StatusGlyph.SetResource(TextBlock.ForegroundProperty, "TextOnAccentFillColorPrimaryBrush");
             StatusGlyph.Text = "\uE765";
-            ToolTip.SetTip(StatusCircle, string.Format(Strings.App_Main_StatusReadyTip, hotkey));
+            ToolTip.SetTip(StatusCircle, _state.HotkeyActive ? string.Format(Strings.App_Main_StatusReadyTip, hotkey) : Strings.Page_Settings_HotkeyNotRegistered);
             NavScreen.Badge = null;
             NavScreen.BadgeWarning = false;
         }

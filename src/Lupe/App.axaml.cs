@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Lupe.Core.Input;
 using Lupe.Core.Model;
 using Lupe.Core.Platform;
 using Lupe.Core.Resources;
@@ -25,7 +24,7 @@ public partial class App : Application
     private AppState? _state;
     private MainWindow? _window;
     private AppTray? _tray;
-    private IGlobalHotkey? _hotkey;
+    private readonly HotkeyRegistration _hotkey = new(action => Dispatcher.UIThread.Post(action));
     private ScreenScan? _scan;
     private bool _exiting;
     private bool _cleanedUp;
@@ -162,31 +161,16 @@ public partial class App : Application
     private void RegisterHotkey(Hotkey hotkey)
     {
         if (_state is null) return;
-        _hotkey?.Dispose();
-        _hotkey = null;
-        var label = HotkeyLabel(hotkey);
-        try
-        {
-            var registered = LupePlatform.Current.Hotkeys.Register(hotkey);
-            if (registered.IsRegistered)
-            {
-                registered.Pressed += (_, _) => Dispatcher.UIThread.Post(() => StartScreenScan(ScanOrigin.Hotkey));
-                _hotkey = registered;
-                _state.SetHotkeyStatus(true, null);
-            }
-            else
-            {
-                var error = registered.Error ?? string.Format(Strings.App_Hotkey_Unavailable, label);
-                registered.Dispose();
-                _state.SetHotkeyStatus(false, error);
-            }
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            _state.SetHotkeyStatus(false, string.Format(Strings.App_Hotkey_RegisterFailed, label, ex.Message));
-        }
+        var label = HotkeyRegistration.Label(hotkey);
         _tray?.SetScanLabel(string.Format(Strings.App_Tray_ScanWithHotkey, label));
-        _tray?.SetTooltip(_state.HotkeyError is null ? string.Format(Strings.App_Tray_TooltipReady, label) : Strings.App_Tray_TooltipNoHotkey);
+        _hotkey.Register(LupePlatform.Current.Hotkeys, hotkey, () => Dispatcher.UIThread.Post(() => StartScreenScan(ScanOrigin.Hotkey)),
+            (active, error) =>
+            {
+                _state?.SetHotkeyStatus(active, error);
+                _tray?.SetTooltip(active ? string.Format(Strings.App_Tray_TooltipReady, label)
+                    : error is null ? "Lupe" // wird noch angemeldet (Wayland)
+                    : Strings.App_Tray_TooltipNoHotkey);
+            });
     }
 
     private void OnSettingsChanged(LupeSettings old, LupeSettings now)
@@ -200,21 +184,11 @@ public partial class App : Application
     private void OnHotkeySuspendChanged(bool suspend)
     {
         if (_state is null || _options.Mode == AppMode.Demo || _exiting) return;
-        if (suspend)
-        {
-            _hotkey?.Dispose();
-            _hotkey = null;
-        }
-        else if (_hotkey is null) RegisterHotkey(_state.Settings.ScreenHotkey);
+        if (suspend) _hotkey.Release();
+        else if (!_hotkey.IsRegistered) RegisterHotkey(_state.Settings.ScreenHotkey);
     }
 
-    private string HotkeyLabel() => _state is null ? "" : HotkeyLabel(_state.Settings.ScreenHotkey);
-
-    private static string HotkeyLabel(Hotkey hotkey)
-    {
-        try { return HotkeyText.Format(hotkey); }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { return Strings.App_Hotkey_Fallback; }
-    }
+    private string HotkeyLabel() => _state is null ? "" : HotkeyRegistration.Label(_state.Settings.ScreenHotkey);
 
     // ================= Fehler und Aufräumen =================
 
@@ -230,8 +204,7 @@ public partial class App : Application
     {
         if (_cleanedUp) return;
         _cleanedUp = true;
-        _hotkey?.Dispose();
-        _hotkey = null;
+        _hotkey.Dispose();
         _tray?.Dispose();
         _tray = null;
         _state?.Dispose();

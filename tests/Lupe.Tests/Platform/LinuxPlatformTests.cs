@@ -554,7 +554,7 @@ public sealed class LinuxNoSessionTests
     [InlineData("wayland", "wayland-0", ":0", null, true)]
     [InlineData("wayland", "wayland-0", ":0", "x11", false)]    // erzwungenes X11: Fensterlage wie unter X11
     [InlineData("x11", null, ":0", null, false)]
-    public void Auswahl_als_Vollbild_genau_unter_Wayland(string type, string? wayland, string display, string? backend, bool expected)
+    public void Vollbild_Auswahl_und_langsames_Tastenkuerzel_genau_unter_Wayland(string type, string? wayland, string display, string? backend, bool expected)
     {
         var before = LinuxSession.Environment;
         LinuxSession.Environment = name => name switch
@@ -568,6 +568,7 @@ public sealed class LinuxNoSessionTests
         try
         {
             Assert.Equal(expected, new LinuxScreenCapture().OverlayFullScreen);
+            Assert.Equal(expected, new LinuxHotkeys().RegistersSlowly); // das Portal wartet auf den Benutzer
         }
         finally
         {
