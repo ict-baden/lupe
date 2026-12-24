@@ -114,6 +114,12 @@ public sealed class CommandLineLogicTests
             Assert.Contains($" {read} ", string.Format(Strings.App_Cli_NoImage, CommandLine.CommandName, "x.png"));
             var other = read == "read" ? " lesen " : " read ";
             Assert.DoesNotContain($"{CommandLine.CommandName}{other}", text);
+            // Optionen für „lesen“: im Aufruf und erklärt, der andere Name steht nur in der Liste der Zweitnamen
+            Assert.Contains($"[{(read == "read" ? "--with-file" : "--mit-datei")} | --json]", text);
+            Assert.Contains($"\n  {(read == "read" ? "--with-file" : "--mit-datei")} ", text.ReplaceLineEndings("\n"));
+            Assert.Contains("\n  --json ", text.ReplaceLineEndings("\n"));
+            Assert.Contains(read == "read" ? "--mit-datei" : "--with-file", text);
+            Assert.Contains("""{"file":…,"codes":[{"format":…,"text":…,"points":…}],"error":…}""", text);
         }
         finally
         {

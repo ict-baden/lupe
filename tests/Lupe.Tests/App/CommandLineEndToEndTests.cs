@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
+using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
 using Lupe.Core.Model;
 using Lupe.Tests.Decoding;
 using Lupe.Tests.TestSupport;
@@ -179,6 +181,87 @@ public sealed class CommandLineEndToEndTests : IDisposable
         Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
         var message = new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes, 3, bytes.Length - 3);
         Assert.Contains("„Prüfbericht ß.png“", message);
+    }
+
+    /// <summary>Was in der gewöhnlichen Ausgabe durch eine Pipe verloren ginge oder maskiert wäre.</summary>
+    private const string Difficult = "Größe „5“ 😀 \"x\" 中文\r\n10CH\u001D17";
+
+    [AppFact]
+    public async Task Json_ueber_eine_Pipe_drei_Bilder_drei_Zeilen()
+    {
+        var code = await _files.WriteAsync("Etikett Größe 😀.png", BitmapEncoder.PngEncoderId, null, DecodingImages.RenderQr(Difficult, "UTF-8"));
+        var empty = await _files.PngAsync("leer.png", DecodingImages.Solid(300, 300, 255));
+        var broken = _files.PathFor("kaputt.png");
+        await File.WriteAllTextAsync(broken, "kein Bild");
+
+        var r = AppExe.Run("read", code, empty, broken, "--json");
+
+        Assert.Equal(3, r.ExitCode);
+        var lines = r.Lines.Select(l => JsonDocument.Parse(l).RootElement).ToArray();
+        Assert.Equal([code, empty, broken], lines.Select(l => l.GetProperty("file").GetString()));
+        Assert.Equal([1, 0, 0], lines.Select(l => l.GetProperty("codes").GetArrayLength()));
+        Assert.Equal(Difficult, lines[0].GetProperty("codes")[0].GetProperty("text").GetString());
+        Assert.Equal([JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.String], lines.Select(l => l.GetProperty("error").ValueKind));
+        Assert.Contains("ließ sich nicht lesen", lines[2].GetProperty("error").GetString());
+    }
+
+    [AppFact]
+    public async Task Json_in_eine_Datei_ist_reines_ASCII_ohne_BOM()
+    {
+        // Mit BOM wäre die erste Zeile für manche Leser kein gültiges JSON
+        var image = await _files.WriteAsync("Größe.png", BitmapEncoder.PngEncoderId, null, DecodingImages.RenderQr(Difficult, "UTF-8"));
+        string output = _files.PathFor("codes.jsonl");
+
+        Assert.Equal(0, RedirectionTests.RunInCmd($"lesen \"{image}\" --json", $"> \"{output}\""));
+
+        var bytes = await File.ReadAllBytesAsync(output);
+        Assert.Equal((byte)'{', bytes[0]);
+        Assert.All(bytes, b => Assert.InRange(b, 0, 0x7E));
+        Assert.Equal(Difficult, JsonDocument.Parse(bytes).RootElement.GetProperty("codes")[0].GetProperty("text").GetString());
+    }
+
+    [AppFact]
+    public async Task Json_kommt_in_Windows_PowerShell_mit_ConvertFrom_Json_unveraendert_an()
+    {
+        var first = await _files.WriteAsync("Größe 1.png", BitmapEncoder.PngEncoderId, null, DecodingImages.RenderQr(Difficult, "UTF-8"));
+        await _files.PngAsync("Größe 2.png", TestCodes.Render("zwei"));
+        // Zurück als Base64, damit die Ausgabe von PowerShell selbst nichts verfälscht. Einfache Anführungszeichen im Pfad verdoppeln
+        static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+        var pattern = Path.Combine(Path.GetDirectoryName(first)!, "*.png");
+        var script = $"$r = @(& {Quote(AppExe.Path!)} read {Quote(pattern)} --json | ConvertFrom-Json); "
+            + "$t = @($r.Count) + @($r | ForEach-Object { $_.file; $_.codes[0].text }); "
+            + "$t | ForEach-Object { [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes([string]$_)) }";
+        var info = new ProcessStartInfo("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script))])
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+        };
+
+        using var process = Process.Start(info)!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        if (!process.WaitForExit(TimeSpan.FromSeconds(90)))
+        {
+            process.Kill(entireProcessTree: true);
+            Assert.Fail("PowerShell lief länger als 90 s.");
+        }
+
+        var values = (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(l => Encoding.Unicode.GetString(Convert.FromBase64String(l)));
+        Assert.Equal(["2", first, Difficult, _files.PathFor("Größe 2.png"), "zwei"], values);
+    }
+
+    [AppFact]
+    public async Task Mit_Datei_steht_der_Pfad_vor_jeder_Zeile()
+    {
+        var path = await _files.PngAsync("etikett.png", Label("https://example.org/1"));
+
+        var r = AppExe.Run("lesen", path, "--mit-datei");
+
+        Assert.Equal(0, r.ExitCode);
+        Assert.Equal(3, r.Lines.Length);
+        Assert.All(r.Lines, l => Assert.Equal((3, path), (l.Split('\t').Length, l.Split('\t')[0])));
+        Assert.Contains($"{path}\tEAN_13\t4012345000009", r.Lines);
     }
 
     /// <summary>Kopiert ein Bild an eine Stelle eines anderen (gleiches BGRA-Format).</summary>

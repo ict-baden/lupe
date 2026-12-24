@@ -78,6 +78,7 @@ internal static class CommandLine
     {
         var inputs = new List<string>();
         var formatArgs = new List<string>();
+        bool withFile = false, json = false;
         for (int i = 0; i < args.Length; i++)
         {
             var arg = args[i].Trim();
@@ -89,6 +90,8 @@ internal static class CommandLine
                 formatArgs.Add(args[++i]);
             }
             else if (arg.StartsWith("--format=", StringComparison.OrdinalIgnoreCase)) formatArgs.Add(arg["--format=".Length..]);
+            else if (arg.ToLowerInvariant() is "--with-file" or "--mit-datei") withFile = true;
+            else if (arg.Equals("--json", StringComparison.OrdinalIgnoreCase)) json = true;
             else if (arg.StartsWith("--", StringComparison.Ordinal)) throw new UsageException(string.Format(Strings.App_Cli_UnknownOption, arg));
             else inputs.Add(arg);
         }
@@ -96,6 +99,7 @@ internal static class CommandLine
 
         // Formate vor den Dateien prüfen: ein Tippfehler soll nicht erst nach dem Lesen vieler Bilder auffallen
         var formats = ResolveFormats(formatArgs);
+        if (json) ConsoleSession.OmitBom();
 
         using var cts = new CancellationTokenSource();
         ConsoleCancelEventHandler onCancel = (_, e) =>
@@ -112,15 +116,15 @@ internal static class CommandLine
             BarcodeDecoder? decoder = null;
             foreach (var input in inputs)
             {
-                foreach (var (path, problem) in Expand(input))
+                foreach (var (file, problem) in Expand(input))
                 {
                     cts.Token.ThrowIfCancellationRequested();
                     if (problem is not null)
                     {
-                        error.WriteLine(problem);
-                        failed = true;
+                        Failed(file, problem);
                         continue;
                     }
+                    var path = file!;
                     IReadOnlyList<DecodedCode> codes;
                     try
                     {
@@ -143,18 +147,26 @@ internal static class CommandLine
                     }
                     catch (Exception ex)
                     {
-                        error.WriteLine(string.Format(Strings.App_Cli_ReadFailed, path, ex.Message));
-                        failed = true;
+                        Failed(path, string.Format(Strings.App_Cli_ReadFailed, path, ex.Message));
                         continue;
                     }
                     // Ausgabe außerhalb: Bricht die Pipe ab (… | Select-Object -First 1), ist das kein Fehler dieses Bildes
-                    foreach (var code in codes) output.WriteLine(CodeLine.Format(code));
+                    if (json) output.WriteLine(JsonLine.Format(path, codes, error: null));
+                    else foreach (var code in codes) output.WriteLine(CodeLine.Format(code, withFile ? path : null));
                     if (codes.Count == 0) error.WriteLine(string.Format(Strings.App_Cli_NoCodeFound, IsPattern(input) ? Path.GetFileName(path) : input));
                     found += codes.Count;
                 }
             }
             output.Flush();
             return failed ? ExitError : found > 0 ? ExitFound : ExitNothing;
+
+            // Ein Muster ohne Treffer nennt kein Bild (file = null) und steht deshalb nur auf stderr
+            void Failed(string? file, string message)
+            {
+                error.WriteLine(message);
+                if (json && file is not null) output.WriteLine(JsonLine.Format(file, [], message));
+                failed = true;
+            }
         }
         finally
         {
@@ -187,25 +199,28 @@ internal static class CommandLine
         static string Simplify(string s) => new([.. s.ToUpperInvariant().Where(char.IsLetterOrDigit)]);
     }
 
-    /// <summary>Eine Angabe zu Dateien: Pfad, oder Platzhalter im Dateinamen (*.png). Fehlt etwas, kommt die Meldung statt des Pfads.</summary>
-    private static IEnumerable<(string Path, string? Problem)> Expand(string input)
+    /// <summary>
+    /// Eine Angabe zu Dateien: Pfad, oder Platzhalter im Dateinamen (*.png). Fehlt etwas, kommt eine Meldung dazu; der Pfad ist
+    /// dann der gemeinte, bei einem Muster ohne passende Datei null.
+    /// </summary>
+    private static IEnumerable<(string? File, string? Problem)> Expand(string input)
     {
         string full;
         try { full = Path.GetFullPath(Environment.ExpandEnvironmentVariables(input)); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            return [("", string.Format(Strings.App_Cli_InvalidPath, input))];
+            return [(input, string.Format(Strings.App_Cli_InvalidPath, input))];
         }
 
         var name = Path.GetFileName(full);
         if (!IsPattern(name))
-            return [File.Exists(full) ? (full, null) : ("", Directory.Exists(full) ? string.Format(Strings.App_Cli_IsFolder, input, Path.Combine(input, "*.png")) : string.Format(Strings.App_Cli_FileNotFound, input))];
+            return [File.Exists(full) ? (full, null) : (full, Directory.Exists(full) ? string.Format(Strings.App_Cli_IsFolder, input, Path.Combine(input, "*.png")) : string.Format(Strings.App_Cli_FileNotFound, input))];
 
         var folder = Path.GetDirectoryName(full);
-        if (folder is null || !Directory.Exists(folder)) return [("", string.Format(Strings.App_Cli_FolderNotFound, Path.GetDirectoryName(input)))];
+        if (folder is null || !Directory.Exists(folder)) return [(null, string.Format(Strings.App_Cli_FolderNotFound, Path.GetDirectoryName(input)))];
         var options = new EnumerationOptions { MatchType = MatchType.Simple, IgnoreInaccessible = true, RecurseSubdirectories = false };
         var files = Directory.GetFiles(folder, name, options).Order(StringComparer.OrdinalIgnoreCase).ToList();
-        return files.Count == 0 ? [("", string.Format(Strings.App_Cli_NoMatch, input))] : files.Select(f => (f, (string?)null));
+        return files.Count == 0 ? [(null, string.Format(Strings.App_Cli_NoMatch, input))] : files.Select(f => ((string?)f, (string?)null));
     }
 
     private static bool IsPattern(string input) => Path.GetFileName(input).IndexOfAny(['*', '?']) >= 0;
@@ -262,10 +277,17 @@ internal static class CommandLine
     private sealed class UsageException(string message) : Exception(message);
 }
 
-/// <summary>Eine Ausgabezeile von <c>lesen</c>: FORMAT, Tabulator, Inhalt mit maskierten Steuerzeichen.</summary>
+/// <summary>
+/// Eine Ausgabezeile von <c>lesen</c>: FORMAT, Tabulator, Inhalt mit maskierten Steuerzeichen; mit <c>--with-file</c> davor der
+/// Pfad des Bildes (ebenso maskiert) und ein Tabulator.
+/// </summary>
 internal static class CodeLine
 {
-    public static string Format(DecodedCode code) => $"{code.Format}\t{Escape(code.Text)}";
+    public static string Format(DecodedCode code, string? file = null)
+    {
+        var line = $"{code.Format}\t{Escape(code.Text)}";
+        return file is null ? line : $"{Escape(file)}\t{line}";
+    }
 
     /// <summary>
     /// Steuerzeichen so maskieren, dass jeder Code genau eine Zeile bleibt: \n, \r, \t und \xHH (auch C1-Steuerzeichen

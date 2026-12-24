@@ -7,6 +7,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 ### Added
 - Every release file has a build attestation from GitHub: `gh attestation verify <file> -R ict-baden/lupe` checks that the workflow of this repository built it, and from which commit ([Installation › Checksum and origin](https://github.com/ict-baden/lupe/blob/main/docs/installation.md#checksum-and-origin)). The files are still not code-signed.
 - *Settings › On a detected code › GS1 separator*: a character that is typed in place of the group separator in GS1 codes, e.g. `|` – so batch and expiry date stay apart in the target field (`10CH-4711|17271231`). Default: leave it out, as before. The clipboard, the history and links keep the original; in the settings file: `TypeGroupSeparator` ([Settings](https://github.com/ict-baden/lupe/blob/main/docs/settings.md#on-a-detected-code)).
+- Command line: `read --with-file` puts the path of the image in front of every line, and `read --json` prints one line of JSON per image, with its codes, their position and the error if it could not be read. JSON arrives unchanged through every console code page and pipe. Without these options, the output is the same as before ([Command line](https://github.com/ict-baden/lupe/blob/main/docs/command-line.md#json)).
 - Screen scan without a mouse: in the selection, <kbd>Enter</kbd> or <kbd>Space</kbd> takes the whole monitor under the mouse pointer, like a click without dragging, or the main monitor if the mouse has not been used.
 
 ### Changed

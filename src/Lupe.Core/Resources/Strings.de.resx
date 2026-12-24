@@ -80,6 +80,7 @@ Aufruf:
   {3}
       Oberfläche starten
   {3} lesen &lt;bild&gt; [&lt;bild&gt; …] [--format &lt;format&gt;]
+      [--mit-datei | --json]
   {3} --hintergrund
       nur im Infobereich starten (für den Autostart)
   {3} --bildschirm
@@ -95,7 +96,7 @@ Aufruf:
   {3} --info
       Version, Lizenz, Webseite, Impressum, Datenschutz
       und Support
-Englische Namen gehen ebenso: read, --background, --screen, --help, --theme light|dark|both.
+Englische Namen gehen ebenso: read, --background, --screen, --help, --with-file, --theme light|dark|both.
 
 Bildschirm-Scan: {1} (Standard, in den Einstellungen änderbar) liest einen
 Ausschnitt des Bildschirms – aus jedem Programm, solange Lupe läuft.
@@ -115,6 +116,10 @@ Optionen für „lesen“:
   --format &lt;format&gt;   nur diese Formate suchen (mehrfach oder mit Komma getrennt),
                       z. B. --format QR_CODE,EAN_13 (auch kurz: qr, ean13).
                       Ohne Angabe: alle.
+  --mit-datei         vor jede Zeile den Pfad des Bildes und einen Tabulator setzen
+  --json              je Bild eine Zeile JSON, auch ohne Code oder wenn es sich
+                      nicht lesen ließ („error“):
+                      {{"file":…,"codes":[{{"format":…,"text":…,"points":…}}],"error":…}}
 Formate: {2}
 
 Exitcodes:
@@ -199,7 +204,7 @@ Lupe.exe ist ein Fensterprogramm; damit die Eingabeaufforderung auf das Ende war
   Lupe.exe lesen … | Out-Default      (PowerShell)
 Mit Umleitung (&gt; codes.txt) ohne „start“ aufrufen – „start“ gibt die Umleitung nicht
 an Lupe weiter, die Datei bliebe leer. In .cmd-Dateien wartet cmd von selbst.
-In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
+In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM (--json: ASCII).</value>
   </data>
   <data name="App_Code_Copy" xml:space="preserve">
     <value>Kopieren</value>

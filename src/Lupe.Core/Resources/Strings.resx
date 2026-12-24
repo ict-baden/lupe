@@ -91,6 +91,7 @@ Usage:
   {3}
       start the user interface
   {3} read &lt;image&gt; [&lt;image&gt; …] [--format &lt;format&gt;]
+      [--with-file | --json]
   {3} --background
       start in the notification area only (for autostart)
   {3} --screen
@@ -106,7 +107,7 @@ Usage:
   {3} --info
       version, licence, website, legal notice (Impressum),
       privacy and support
-German names work as well: lesen, --hintergrund, --bildschirm, --hilfe, --theme hell|dunkel|beide.
+German names work as well: lesen, --hintergrund, --bildschirm, --hilfe, --mit-datei, --theme hell|dunkel|beide.
 
 Screen scan: {1} (default, can be changed in the settings) reads a region
 of the screen – from any program, as long as Lupe is running.
@@ -126,6 +127,10 @@ Options for "read":
   --format &lt;format&gt;   only look for these formats (repeat or separate with commas),
                       e.g. --format QR_CODE,EAN_13 (also short: qr, ean13).
                       Default: all.
+  --with-file         put the path of the image and a tab in front of each line
+  --json              one line of JSON per image, also without a code or if it
+                      could not be read ("error"):
+                      {{"file":…,"codes":[{{"format":…,"text":…,"points":…}}],"error":…}}
 Formats: {2}
 
 Exit codes:
@@ -225,7 +230,7 @@ Lupe.exe is a GUI program; to make the command prompt wait for it to finish:
   Lupe.exe read … | Out-Default      (PowerShell)
 With redirection (&gt; codes.txt), call it without "start" – "start" does not pass the
 redirection on to Lupe, the file would stay empty. In .cmd files cmd waits by itself.
-Redirected into a file from cmd, the output is UTF-8 with BOM.</value>
+Redirected into a file from cmd, the output is UTF-8 with BOM (--json: ASCII).</value>
     <comment>Inserted at the end of App_Cli_Help on Windows only (starts with an empty line). start /wait, Out-Default and cmd are commands, do not translate.</comment>
   </data>
   <data name="App_Code_Copy" xml:space="preserve">

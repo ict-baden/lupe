@@ -2,15 +2,15 @@
 
 # Command line
 
-The same `Lupe.exe` that opens the window also reads image files without one: given the command `read`, it prints one line per code and ends with an exit code – for scripts, scheduled tasks and folders full of scans. Messages follow the interface language (English, German, Spanish, French or Chinese – the system language or `LUPE_LANGUAGE`); the output lines (`FORMAT<Tab>content`) are the same in every language. On Linux the command is `lupe` (the `.deb` and `install.sh` create it), on macOS `/Applications/Lupe.app/Contents/MacOS/Lupe` – see [Linux and macOS](#linux-and-macos).
+The same `Lupe.exe` that opens the window also reads image files without one: given the command `read`, it prints one line per code – or, with `--json`, one per image – and ends with an exit code, for scripts, scheduled tasks and folders full of scans. Messages follow the interface language (English, German, Spanish, French or Chinese – the system language or `LUPE_LANGUAGE`); the output lines (`FORMAT<Tab>content`, the JSON field names) are the same in every language. On Linux the command is `lupe` (the `.deb` and `install.sh` create it), on macOS `/Applications/Lupe.app/Contents/MacOS/Lupe` – see [Linux and macOS](#linux-and-macos).
 
-**Contents:** [Overview](#overview) · [read](#read) · [Output](#output) · [Messages and exit codes](#messages-and-exit-codes) · [Waiting for the end](#waiting-for-the-end) · [Examples](#examples) · [Encoding](#encoding) · [Linux and macOS](#linux-and-macos) · [Start switches](#start-switches)
+**Contents:** [Overview](#overview) · [read](#read) · [Output](#output) · [JSON](#json) · [Messages and exit codes](#messages-and-exit-codes) · [Waiting for the end](#waiting-for-the-end) · [Examples](#examples) · [Encoding](#encoding) · [Linux and macOS](#linux-and-macos) · [Start switches](#start-switches)
 
 ## Overview
 
 ```text
 Lupe.exe                              start the window
-Lupe.exe read <image> [<image> …] [--format <format>]
+Lupe.exe read <image> [<image> …] [--format <format>] [--with-file | --json]
 Lupe.exe --background                 start in the notification area only (for autostart)
 Lupe.exe --screen                     scan a part of the screen right away (for a desktop shortcut)
 Lupe.exe --demo                       window with demo camera and sample history
@@ -18,7 +18,7 @@ Lupe.exe --screenshots <folder> [--theme light|dark|both]
 Lupe.exe --help                       help (also -h, -?, /?, /h, help)
 ```
 
-The German names work as well and are the ones the German interface shows: `lesen` for `read`, `--hilfe` for `--help`, `--hintergrund` for `--background` (the autostart entry uses it), `--bildschirm` for `--screen`, and the theme values `hell`, `dunkel`, `beide`. `--version` prints the version (for bug reports), `--info` the version, licence, website, legal notice (Impressum), privacy and support links. Commands and options are not case-sensitive. An unknown command or option ends with an error message and exit code 3, for example:
+The German names work as well and are the ones the German interface shows: `lesen` for `read`, `--hilfe` for `--help`, `--hintergrund` for `--background` (the autostart entry uses it), `--bildschirm` for `--screen`, `--mit-datei` for `--with-file`, and the theme values `hell`, `dunkel`, `beide`. `--version` prints the version (for bug reports), `--info` the version, licence, website, legal notice (Impressum), privacy and support links. Commands and options are not case-sensitive. An unknown command or option ends with an error message and exit code 3, for example:
 
 ```text
 Error: Unknown command “frobnicate”.
@@ -33,6 +33,7 @@ The command line works on its own: it does not need a running Lupe, does not tou
 Lupe.exe read label.png
 Lupe.exe read C:\Scans\*.jpg D:\Inbox\delivery-note.png
 Lupe.exe read C:\Scans\*.png --format QR_CODE,EAN_13
+Lupe.exe read C:\Scans\*.png --json
 ```
 
 **Images.** Any number of files. Each is read like on the page *File*: PNG, JPEG, BMP, GIF, TIFF, ICO, JPEG XR and, with the matching Windows extension, WebP, HEIC/HEIF, AVIF and JPEG XL – see [How it works › Image files](how-it-works.md#image-files).
@@ -50,6 +51,10 @@ Help: Lupe.exe --help
 
 Without `--format`, all formats are searched. The format selection in the app's settings does not apply here.
 
+**`--with-file`** – puts the full path of the image and a tab in front of every line, see [Output](#output).
+
+**`--json`** – prints one JSON object per image instead, see [JSON](#json). If both are given, `--json` counts; the path is in there anyway.
+
 **Search.** Every image gets the thorough search of the app – stage 2 if stage 1 finds nothing, on all cores ([details](how-it-works.md#decoding)). <kbd>Ctrl</kbd>+<kbd>C</kbd> cancels cleanly with *Cancelled.* and exit code 3.
 
 ## Output
@@ -64,9 +69,33 @@ DATA_MATRIX	SN:LUP-000815;LOT:2610A
 ```
 
 - **Per image**, codes come in reading order – top to bottom, left to right – and each content appears once per format. Images are processed in the order given; a pattern expands alphabetically.
-- **No file name** in the line. If you need to know which image a code came from, call `read` once per image – see [Examples](#examples).
+- **Which image?** With `--with-file`, every line starts with the full path of the image and a tab – three fields: `C:\Scans\label.png<Tab>QR_CODE<Tab>https://example.org`. Control characters in the path (possible on Linux and macOS) are escaped like those in the content. Images without a code still only appear on stderr.
 - **Control characters** are escaped so that each code stays on one line: `\n` (line feed), `\r`, `\t` (tab) and `\xHH` for the others, including the C1 range U+0080–U+009F – e.g. `\x1D`, the group separator in GS1 codes, or `\x85` (NEL). Line and paragraph separators (U+2028, U+2029) and the characters that change the writing direction in a terminal (U+200E, U+200F, U+061C, U+202A–U+202E, U+2066–U+2069) appear as `\uXXXX`. A backslash in the content stays as it is, so Wi-Fi codes like `WIFI:S:Netz\;…` and paths remain readable.
 - **Hints and errors** go to **stderr**, so stdout can be processed as it is.
+
+## JSON
+
+With `--json`, `read` prints exactly one line per image, each a complete JSON object ([JSON Lines](https://jsonlines.org/)), in the order of the images – also for an image without a code and for one that is missing or could not be read:
+
+```json
+{"file":"C:\\Scans\\a.png","codes":[{"format":"QR_CODE","text":"https://example.org/a1","points":[[24,24],[198,24],[198,198],[24,198]]}],"error":null}
+{"file":"C:\\Scans\\empty.png","codes":[],"error":null}
+{"file":"C:\\Scans\\missing.png","codes":[],"error":"File not found: C:\\Scans\\missing.png"}
+```
+
+| Field | Content |
+|---|---|
+| `file` | full path of the image |
+| `codes` | the codes in reading order, empty if there are none |
+| `codes[].format` | the format name as in `--format` |
+| `codes[].text` | the content, complete and unchanged – nothing is escaped beyond JSON's own rules |
+| `codes[].points` | where the code is, as `[x, y]` in whole pixels from the top left: the four corners clockwise from the top left for 2D codes, the two ends of the read line for barcodes. They refer to the picture as Lupe reads it – turned as its EXIF data says, and reduced if it has more than 40 megapixels. |
+| `error` | `null`, or why the image could not be read – the same message as on stderr, in the interface language. To tell errors apart from *no code found*, check for `null`, not for the text. |
+
+- **Characters outside ASCII** are written as `\uXXXX`. The output therefore survives every console code page and every pipe, unlike the normal one (see [Encoding](#encoding)); a JSON reader turns them back into the original. Redirected into a file, it has no byte order mark.
+- **Only on stderr:** a pattern that matches no file, because there is no image to name, and a recognition that cannot be loaded (`LUP-0001`).
+- Messages on stderr and the **exit codes** are the same as without the option.
+- The field names are part of the command line that later 1.x versions keep. New fields may be added, so ignore the ones you do not know.
 
 ## Messages and exit codes
 
@@ -112,6 +141,17 @@ On stderr, one line each:
 "C:\Program Files\Lupe\Lupe.exe" read C:\Scans\*.jpg --format QR_CODE > codes.txt
 ```
 
+**Rename scans after their barcode** – PowerShell; images without exactly one Code 128 keep their name, and characters that are not allowed in file names become `_`:
+
+```powershell
+& "C:\Program Files\Lupe\Lupe.exe" read C:\Scans\*.png --format CODE_128 --json | ConvertFrom-Json |
+  Where-Object { $_.codes.Count -eq 1 } |
+  ForEach-Object {
+    $name = $_.codes[0].text -replace '[\\/:*?"<>|\x00-\x1F]', '_'
+    Rename-Item -LiteralPath $_.file -NewName "$name.png"
+  }
+```
+
 **One result file per image** – a `.cmd` file that writes `scan-01.txt` next to `scan-01.png` and so on. An image without a code gives an empty file; the hint goes to the console:
 
 ```bat
@@ -138,12 +178,12 @@ Lupe chooses the encoding per destination, separately for stdout and stderr, so 
 | Output goes to | Encoding |
 |---|---|
 | a console window | Unicode, without changing the console's code page |
-| a file | UTF-8 (`> codes.txt`, `>> codes.txt`, `2> errors.txt`); a byte order mark only if the file is still empty when the first line is written – so appending and `> log.txt 2>&1` stay clean, and a file nothing was written to stays empty |
+| a file | UTF-8 (`> codes.txt`, `>> codes.txt`, `2> errors.txt`); a byte order mark only if the file is still empty when the first line is written – so appending and `> log.txt 2>&1` stay clean, and a file nothing was written to stays empty. With `--json` plain ASCII without a byte order mark |
 | a pipe | the code page of the calling console (`\| more`, `$x = & Lupe.exe …`): UTF-8 if it is set to 65001, otherwise that code page (usually OEM 437 or 850). Typographic characters are replaced by similar ASCII ones (`„“` → `"`, `–` → `-`, `…` → `...`), anything else the code page lacks by `?` |
 
 Known pitfalls:
 
-- **A pipe can lose characters.** Content outside the console's code page – Chinese text, emoji, many symbols – arrives as `?`. Redirect into a file for lossless UTF-8, or switch the console to UTF-8 first (`chcp 65001`).
+- **A pipe can lose characters.** Content outside the console's code page – Chinese text, emoji, many symbols – arrives as `?`. Use [`--json`](#json), redirect into a file for lossless UTF-8, or switch the console to UTF-8 first (`chcp 65001`).
 - **PowerShell 7.4 and later** pass the bytes of `& Lupe.exe … > codes.txt` through unchanged. With an OEM console the file then contains OEM text. Use the redirection of cmd (e.g. in a `.cmd` file), or set `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first.
 - **`> NUL` does not silence Lupe.** The NUL device looks like a console, so the output still appears in the console window.
 

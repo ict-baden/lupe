@@ -67,11 +67,9 @@ What Lupe cannot do, what was not tested the way it will be used, and the pitfal
 ## Command line
 
 - **A Windows program:** command prompts do not wait for it unless you use `start /wait` or `| Out-Default` – and `start /wait` together with `> file` leaves the file empty ([details](command-line.md#waiting-for-the-end)).
-- **Pipes use the console's code page.** Characters outside it are replaced; redirect into a file for lossless UTF-8.
+- **Pipes use the console's code page.** Characters outside it are replaced; use `--json` or redirect into a file for lossless UTF-8.
 - **PowerShell 7.4+** writes the console's code page into files with `> codes.txt`; use a `.cmd` file or set `[Console]::OutputEncoding` first.
 - **`> NUL`** does not silence the output.
-- **No file name in the output lines** – call `read` once per image if you need it ([example](command-line.md#examples)).
-
 
 ## Linux and macOS
 

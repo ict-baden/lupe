@@ -116,7 +116,7 @@
   </tr>
   <tr>
     <td valign="top"><b>Runs in the notification area</b><br>Closing the window keeps Lupe and its shortcut running; optionally it starts with Windows. One Lupe per Windows session</td>
-    <td valign="top"><b>Command line</b><br><code>Lupe.exe read C:\Scans\*.png</code> prints one line per code, <code>FORMAT⇥content</code>, with exit codes 0, 1 and 3 for scripts</td>
+    <td valign="top"><b>Command line</b><br><code>Lupe.exe read C:\Scans\*.png</code> prints one line per code, <code>FORMAT⇥content</code>, with exit codes 0, 1 and 3 for scripts; <code>--with-file</code> adds the image, <code>--json</code> prints JSON</td>
   </tr>
 </table>
 
@@ -188,7 +188,7 @@ DATA_MATRIX	SN:LUP-000815;LOT:2610A
 | `1` | no code found |
 | `3` | error – an image is missing or unreadable, wrong call, cancelled – even if other images had codes |
 
-Wildcards, `--format`, encoding and why a command prompt needs `start /wait`: **[Command line →](docs/command-line.md)**
+`--with-file` puts the path of the image in front of each line, `--json` prints one line of JSON per image. Wildcards, `--format`, encoding and why a command prompt needs `start /wait`: **[Command line →](docs/command-line.md)**
 
 ## Supported formats
 
@@ -253,7 +253,7 @@ Lupe is a rewrite of the earlier internal Barcode-Reader (.NET Framework 4.5.2, 
     <td valign="top"><a href="docs/link-rules.md"><b>Link rules</b></a><br><sub>Pattern and prefix, the three ways a link is built, examples, and the safety checks</sub></td>
   </tr>
   <tr>
-    <td valign="top"><a href="docs/command-line.md"><b>Command line</b></a><br><sub>Reading images with <code>read</code>, choosing formats, output and exit codes, encoding, waiting with <code>start /wait</code>, Linux and macOS, <code>--version</code> and <code>--info</code>, start switches</sub></td>
+    <td valign="top"><a href="docs/command-line.md"><b>Command line</b></a><br><sub>Reading images with <code>read</code>, choosing formats, output, JSON and exit codes, encoding, waiting with <code>start /wait</code>, Linux and macOS, <code>--version</code> and <code>--info</code>, start switches</sub></td>
     <td valign="top"><a href="docs/how-it-works.md"><b>How it works</b></a><br><sub>Decoding stages, live vs. thorough search, phantom-code protection, screen capture and DPI, typing, camera</sub></td>
   </tr>
   <tr>
@@ -273,7 +273,7 @@ Lupe is a rewrite of the earlier internal Barcode-Reader (.NET Framework 4.5.2, 
 - **Windows protects elevated windows.** Lupe cannot type into a program that runs as administrator unless Lupe runs as administrator too. It detects this, types nothing and says so in the result notification.
 - **Control characters are not typed.** For the group separator in GS1 codes, *Settings › GS1 separator* can type another character in its place, e.g. `|`; without that, Lupe says that it is missing. The command line shows it as `\x1D`.
 - **MaxiCode** is only found in clean, upright images.
-- **Command line into a pipe** uses the console's code page; characters outside it are replaced. Redirect into a file for lossless UTF-8.
+- **Command line into a pipe** uses the console's code page; characters outside it are replaced. Use `--json` or redirect into a file for lossless UTF-8.
 - **Wayland goes through the desktop portals.** The screen scan, typing and the shortcut ask for permission there, and not every desktop offers every portal; Lupe cannot see which window is in front. Details: [Limitations › Linux and macOS](docs/limitations.md#linux-and-macos).
 - **Not code-signed yet.** SmartScreen may warn; macOS Gatekeeper asks once.
 - **Licence: MIT.** Lupe is under the [MIT licence](LICENSE), like all software of ICT Baden GmbH. The licences of the bundled third-party components (zxing-cpp with libzint and libzueci, Avalonia, SkiaSharp and HarfBuzzSharp with the libraries compiled into them, ANGLE, MicroCom, C#/WinRT, the Windows SDK projection, .NET and more) are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), which ships in every package and opens from *About › Recognition and user interface › License texts*.

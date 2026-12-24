@@ -193,7 +193,7 @@ A label or a PDF carries a QR code, a serial number as Data Matrix and an EAN. S
 
 ### Many image files
 
-For a folder of scans, use the command line – one line per code, ready for a script: `Lupe.exe read C:\Scans\*.jpg`. See [Command line](command-line.md).
+For a folder of scans, use the command line – one line per code, ready for a script: `Lupe.exe read C:\Scans\*.jpg`. With `--with-file` every line also names the image, with `--json` each image becomes one line of JSON. See [Command line](command-line.md).
 
 ## Glossary
 

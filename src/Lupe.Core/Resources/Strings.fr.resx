@@ -83,6 +83,7 @@ Utilisation :
   {3}
       démarrer l’interface
   {3} read &lt;image&gt; [&lt;image&gt; …] [--format &lt;format&gt;]
+      [--with-file | --json]
   {3} --background
       démarrer uniquement dans la zone de notification (démarrage automatique)
   {3} --screen
@@ -98,7 +99,7 @@ Utilisation :
   {3} --info
       version, licence, site web, mentions légales (Impressum),
       confidentialité et support
-Les noms allemands fonctionnent aussi : lesen, --hintergrund, --bildschirm, --hilfe, --theme hell|dunkel|beide.
+Les noms allemands fonctionnent aussi : lesen, --hintergrund, --bildschirm, --hilfe, --mit-datei, --theme hell|dunkel|beide.
 
 Scan d’écran : {1} (par défaut, modifiable dans les paramètres) lit une zone
 de l’écran – depuis n’importe quel programme, tant que Lupe est lancé.
@@ -119,6 +120,10 @@ Options de « read » :
   --format &lt;format&gt;   chercher uniquement ces formats (répéter ou séparer par des virgules),
                       p. ex. --format QR_CODE,EAN_13 (aussi en court : qr, ean13).
                       Par défaut : tous.
+  --with-file         placer devant chaque ligne le chemin de l’image et une tabulation
+  --json              une ligne de JSON par image, même sans code ou si elle n’a pas
+                      pu être lue (« error ») :
+                      {{"file":…,"codes":[{{"format":…,"text":…,"points":…}}],"error":…}}
 Formats : {2}
 
 Codes de sortie :
@@ -203,7 +208,7 @@ Lupe.exe est un programme à fenêtre ; pour que l’invite de commandes attende
   Lupe.exe read … | Out-Default      (PowerShell)
 Avec une redirection (&gt; codes.txt), appelez-le sans « start » : « start » ne transmet pas
 la redirection à Lupe, le fichier resterait vide. Dans les fichiers .cmd, cmd attend de lui-même.
-Redirigée vers un fichier depuis cmd, la sortie est en UTF-8 avec BOM.</value>
+Redirigée vers un fichier depuis cmd, la sortie est en UTF-8 avec BOM (--json : ASCII).</value>
   </data>
   <data name="App_Code_Copy" xml:space="preserve">
     <value>Copier</value>

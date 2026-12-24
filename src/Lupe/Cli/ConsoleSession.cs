@@ -14,7 +14,7 @@ namespace Lupe.Cli;
 /// <item><b>Konsole</b>: Unicode über WriteConsoleW – richtig in jeder Konsole, ohne deren Codepage umzustellen.</item>
 /// <item><b>Datei</b> (<c>Lupe.exe lesen … &gt; codes.txt</c> in cmd, geplante Aufgaben): UTF-8 mit BOM, damit Editoren
 /// und <c>Get-Content</c> die Kodierung sicher erkennen. Das BOM nur in eine leere Datei – beim Anhängen (<c>&gt;&gt;</c>) oder wenn
-/// stdout und stderr in dieselbe Datei gehen, stünde es sonst mitten im Text.</item>
+/// stdout und stderr in dieselbe Datei gehen, stünde es sonst mitten im Text. Bei JSON keins (<see cref="OmitBom"/>).</item>
 /// <item><b>Pipe</b> (<c>&amp; Lupe.exe … | Out-String</c>, <c>$x = &amp; Lupe.exe …</c>, cmd <c>| more</c>): in der Codepage der
 /// Konsole des Aufrufers. Genau mit ihr (<c>[Console]::OutputEncoding</c>) dekodiert PowerShell, was ein Programm in die Pipe
 /// schreibt; PowerShell 7 beachtet dabei kein BOM (ausprobiert: UTF-8 mit BOM kommt bei Codepage 437/850 als „Ã¼“ an,
@@ -32,9 +32,17 @@ namespace Lupe.Cli;
 internal static class ConsoleSession
 {
     private static bool _attached;
+    /// <summary>stdout, wenn es in eine Datei geht; sonst null.</summary>
+    private static BomOnFirstWrite? _outputFile;
 
     /// <summary>Ausgabe läuft in eine echte Konsole (nicht umgeleitet) – dann dürfen Hinweise ausführlicher sein.</summary>
     public static bool IsInteractive { get; private set; }
+
+    /// <summary>
+    /// Kein BOM vor der Ausgabe in eine Datei. Für JSON: Dort gehört es nicht zum Text, und manche Leser (etwa json.loads in
+    /// Python) lehnen die erste Zeile damit ab. Die Ausgabe ist reines ASCII, die Kodierung also ohnehin eindeutig.
+    /// </summary>
+    public static void OmitBom() => _outputFile?.OmitBom();
 
     private enum Target { None, Console, File, Pipe }
 
@@ -76,7 +84,11 @@ internal static class ConsoleSession
         }
 
         if (outTarget is Target.File or Target.Pipe)
-            Console.SetOut(CreateWriter(Console.OpenStandardOutput(), outHandle, outTarget, attached));
+        {
+            var writer = CreateWriter(Console.OpenStandardOutput(), outHandle, outTarget, attached);
+            _outputFile = writer.BaseStream as BomOnFirstWrite;
+            Console.SetOut(writer);
+        }
         if (errTarget is Target.File or Target.Pipe)
             Console.SetError(CreateWriter(Console.OpenStandardError(), errHandle, errTarget, attached));
     }
@@ -108,6 +120,9 @@ internal static class ConsoleSession
     private sealed class BomOnFirstWrite(Stream inner, nint handle) : Stream
     {
         private bool _started;
+
+        /// <summary>Wie schon geschrieben – das BOM entfällt.</summary>
+        public void OmitBom() => _started = true;
 
         public override bool CanRead => false;
         public override bool CanSeek => false;
