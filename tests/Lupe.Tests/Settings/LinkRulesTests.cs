@@ -358,7 +358,9 @@ public sealed class LinkRulesTests
         var watch = Stopwatch.StartNew();
         Assert.StartsWith("https://danach.example/?q=", Link(text, rules));
         Assert.StartsWith("https://danach.example/?q=", Link(text + "!", rules));
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"dauerte {watch.ElapsedMilliseconds} ms");
+        // Mit Backtracking liefe es nie zu Ende. Großzügig: Allein ist es unter 1 s, neben den übrigen Tests auf einem
+        // ausgelasteten Rechner wurden 20 s gemessen
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(120), $"dauerte {watch.ElapsedMilliseconds} ms");
     }
 
     /// <summary>Mit Lookahead geht es nur mit Backtracking – hier schützt allein das Zeitlimit.</summary>

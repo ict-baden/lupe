@@ -487,8 +487,10 @@ public sealed class LinuxLogicTests
         var ex = await Assert.ThrowsAsync<InvalidDataException>(() =>
             new LinuxImageDecoder().DecodeAsync(new MemoryStream(PngHeader(side, side)), "riesig.png", ImageFile.MaxPixels, default));
 
+        // Die Meldung gibt es nur bei der Ablehnung vorab. Die Zeit ist großzügig: Allein sind es Millisekunden, neben den
+        // übrigen Tests auf einem ausgelasteten Rechner wurden 7 s gemessen
         Assert.Equal("„riesig.png“ ist zu groß zum Öffnen.", ex.Message);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"dauerte {watch.ElapsedMilliseconds} ms");
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(60), $"dauerte {watch.ElapsedMilliseconds} ms");
     }
 
     [Theory]
