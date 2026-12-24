@@ -372,9 +372,12 @@ internal sealed class AppState : IDisposable
     public LiveBarcodeDecoder CreateLiveDecoder() => new(FormatFilter.Usable(Settings.Formats, FormatFilter.Known()));
 
     /// <summary>Link zum Code laut Link-Regeln (nur http/https), sonst null.</summary>
-    public Uri? LinkFor(string text)
+    public Uri? LinkFor(string text) => LinkFor(text, null);
+
+    /// <param name="tooSlow">Für viele Codes hintereinander, siehe <see cref="LinkRules.Match"/>.</param>
+    public Uri? LinkFor(string text, ISet<string>? tooSlow)
     {
-        try { return LinkRules.Match(Settings.LinkRules, text); }
+        try { return LinkRules.Match(Settings.LinkRules, text, tooSlow); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
     }
 

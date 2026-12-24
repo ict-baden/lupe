@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Lupe.Core.Model;
 using Lupe.Core.Resources;
@@ -9,7 +10,7 @@ namespace Lupe.Core.Settings;
 /// <remarks>
 /// <para>
 /// Der Code wird vor allem anderen an beiden Enden von Leerraum befreit (Scanner liefern oft ein Zeilenende mit).
-/// Die Regeln werden der Reihe nach geprüft (<see cref="Regex.IsMatch(string, string, RegexOptions, TimeSpan)"/>, also
+/// Die Regeln werden der Reihe nach geprüft (<see cref="Regex.IsMatch(string)"/>, also
 /// „kommt irgendwo vor“ – wer den ganzen Code meint, verankert mit ^…$). Passt eine Regel, ergibt aber keinen sicheren
 /// Link, geht es mit der nächsten weiter.
 /// </para>
@@ -35,8 +36,20 @@ public static class LinkRules
 
     private const RegexOptions PatternOptions = RegexOptions.CultureInvariant;
 
+    /// <summary>
+    /// Übersetzte Muster (null = ungültig), wichtig bei vielen Kamera-Treffern und für den Verlauf. Die Einstellungen prüfen
+    /// beim Schreiben eines Musters jeden Zwischenstand – deshalb eine Obergrenze.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, Regex?> s_compiled = new(StringComparer.Ordinal);
+
+    private const int MaxCompiled = 100;
+
     /// <summary>Der zu öffnende Link für <paramref name="text"/>, null wenn keine Regel passt oder das Ergebnis kein sicherer Link ist.</summary>
-    public static Uri? Match(IEnumerable<LinkRule> rules, string text)
+    /// <param name="tooSlow">
+    /// Für einen Durchlauf über viele Codes (Verlauf): Muster, die ins Zeitlimit liefen, kommen hinein und werden bei den
+    /// übrigen Codes übersprungen – sonst wartete der Durchlauf bei jedem Code das volle Zeitlimit ab.
+    /// </param>
+    public static Uri? Match(IEnumerable<LinkRule> rules, string text, ISet<string>? tooSlow = null)
     {
         if (rules is null || text is null) return null;
         var code = text.Trim();
@@ -45,7 +58,7 @@ public static class LinkRules
         foreach (var rule in rules)
         {
             if (rule is null || !rule.Enabled || string.IsNullOrEmpty(rule.Pattern)) continue;
-            if (!IsMatch(rule.Pattern, code)) continue;
+            if (tooSlow?.Contains(rule.Pattern) == true || !IsMatch(rule.Pattern, code, tooSlow)) continue;
             var link = BuildLink(rule.Prefix, code);
             if (link is not null) return link;
         }
@@ -115,22 +128,45 @@ public static class LinkRules
         }
     }
 
-    private static bool IsMatch(string pattern, string code)
+    private static bool IsMatch(string pattern, string code, ISet<string>? tooSlow)
     {
-        try
+        // Ungültiges Muster – die Regel wird übersprungen (Validate meldet es in den Einstellungen)
+        if (s_compiled.GetOrAdd(pattern, Compile) is not { } regex) return false;
+        if (TryMatch(regex, code) is { } answer) return answer;
+
+        // Zu viele Möglichkeiten: dieses Muster ab jetzt ohne Backtracking – gleiche Antwort, aber die Zeit wächst nur mit
+        // der Länge des Codes. Nicht von Anfang an: Bei gewöhnlichen Mustern kostet das den ersten Code nur Zeit.
+        if (!regex.Options.HasFlag(RegexOptions.NonBacktracking) && WithoutBacktracking(pattern) is { } linear)
         {
-            // Statische Variante: .NET hält die übersetzten Muster in einem Cache, wichtig bei vielen Kamera-Treffern
-            return Regex.IsMatch(code, pattern, PatternOptions, MatchTimeout);
+            s_compiled[pattern] = linear;
+            if (TryMatch(linear, code) is { } late) return late;
         }
-        catch (RegexMatchTimeoutException)
-        {
-            return false;
-        }
-        catch (ArgumentException)
-        {
-            // Ungültiges Muster – die Regel wird übersprungen (Validate meldet es in den Einstellungen)
-            return false;
-        }
+        tooSlow?.Add(pattern);
+        return false;
+    }
+
+    /// <summary>null = Zeitlimit erreicht.</summary>
+    private static bool? TryMatch(Regex regex, string code)
+    {
+        try { return regex.IsMatch(code); }
+        catch (RegexMatchTimeoutException) { return null; }
+    }
+
+    private static Regex? Compile(string pattern)
+    {
+        if (s_compiled.Count >= MaxCompiled) s_compiled.Clear();
+        try { return new Regex(pattern, PatternOptions, MatchTimeout); }
+        catch (ArgumentException) { return null; }
+    }
+
+    /// <summary>
+    /// null bei Mustern, die ohne Backtracking nicht gehen: Lookahead, Lookbehind, Rückverweise, atomare Gruppen und sehr
+    /// große („(\w{1,100}\s?){1,100}“).
+    /// </summary>
+    private static Regex? WithoutBacktracking(string pattern)
+    {
+        try { return new Regex(pattern, PatternOptions | RegexOptions.NonBacktracking, MatchTimeout); }
+        catch (NotSupportedException) { return null; }
     }
 
     private static Uri? BuildLink(string? prefix, string code)

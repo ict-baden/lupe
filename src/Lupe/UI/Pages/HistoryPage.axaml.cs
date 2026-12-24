@@ -16,7 +16,7 @@ namespace Lupe.UI.Pages;
 public sealed class HistoryRow(HistoryEntry entry, Uri? link)
 {
     public HistoryEntry Entry { get; } = entry;
-    public Uri? Link { get; } = link;
+    public Uri? Link { get; internal set; } = link;
     public DateTimeOffset Time => Entry.Time;
     public string TimeText => Labels.Time(Entry.Time);
     public string SourceLabel => Labels.Source(Entry.Source);
@@ -45,6 +45,8 @@ public partial class HistoryPage : UserControl, IPage
     // Gewählte Sortierung (Eigenschaft der Zeile) – null: neueste zuerst wie gespeichert
     private string? _sortBy;
     private bool _descending;
+    /// <summary>Muster, die beim letzten Aufbau ins Zeitlimit liefen und für die übrigen Einträge übersprungen wurden.</summary>
+    private readonly HashSet<string> _tooSlow = new(StringComparer.Ordinal);
 
     internal HistoryPage(AppState state)
     {
@@ -79,7 +81,8 @@ public partial class HistoryPage : UserControl, IPage
         var selected = (HistoryList.SelectedItem as HistoryRow)?.Entry;
         var all = _state.History.Entries;
         var search = (SearchBox.Text ?? "").Trim();
-        IEnumerable<HistoryRow> rows = all.Select(e => new HistoryRow(e, _state.LinkFor(e.Text)))
+        _tooSlow.Clear();
+        IEnumerable<HistoryRow> rows = all.Select(e => new HistoryRow(e, _state.LinkFor(e.Text, _tooSlow)))
                                           .Where(r => search.Length == 0 || r.Matches(search));
         rows = Sorted(rows);
         var list = rows.ToList();
@@ -166,6 +169,9 @@ public partial class HistoryPage : UserControl, IPage
             OpenLinkButton.IsEnabled = false;
             return;
         }
+        // Für die Liste übersprungene Regeln beim gewählten Eintrag doch prüfen – eine davon kann vor der stehen, deren Link
+        // die Zeile bisher hat
+        if (_tooSlow.Count > 0) row.Link = _state.LinkFor(row.Text);
         var done = Labels.Actions(row.Entry.ActionsDone);
         DetailTitle.Text = row.OneLine;
         ToolTip.SetTip(DetailTitle, row.Text);

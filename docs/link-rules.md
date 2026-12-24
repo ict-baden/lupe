@@ -77,7 +77,7 @@ Whatever the code contains, Lupe only opens a link that is
 
 The browser is started only for `http` and `https`; this is checked a second time just before Windows opens the link.
 
-**Regular expressions run with a time limit** of 100 milliseconds per rule and code. A pattern with catastrophic backtracking cannot freeze Lupe; it simply does not match. An invalid pattern is marked in the table and skipped until you fix it.
+**Regular expressions run with a time limit** of 100 milliseconds per rule and code. If a pattern runs into it because of catastrophic backtracking, Lupe evaluates that pattern without backtracking from then on: same answer, but the time only grows with the length of the code. That is not possible for patterns with lookahead, lookbehind, backreferences or atomic groups, nor for very large ones (`(\w{1,100}\s?){1,100}`); with those, a code that runs into the limit does not match, and the list on the page *History* leaves the rule out for the other entries (select an entry to see its link). An invalid pattern is marked in the table and skipped until you fix it.
 
 ## Writing patterns
 

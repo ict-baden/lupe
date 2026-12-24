@@ -197,6 +197,37 @@ public sealed class UiTests
     }
 
     [Fact]
+    public void Verlauf_bleibt_bei_einer_zu_langsamen_Link_Regel_bedienbar()
+    {
+        UiSession.Run(() =>
+        {
+            using var state = Demo();
+            // Lookahead: geht nur mit Backtracking, jeder Eintrag aus 64 „a“ und „!“ läuft ins Zeitlimit (100 ms)
+            state.UpdateSettings(s => s with
+            {
+                LinkRules = [new LinkRule("^(?=a)(a+)+$", "https://example.com/?q="), new LinkRule("^a", "https://danach.example/?q=")],
+            });
+            state.History.Clear();
+            void Add(string text) => state.History.Add(new HistoryEntry { Time = DateTimeOffset.Now, Text = text, Format = "QR_CODE", Source = ScanSource.Datei });
+            Add("aaa");
+            for (int i = 0; i < 100; i++) Add(new string('a', 64) + "!" + i);
+            var page = new HistoryPage(state);
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            page.OnShown();
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(4), $"dauerte {watch.ElapsedMilliseconds} ms"); // vorher 100 × 100 ms
+
+            // Der älteste Eintrag passt zur Regel. In der Liste ist sie übersprungen, beim Auswählen zählt sie
+            var rows = page.HistoryList.ItemsSource!.Cast<HistoryRow>().ToList();
+            Assert.Equal("aaa", rows[^1].Text);
+            Assert.Equal("https://danach.example/?q=aaa", rows[^1].Link?.AbsoluteUri);
+            page.HistoryList.SelectedItem = rows[^1];
+            Assert.Equal("https://example.com/?q=aaa", rows[^1].Link?.AbsoluteUri);
+            Assert.True(page.OpenLinkButton.IsEnabled);
+        });
+    }
+
+    [Fact]
     public void Dunkles_Theme_nimmt_den_hellen_Akzent()
     {
         UiSession.Run(() =>

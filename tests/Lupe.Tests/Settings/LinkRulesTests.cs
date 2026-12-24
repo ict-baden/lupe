@@ -340,12 +340,33 @@ public sealed class LinkRulesTests
     [InlineData(@"^(a|aa)+$")]
     [InlineData(@"^(\w+\s?)*$")]
     [InlineData(@"(a*)*b")]
-    public void Katastrophales_Backtracking_wird_durch_das_Zeitlimit_abgebrochen(string pattern)
+    public void Katastrophales_Backtracking_liefert_trotzdem_die_richtige_Antwort(string pattern)
     {
         var text = new string('a', 64) + "!";
         LinkRule[] rules =
         [
             new(pattern, "https://langsam.example/"),
+            // Passt erst, wenn die erste Möglichkeit ganz durchprobiert ist: mit Backtracking 2^64 Schritte, also Zeitlimit
+            new($"{pattern}|!$", "https://danach.example/?q="),
+            new(".*", "https://zeitlimit.example/"),
+        ];
+
+        var watch = Stopwatch.StartNew();
+        Assert.StartsWith("https://danach.example/?q=", Link(text, rules));
+        Assert.StartsWith("https://danach.example/?q=", Link(text + "!", rules));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"dauerte {watch.ElapsedMilliseconds} ms");
+    }
+
+    /// <summary>Mit Lookahead geht es nur mit Backtracking – hier schützt allein das Zeitlimit.</summary>
+    private const string SlowWithLookahead = "^(?=a)(a+)+$";
+
+    [Fact]
+    public void Muster_die_Backtracking_brauchen_bricht_das_Zeitlimit_ab()
+    {
+        var text = new string('a', 64) + "!";
+        LinkRule[] rules =
+        [
+            new(SlowWithLookahead, "https://langsam.example/"),
             new("!$", "https://danach.example/?q="),
         ];
 
@@ -357,6 +378,40 @@ public sealed class LinkRulesTests
         Assert.StartsWith("https://danach.example/?q=", link);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"dauerte {watch.ElapsedMilliseconds} ms");
         Assert.True(watch.Elapsed >= LinkRules.MatchTimeout * 0.5, "Das Zeitlimit hat gar nicht gegriffen – Muster zu harmlos?");
+        Assert.Equal("https://langsam.example/aaa", Link("aaa", rules)); // sonst gilt die Regel weiter
+    }
+
+    [Fact]
+    public void Tausend_GS1_Codes_mit_einem_Muster_das_ausufert()
+    {
+        // „Buchstaben, Ziffern und Bindestriche“, wie man es leicht schreibt. Am Gruppentrennzeichen scheitert es erst nach
+        // allen Aufteilungen: mit Backtracking lief jeder Code ins Zeitlimit, zusammen rund 100 s – beim Öffnen von „Verlauf“.
+        LinkRule[] rules = [new("^([A-Z0-9]+-?)+$", "https://example.com/?q=")];
+
+        var watch = Stopwatch.StartNew();
+        for (int i = 0; i < 1000; i++)
+        {
+            Assert.Null(Link($"01098898765432103202012345159912311{i:0000}ABCDEF\u001D21XYZ{i}", rules));
+            if (watch.Elapsed > TimeSpan.FromSeconds(10)) break; // ohne die Korrektur nicht minutenlang laufen
+        }
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"dauerte {watch.ElapsedMilliseconds} ms");
+        Assert.Equal("https://example.com/?q=ABC-123-DEF", Link("ABC-123-DEF", rules));
+    }
+
+    [Fact]
+    public void Im_Durchlauf_wird_eine_zu_langsame_Regel_nur_einmal_abgewartet()
+    {
+        LinkRule[] rules = [new(SlowWithLookahead, "https://langsam.example/"), new("^b", "https://danach.example/")];
+        var tooSlow = new HashSet<string>();
+        var text = new string('a', 64) + "!";
+
+        Assert.Null(LinkRules.Match(rules, text, tooSlow));
+        Assert.Equal(SlowWithLookahead, Assert.Single(tooSlow));
+
+        var watch = Stopwatch.StartNew();
+        for (int i = 0; i < 200; i++) Assert.Null(LinkRules.Match(rules, text + i, tooSlow)); // sonst 200 × 100 ms
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"dauerte {watch.ElapsedMilliseconds} ms");
+        Assert.Equal("https://danach.example/b", LinkRules.Match(rules, "b", tooSlow)?.AbsoluteUri); // die anderen Regeln gelten
     }
 
     [Fact]
