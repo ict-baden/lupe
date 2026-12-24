@@ -67,6 +67,17 @@ internal struct XErrorEvent
     public byte error_code, request_code, minor_code;
 }
 
+/// <summary>Zustand der Tastatur (XkbStateRec): aktive Belegung („Gruppe“) und Umschalttasten, jeweils auch der festgestellte Teil.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct XkbState
+{
+    public byte group, locked_group;
+    public ushort base_group, latched_group;
+    public byte mods, base_mods, latched_mods, locked_mods;
+    public byte compat_state, grab_mods, compat_grab_mods, lookup_mods, compat_lookup_mods;
+    public ushort ptr_buttons;
+}
+
 internal static unsafe partial class X11
 {
     private const string LibX11 = "libX11.so.6";
@@ -79,6 +90,8 @@ internal static unsafe partial class X11
         SubstructureRedirectMask = 1 << 20, SubstructureNotifyMask = 1 << 19, FocusChangeMask = 1 << 21;
     public const uint ShiftMask = 1, LockMask = 2, ControlMask = 4, Mod1Mask = 8, Mod2Mask = 16, Mod4Mask = 64;
     public const int GrabModeAsync = 1;
+    /// <summary>„Die Haupttastatur“ für die Xkb-Aufrufe.</summary>
+    public const uint XkbUseCoreKbd = 0x0100;
     public const int BadAccess = 10;
     public const nint AnyPropertyType = 0;
     public const nint XA_CARDINAL = 6, XA_WINDOW = 33;
@@ -107,6 +120,10 @@ internal static unsafe partial class X11
     [DllImport(LibX11)] public static extern int XChangeKeyboardMapping(nint display, int first, int keysymsPerKeycode, nuint* keysyms, int count);
     [DllImport(LibX11)] public static extern byte XKeysymToKeycode(nint display, nuint keysym);
     [DllImport(LibX11)] public static extern nuint XkbKeycodeToKeysym(nint display, byte keycode, int group, int level);
+    /// <summary>0 = gelesen, sonst ein Fehlercode (z. B. Server ohne XKB).</summary>
+    [DllImport(LibX11)] public static extern int XkbGetState(nint display, uint device, out XkbState state);
+    [DllImport(LibX11)] public static extern int XkbLockGroup(nint display, uint device, uint group);
+    [DllImport(LibX11)] public static extern int XkbLockModifiers(nint display, uint device, uint affect, uint values);
     [DllImport(LibX11)] public static extern int XQueryKeymap(nint display, byte* keys32);
     [DllImport(LibX11)] public static extern int XGrabKey(nint display, int keycode, uint modifiers, nint window, int ownerEvents, int pointerMode, int keyboardMode);
     [DllImport(LibX11)] public static extern int XUngrabKey(nint display, int keycode, uint modifiers, nint window);

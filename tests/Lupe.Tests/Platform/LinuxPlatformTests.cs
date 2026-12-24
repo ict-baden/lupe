@@ -261,6 +261,18 @@ public sealed class LinuxLogicTests
         Assert.False(LinuxHotkeys.IsAutoRepeat(Key(X11.KeyPress, 24, 1000), Key(X11.KeyPress, 24, 1000)));
     }
 
+    [Fact]
+    public void Tastaturzustand_liegt_wie_in_XKBstr_h()
+    {
+        // XkbStateRec: 2 × unsigned char, 2 × unsigned short, 9 × unsigned char, unsigned short – aufgefüllt auf 18 Byte
+        static int Offset(string field) => (int)System.Runtime.InteropServices.Marshal.OffsetOf<XkbState>(field);
+        Assert.Equal(18, System.Runtime.InteropServices.Marshal.SizeOf<XkbState>());
+        Assert.Equal(1, Offset(nameof(XkbState.locked_group)));
+        Assert.Equal(2, Offset(nameof(XkbState.base_group)));
+        Assert.Equal(9, Offset(nameof(XkbState.locked_mods)));
+        Assert.Equal(16, Offset(nameof(XkbState.ptr_buttons)));
+    }
+
     // ---------- Pfade, Sitzung, Autostart ----------
 
     [Fact]

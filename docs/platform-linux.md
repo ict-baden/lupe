@@ -45,7 +45,10 @@ the `video` group, `EBUSY` → in use, `ENOENT`/`ENODEV` → not connected. A wa
 character the layout lacks goes through a spare keycode (one with no keysym) that is temporarily mapped to the keysym,
 like `xdotool`. Up to ten spare keycodes are used in turn, and two remaps are at least 25 ms apart: Xlib clients
 re-read the keymap only when they process the `MappingNotify`, and they lost characters when the remaps came faster
-(seen in the Xvfb tests). The temporary mappings are removed 1 s after the last typing. Keysyms: Latin-1 directly,
+(seen in the Xvfb tests). The temporary mappings are removed 1 s after the last typing. The server interprets fake key
+events with the layout group that is active at that moment and with Caps Lock, while the key is looked up in the first
+group: Lupe therefore locks the first group and switches Caps Lock off while it types and puts both back 100 ms after the
+last key. Keysyms: Latin-1 directly,
 everything else `0x01000000 + code point` (surrogate pairs from the core are joined first).
 
 ### Typing on Wayland
@@ -80,7 +83,8 @@ Package versions match Avalonia 12.2.2 (SkiaSharp 3.119.4, Tmds.DBus.Protocol 0.
 - `tests/Lupe.Tests/Platform/LinuxPlatformTests.cs`: frame conversion, keysym tables, XDG paths, `.desktop` content,
   cropping of portal screenshots, their full size on a scaled display, image decoding, behaviour without a session – on every OS.
 - `LinuxX11Tests.cs` under Xvfb: `XGetImage` of a coloured test window, black fill outside the screen, XTest typing of
-  umlauts, `€`, `Ł`, arrows, Greek and an emoji into a test X client (with and without per-character delay), held-key
+  umlauts, `€`, `Ł`, arrows, Greek and an emoji into a test X client (with and without per-character delay), with the
+  second of two layouts active and with Caps Lock, held-key
   detection, `XGrabKey` with Num Lock and the "already taken" error, foreground window and activation, US layout keys.
 - `LinuxWaylandTests` in sway headless with `xdg-desktop-portal-wlr`: Screenshot portal capture; the German messages
   when RemoteDesktop and GlobalShortcuts are missing.

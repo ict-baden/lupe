@@ -29,6 +29,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - *Start with Windows* showed on although the entry had been switched off in Task Manager. It now shows off, and switching it on in Lupe lifts that block.
 - Privacy: with a damaged settings file, Lupe started with the defaults and so saved the history again, even if *Save history* had been switched off. Without an existing history file, it now stays off until you switch it on again, and the message says so.
 - Wayland: while the desktop asked for permission for the shortcut, the Lupe window did not appear or did not respond, for up to two minutes. The shortcut is now registered in the background; until then, Lupe shows it as not registered yet. Checked with a simulated desktop, not under Wayland.
+- Linux (X11): typing no longer depends on the active keyboard layout and on Caps Lock. With two layouts set up and the second one active, characters came out wrong (e.g. y and z swapped); with Caps Lock on, capital and small letters were swapped. Lupe switches both back to what they were after typing.
 - Linux: an image file with huge dimensions (a PNG of 76 KB can have 400 million pixels) took more than 2 GB of memory before it was reduced, or failed with a technical message. JPEG and WebP are now loaded reduced right away; the other formats are refused above 200 megapixels, before any memory is reserved.
 
 ### Security

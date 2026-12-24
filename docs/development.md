@@ -56,8 +56,8 @@ The xUnit project `tests/Lupe.Tests` has about 1,300 test cases. Tests that need
 
 Counterparts such as `[NoDesktopFact]` and `[NonInteractiveFact]` check the behaviour **without** a desktop – that the core (`ScreenCapture.TryCapture`, `KeyboardTyper.TryType`, `GlobalHotkey`) reports a refused screenshot, refused input or a refused shortcut with the reason instead of failing silently. The app passes that reason on to the user.
 
-On Linux, run the platform-neutral tests and the X11 tests under a virtual X server (packages `xvfb`, `libx11-6`,
-`libxtst6`, `libxrandr2`):
+On Linux, run the platform-neutral tests and the X11 tests under a virtual X server (packages `xvfb`, `x11-xkb-utils`
+for `setxkbmap`, `libx11-6`, `libxtst6`, `libxrandr2`):
 
 ```bash
 xvfb-run -a -s "-screen 0 1280x1024x24" dotnet test tests/Lupe.Tests -f net10.0

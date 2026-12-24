@@ -191,6 +191,77 @@ public sealed class LinuxX11Tests
     }
 
     [X11Fact]
+    public void XTest_tippt_auch_bei_aktiver_zweiter_Belegung_richtig()
+    {
+        // Deutsch und Englisch eingerichtet, Englisch aktiv: Y und Z sind vertauscht, : und / liegen woanders
+        // Erst verbinden, dann einstellen: Xvfb setzt sich zurück, sobald das letzte Programm die Verbindung trennt
+        nint d = X11.TryOpen(out _);
+        try
+        {
+            SetLayout("de,us");
+            X11.XkbLockGroup(d, X11.XkbUseCoreKbd, 1);
+            X11.XSync(d, 0);
+            Assert.Equal(1, State(d).locked_group);
+
+            Assert.Equal("https://example.org/yz", TypeInto("https://example.org/yz"));
+
+            WaitUntil(() => State(d).locked_group == 1); // danach wieder Englisch
+        }
+        finally
+        {
+            X11.XkbLockGroup(d, X11.XkbUseCoreKbd, 0);
+            X11.XSync(d, 0);
+            SetLayout("us");
+            X11.XCloseDisplay(d);
+        }
+    }
+
+    [X11Fact]
+    public void XTest_tippt_auch_bei_Feststelltaste_richtig()
+    {
+        nint d = X11.TryOpen(out _);
+        try
+        {
+            X11.XkbLockModifiers(d, X11.XkbUseCoreKbd, X11.LockMask, X11.LockMask);
+            X11.XSync(d, 0);
+            Assert.NotEqual(0u, State(d).locked_mods & X11.LockMask);
+
+            Assert.Equal("LUP-a1ä", TypeInto("LUP-a1ä"));
+
+            WaitUntil(() => (State(d).locked_mods & X11.LockMask) != 0); // danach wieder eingeschaltet
+        }
+        finally
+        {
+            X11.XkbLockModifiers(d, X11.XkbUseCoreKbd, X11.LockMask, 0);
+            X11.XCloseDisplay(d);
+        }
+    }
+
+    /// <summary>Mit Zeichenpause tippen, wie es Lupe tut, und lesen, was im Fenster ankommt.</summary>
+    private static string TypeInto(string text)
+    {
+        using var window = new X11TestWindow(10, 10, 200, 100, 0xFFFFFF, readKeys: true);
+        window.Focus();
+        using var keyboard = new LinuxKeyboard();
+        Assert.True(KeyboardTyper.TypeCore(text, "", keyboard, out string? error, default, delayMs: 5), error);
+        return window.WaitFor(text);
+    }
+
+    private static XkbState State(nint display)
+    {
+        Assert.Equal(0, X11.XkbGetState(display, X11.XkbUseCoreKbd, out var state));
+        return state;
+    }
+
+    /// <summary>Belegungen des X-Servers einstellen (setxkbmap kommt mit Xvfb: Paket x11-xkb-utils).</summary>
+    private static void SetLayout(string layouts)
+    {
+        using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("setxkbmap", ["-layout", layouts]) { UseShellExecute = false })!;
+        Assert.True(process.WaitForExit(10_000), "setxkbmap antwortet nicht.");
+        Assert.Equal(0, process.ExitCode);
+    }
+
+    [X11Fact]
     public unsafe void Gedrueckte_Tasten_werden_erkannt()
     {
         using var keyboard = new LinuxKeyboard();

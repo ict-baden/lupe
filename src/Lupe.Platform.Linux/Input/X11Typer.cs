@@ -13,6 +13,11 @@ namespace Lupe.Platform.Linux.Input;
 /// beim Verarbeiten nachliest, nicht schon die Belegung des nächsten Zeichens sieht. Die Belegungen werden kurz nach dem
 /// Tippen wieder entfernt.
 /// </summary>
+/// <remarks>
+/// Der Server deutet auch nachgeahmte Tastendrücke mit der gerade aktiven Belegung (bei mehreren eingerichteten) und der
+/// Feststelltaste. Gesucht wird die Taste aber in der ersten Belegung. Beim Tippen gilt deshalb die erste Belegung ohne
+/// Feststelltaste, danach wieder der Zustand von vorher.
+/// </remarks>
 internal sealed unsafe class X11Typer : IDisposable
 {
     public const int ErrorNoDisplay = 1, ErrorNoXTest = 2, ErrorNoSpareKey = 3;
@@ -22,6 +27,12 @@ internal sealed unsafe class X11Typer : IDisposable
 
     /// <summary>Mindestabstand zwischen zwei Änderungen der Tastenbelegung.</summary>
     internal static TimeSpan RemapGap { get; set; } = TimeSpan.FromMilliseconds(25);
+
+    /// <summary>
+    /// So lange nach dem letzten Tastendruck kommen aktive Belegung und Feststelltaste zurück. Nicht nach jedem Zeichen: Mit
+    /// der Zeichenpause (20 ms) schaltete Lupe die Belegung sonst für jedes hin und her, und der Desktop zeigte das jedes Mal an.
+    /// </summary>
+    internal static TimeSpan StateRestoreDelay { get; set; } = TimeSpan.FromMilliseconds(100);
 
     private readonly Lock _gate = new();
     private nint _display;
@@ -35,6 +46,11 @@ internal sealed unsafe class X11Typer : IDisposable
     private long _lastRemap;
     private Timer? _restoreTimer;
     private long _lastSend;
+    // Vor dem Tippen festgestellte Belegung und Feststelltaste, null/false = nichts zurückzustellen
+    private uint? _lockedGroup;
+    private bool _capsLock;
+    private Timer? _stateTimer;
+    private long _lastTyped;
 
     /// <summary>Warum gerade nicht getippt werden kann (deutsch), sonst null.</summary>
     public string? Problem()
@@ -63,52 +79,122 @@ internal sealed unsafe class X11Typer : IDisposable
                 return 0;
             }
             LoadMapping();
-            byte shift = X11.XKeysymToKeycode(_display, Keysyms.ShiftL);
-            Premap(events, shift);
-            int accepted = 0;
-            for (int i = 0; i < events.Length; i++)
-            {
-                var e = events[i];
-                bool up = (e.Flags & KeyFlags.Up) != 0;
-                int consumed = 1;
-                uint keysym;
-                if ((e.Flags & KeyFlags.Unicode) != 0)
-                {
-                    char c = (char)e.Scan;
-                    int cp = c;
-                    if (char.IsHighSurrogate(c) && i + 1 < events.Length && (events[i + 1].Flags & KeyFlags.Unicode) != 0
-                        && char.IsLowSurrogate((char)events[i + 1].Scan) && (events[i + 1].Flags & KeyFlags.Up) == (e.Flags & KeyFlags.Up))
-                    {
-                        cp = Keysyms.JoinSurrogates(c, (char)events[i + 1].Scan);
-                        consumed = 2;
-                    }
-                    keysym = Keysyms.FromCodePoint(cp);
-                }
-                else if (e.VirtualKey == KeyboardTyper.VK_MASK)
-                {
-                    accepted++; // nur gegen das Windows-Startmenü nötig
-                    continue;
-                }
-                else keysym = Keysyms.FromVirtualKey(e.VirtualKey);
+            NeutralizeState();
+            try { return SendCore(events, out errorCode); }
+            finally { ScheduleStateRestore(); }
+        }
+    }
 
-                if (keysym == Keysyms.NoSymbol)
+    private int SendCore(ReadOnlySpan<KeyEvent> events, out int errorCode)
+    {
+        errorCode = 0;
+        byte shift = X11.XKeysymToKeycode(_display, Keysyms.ShiftL);
+        Premap(events, shift);
+        int accepted = 0;
+        for (int i = 0; i < events.Length; i++)
+        {
+            var e = events[i];
+            bool up = (e.Flags & KeyFlags.Up) != 0;
+            int consumed = 1;
+            uint keysym;
+            if ((e.Flags & KeyFlags.Unicode) != 0)
+            {
+                char c = (char)e.Scan;
+                int cp = c;
+                if (char.IsHighSurrogate(c) && i + 1 < events.Length && (events[i + 1].Flags & KeyFlags.Unicode) != 0
+                    && char.IsLowSurrogate((char)events[i + 1].Scan) && (events[i + 1].Flags & KeyFlags.Up) == (e.Flags & KeyFlags.Up))
                 {
-                    accepted += consumed; // nicht tippbar – auslassen wie Steuerzeichen
-                    i += consumed - 1;
-                    continue;
+                    cp = Keysyms.JoinSurrogates(c, (char)events[i + 1].Scan);
+                    consumed = 2;
                 }
-                if (!Press(keysym, up, shift))
-                {
-                    errorCode = ErrorNoSpareKey;
-                    X11.XFlush(_display);
-                    return accepted;
-                }
-                accepted += consumed;
-                i += consumed - 1;
+                keysym = Keysyms.FromCodePoint(cp);
             }
+            else if (e.VirtualKey == KeyboardTyper.VK_MASK)
+            {
+                accepted++; // nur gegen das Windows-Startmenü nötig
+                continue;
+            }
+            else keysym = Keysyms.FromVirtualKey(e.VirtualKey);
+
+            if (keysym == Keysyms.NoSymbol)
+            {
+                accepted += consumed; // nicht tippbar – auslassen wie Steuerzeichen
+                i += consumed - 1;
+                continue;
+            }
+            if (!Press(keysym, up, shift))
+            {
+                errorCode = ErrorNoSpareKey;
+                X11.XFlush(_display);
+                return accepted;
+            }
+            accepted += consumed;
+            i += consumed - 1;
+        }
+        X11.XSync(_display, 0);
+        ScheduleRestore();
+        return accepted;
+    }
+
+    /// <summary>
+    /// Erste Belegung und Feststelltaste aus; was vorher festgestellt war, wird gemerkt. Auch mitten im Tippen: Drückt der
+    /// Benutzer dabei die Feststelltaste, gilt sie erst danach.
+    /// </summary>
+    private void NeutralizeState()
+    {
+        try
+        {
+            if (X11.XkbGetState(_display, X11.XkbUseCoreKbd, out var state) != 0) return; // Server ohne XKB: keine Gruppen
+            if (state.locked_group != 0)
+            {
+                _lockedGroup = state.locked_group;
+                X11.XkbLockGroup(_display, X11.XkbUseCoreKbd, 0);
+            }
+            if ((state.locked_mods & X11.LockMask) != 0)
+            {
+                _capsLock = true;
+                X11.XkbLockModifiers(_display, X11.XkbUseCoreKbd, X11.LockMask, 0);
+            }
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // libX11 ohne XKB: wie bisher mit dem Zustand tippen, der gerade gilt
+        }
+    }
+
+    private void ScheduleStateRestore()
+    {
+        if (_lockedGroup is null && !_capsLock) return;
+        _lastTyped = Environment.TickCount64;
+        _stateTimer ??= new Timer(_ => RestoreStateWhenIdle());
+        _stateTimer.Change(StateRestoreDelay, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>Zeitgeber: Wurde inzwischen weitergetippt, noch einmal warten (wie <see cref="RestoreWhenIdle"/>).</summary>
+    private void RestoreStateWhenIdle()
+    {
+        lock (_gate)
+        {
+            long left = _lastTyped + (long)StateRestoreDelay.TotalMilliseconds - Environment.TickCount64;
+            if (left > 0) _stateTimer?.Change(TimeSpan.FromMilliseconds(left), Timeout.InfiniteTimeSpan);
+            else RestoreState();
+        }
+    }
+
+    /// <summary>
+    /// Belegung und Feststelltaste wie vor dem Tippen. Die Tastendrücke stört das nicht mehr, auch wenn das Ziel sie noch nicht
+    /// gelesen hat: Jeder trägt den Zustand, mit dem er entstand.
+    /// </summary>
+    private void RestoreState()
+    {
+        lock (_gate)
+        {
+            if (_display == 0) return;
+            if (_lockedGroup is { } group) X11.XkbLockGroup(_display, X11.XkbUseCoreKbd, group);
+            if (_capsLock) X11.XkbLockModifiers(_display, X11.XkbUseCoreKbd, X11.LockMask, X11.LockMask);
+            _lockedGroup = null;
+            _capsLock = false;
             X11.XSync(_display, 0);
-            ScheduleRestore();
-            return accepted;
         }
     }
 
@@ -322,6 +408,8 @@ internal sealed unsafe class X11Typer : IDisposable
     public void Dispose()
     {
         _restoreTimer?.Dispose();
+        _stateTimer?.Dispose();
+        RestoreState();
         Restore();
         lock (_gate)
         {
