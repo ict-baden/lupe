@@ -81,6 +81,7 @@ Tests that occupy threads for a long time (a barrier, a loop until the test ends
 | `History/*`, `Settings/*` | Concurrency, broken and locked files, atomic writes, CSV format and injection protection, link-rule safety, tolerant loading and backups |
 | `App/*` | The command line end to end through the real exe – image formats, several files, exit codes, redirection into files with umlauts and emoji, BOM handling, `.cmd` files waiting; window and demo behaviour; the screenshot switch |
 | `Ui/*` | The Avalonia UI without a screen (`Avalonia.Headless` with Skia, any OS): page navigation with Ctrl+1…6, badges and notices, recording a shortcut in the settings, choosing one of several codes with the number keys, sorting the history, accent colours per theme, key-code mapping |
+| `Packaging/*` | Every place that names a package version: project files, `versions.env`, the loaded native library, the notices, the *About* page and the documentation (see [Updating a package](#updating-a-package)) |
 
 ## Architecture
 
@@ -159,7 +160,7 @@ Dependabot opens pull requests for NuGet packages every week: *app* (Avalonia, F
 Two things nobody reports:
 
 - **New releases of [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp/releases).** Lupe ships a library it built itself, which no vulnerability alert covers. Watch the releases on GitHub (*Watch › Custom › Releases*) and look for fixes of memory errors: the library reads pictures from anyone.
-- **Security updates of .NET 10**, usually on the second Tuesday of a month. The nightly build picks them up, but it only renews the pre-release `latest`. Who uses a version gets them with the next one, so decide each time whether they affect Lupe enough for a patch release.
+- **Security updates of .NET 10**, usually on the second Tuesday of a month. The nightly build picks them up, but it only renews the pre-release `latest`. Users of a released version only get them with the next version, so decide each time whether they affect Lupe enough for a patch release.
 
 ## MSI
 
