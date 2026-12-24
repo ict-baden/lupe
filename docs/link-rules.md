@@ -27,7 +27,7 @@ Links are worked out with the rules **as they are now**, so a history entry gets
 
 ***Code to try out*** below the table shows what a code would open – `→ https://…` – or *No rule matches – no link.* It uses the rules exactly as Lupe applies them.
 
-**The default** is one rule: pattern `^https://\S+$`, no prefix. A code that consists of exactly one `https://` address is opened as it is; `http://` addresses are not covered.
+**The default** is one rule: pattern `(?i)^https://\S+$`, no prefix. A code that consists of exactly one `https://` address is opened as it is, also when it is written in capitals (`HTTPS://EXAMPLE.ORG/A1`, common in QR codes because it takes less space); `http://` addresses are not covered. Up to version 1.0.0, the default was `^https://\S+$`, without capitals. A settings file saved with it keeps it; add `(?i)` in front to change that.
 
 ## How the link is built
 
@@ -47,8 +47,9 @@ Checked with Lupe's own rule code:
 
 | Rule | Code → link |
 |---|---|
-| `^https://\S+$`<br><sub>no prefix – the default</sub> | `https://example.org/lieferung/4711`<br>→ `https://example.org/lieferung/4711` |
-| `^https://\S+$`<br><sub>no prefix</sub> | `http://example.org/x`<br>→ none – the default rule wants `https` |
+| `(?i)^https://\S+$`<br><sub>no prefix – the default</sub> | `https://example.org/lieferung/4711`<br>→ `https://example.org/lieferung/4711` |
+| `(?i)^https://\S+$`<br><sub>no prefix</sub> | `HTTPS://EXAMPLE.ORG/A1`<br>→ `https://example.org/A1` |
+| `(?i)^https://\S+$`<br><sub>no prefix</sub> | `http://example.org/x`<br>→ none – the default rule wants `https` |
 | `^https?://\S+$`<br><sub>no prefix</sub> | `http://example.org/x`<br>→ `http://example.org/x` |
 | `^\d{13}$`<br><sub>prefix</sub> `https://warenwirtschaft.example/artikel/` | `4012345000009`<br>→ `https://warenwirtschaft.example/artikel/4012345000009` |
 | `^LS-\d{4}-\d{6}$`<br><sub>prefix</sub> `https://erp.example/lieferschein/` | `LS-2026-004711`<br>→ `https://erp.example/lieferschein/LS-2026-004711` |
@@ -56,7 +57,7 @@ Checked with Lupe's own rule code:
 | `.+`<br><sub>prefix</sub> `https://shop.example/p/` | `x/../../admin`<br>→ `https://shop.example/p/x%2F..%2F..%2Fadmin` – stays on the path |
 | `^\d+$`<br><sub>prefix</sub> `https://example.com/#` | `42`<br>→ `https://example.com/#42` |
 | `^www\.example\.com/\S*$`<br><sub>prefix</sub> `https://` | `www.example.com/x?y=1`<br>→ `https://www.example.com/x?y=1` |
-| `^https://\S+$`<br><sub>no prefix</sub> | `https://bank.example@evil.example/`<br>→ none – user name in the address |
+| `(?i)^https://\S+$`<br><sub>no prefix</sub> | `https://bank.example@evil.example/`<br>→ none – user name in the address |
 | `^.+$`<br><sub>no prefix</sub> | `file:///C:/Windows`<br>→ none – not `http`/`https` |
 
 Typical uses:

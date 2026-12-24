@@ -12,6 +12,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - `SECURITY.md` and the issue chooser: without a GitHub account, vulnerabilities are reported by email to security@ict-baden.de (policy: https://ict-baden.de/en/security/) instead of through the contact page. Customers with a support contract also receive security fixes for the previous major version until twelve months after its successor appears.
 - `CLAUDE.md` no longer refers to internal repositories; it points to `CONTRIBUTING.md` and `docs/development.md`.
 - zxing-cpp 3.2.2 (1.0.0: 3.1.1) for reading codes, Avalonia 12.2.2 for the interface and FlashCap 1.14.0 for the camera on Linux; *About* and `THIRD-PARTY-NOTICES.txt` name the new versions.
+- Default link rule: it now also matches addresses in capitals (`HTTPS://EXAMPLE.ORG/A1`), as many QR codes contain them. Existing settings files keep their rules; put `(?i)` in front of the pattern `^https://\S+$` to get the same.
 - CI: every action is pinned to a full commit and the container images of the zxing-cpp build to a digest, so a moved tag cannot bring foreign code into the packages; the run stops at one that is not. A test compares all places that name a package version, and Dependabot no longer mixes shipped packages with test packages.
 
 ### Fixed

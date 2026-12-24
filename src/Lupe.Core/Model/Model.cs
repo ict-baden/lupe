@@ -111,7 +111,7 @@ public sealed record LupeSettings
     /// haben dafür ebenfalls eine Zeichenverzögerung.
     /// </summary>
     public int TypeDelayMs { get; init; } = 20;
-    public IReadOnlyList<LinkRule> LinkRules { get; init; } = [new(@"^https://\S+$")];
+    public IReadOnlyList<LinkRule> LinkRules { get; init; } = [new(@"(?i)^https://\S+$")];
     /// <summary>Aktive Formate in ZXing-Schreibweise; leer = alle.</summary>
     public IReadOnlyList<string> Formats { get; init; } = [];
     public Hotkey ScreenHotkey { get; init; } = Hotkey.PlatformDefault;

@@ -20,6 +20,8 @@ public sealed class LinkRulesTests
     [InlineData("https://example.com/pfad?x=1&y=2#teil", "https://example.com/pfad?x=1&y=2#teil")]
     [InlineData("  https://example.com/a  \r\n", "https://example.com/a")]
     [InlineData("https://ict-baden.de:8443/x", "https://ict-baden.de:8443/x")]
+    [InlineData("HTTPS://EXAMPLE.ORG/A1", "https://example.org/A1")] // QR-Codes in Großbuchstaben: kompakter gespeichert
+    [InlineData("Https://example.org/a1", "https://example.org/a1")]
     public void Standardregel_oeffnet_https_Links(string text, string expected)
     {
         Assert.Equal(expected, Link(text, Defaults));
@@ -27,6 +29,8 @@ public sealed class LinkRulesTests
 
     [Theory]
     [InlineData("http://example.com")]      // Standardregel verlangt https
+    [InlineData("HTTP://EXAMPLE.ORG/A1")]
+    [InlineData("HTTPS://BANK.EXAMPLE@EVIL.EXAMPLE/")] // Benutzername in der Adresse
     [InlineData("4006381333931")]
     [InlineData("Hallo Welt")]
     [InlineData("https://example.com/mit leerzeichen")] // \S+ passt nicht

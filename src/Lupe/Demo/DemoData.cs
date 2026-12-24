@@ -39,7 +39,7 @@ internal static class DemoData
         ScreenActions = ResultActions.Kopieren | ResultActions.Eintippen,
         LinkRules =
         [
-            new(@"^https://\S+$"),
+            new(@"(?i)^https://\S+$"),
             new(@"^\d{13}$", "https://warenwirtschaft.example/artikel/"),
             new(@"^LS-\d{4}-\d{6}$", "https://erp.example/lieferschein/", Enabled: false),
         ],

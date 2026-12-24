@@ -17,7 +17,7 @@ Changes apply and are saved **immediately**; there is no *Save* button. Settings
 | | *After typing* | *Nothing* | `TypeSuffix` |
 | | *Typing speed* | *Normal (20 ms)* | `TypeDelayMs` |
 | *Screen scan* | *Keyboard shortcut* | *Win+Shift+Q* | `ScreenHotkey` |
-| *Link rules* | rule table | one rule: `^https://\S+$`, no prefix | `LinkRules` |
+| *Link rules* | rule table | one rule: `(?i)^https://\S+$`, no prefix | `LinkRules` |
 | *Formats* | *Recognize all formats* | on | `Formats` |
 | *Camera* | *Sound on detection* | on | `Sound` |
 | | *Aim guide* | on | `AimHelp` |
@@ -61,7 +61,7 @@ The actions run for **one** code. When a picture contains several, the camera an
 
 ## Link rules
 
-*Link rules* – which codes become links and how. Default: one active rule, pattern `^https://\S+$` without prefix: a code that is exactly one `https://` address is its own link. Plain `http://` addresses are not covered by the default rule.
+*Link rules* – which codes become links and how. Default: one active rule, pattern `(?i)^https://\S+$` without prefix: a code that is exactly one `https://` address, in small or capital letters, is its own link. Plain `http://` addresses are not covered by the default rule.
 
 The table has, per rule, *Active*, *Regular expression*, *Prefix (empty = code is the link)*, buttons to move the rule up or down (earlier rules are checked first) and to delete it, and *Add rule* below. *Code to try out* shows the resulting link for any text you type in, or *No rule matches – no link.*
 
@@ -110,7 +110,7 @@ Path: `%LocalAppData%\Lupe\einstellungen.json` – shown at the bottom of the pa
   "TypeDelayMs": 20,
   "LinkRules": [
     {
-      "Pattern": "^https://\\S+$",
+      "Pattern": "(?i)^https://\\S+$",
       "Prefix": "",
       "Enabled": true
     }

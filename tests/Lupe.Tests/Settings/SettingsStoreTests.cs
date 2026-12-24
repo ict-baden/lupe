@@ -51,7 +51,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(ResultActions.Kopieren, settings.ScreenActions);
         Assert.Equal("", settings.TypeSuffix);
         Assert.Equal(20, settings.TypeDelayMs);
-        Assert.Equal([new LinkRule(@"^https://\S+$")], settings.LinkRules);
+        Assert.Equal([new LinkRule(@"(?i)^https://\S+$")], settings.LinkRules);
         Assert.Empty(settings.Formats);
         Assert.Equal(Hotkey.PlatformDefault, settings.ScreenHotkey);
         Assert.True(settings.Sound);
@@ -636,6 +636,7 @@ public sealed class SettingsStoreTests : IDisposable
 
         Assert.Null(problem);
         Assert.Equal(ResultActions.Kopieren | ResultActions.LinkOeffnen, settings.Actions);
+        Assert.Equal([new LinkRule(@"^https://\S+$")], settings.LinkRules); // die Regel aus der Datei gilt weiter, nicht die neue Vorgabe
         Assert.Equal(new LupeSettings().ScreenHotkey, settings.ScreenHotkey);
         Assert.Equal(1000, settings.HistoryLimit);
         Assert.False(settings.Sound);
