@@ -2124,7 +2124,7 @@ Les entrées restent visibles ici jusqu’à la fermeture de Lupe. Si vous voule
     <value>Langue</value>
   </data>
   <data name="Page_Settings_LanguageHint" xml:space="preserve">
-    <value>Prend effet au prochain démarrage de Lupe.</value>
+    <value>Prend effet après un redémarrage : quittez Lupe (icône de la zone de notification › Quitter), puis relancez-le.</value>
   </data>
   <data name="Page_Settings_LinkRules" xml:space="preserve">
     <value>Règles de lien</value>
@@ -2421,7 +2421,7 @@ Les entrées restent visibles ici jusqu’à la fermeture de Lupe. Si vous voule
     <value>Saisie impossible (erreur Windows {0}).</value>
   </data>
   <data name="Win_Typing_ForegroundElevated" xml:space="preserve">
-    <value>Saisie impossible – la fenêtre au premier plan s’exécute avec des privilèges plus élevés que Lupe (p. ex. en tant qu’administrateur), et Windows n’y autorise pas la saisie clavier. Copiez plutôt le texte ou lancez aussi Lupe en tant qu’administrateur.</value>
+    <value>Saisie impossible – la fenêtre au premier plan s’exécute avec des privilèges plus élevés que Lupe (p. ex. en tant qu’administrateur), et Windows n’y autorise pas la saisie clavier. Copiez plutôt le texte, ou quittez Lupe (icône de la zone de notification › Quitter) et relancez-le en tant qu’administrateur.</value>
   </data>
   <data name="Win_Typing_InputBlocked" xml:space="preserve">
     <value>Saisie impossible – Windows n’a pas accepté la saisie clavier (bloquée en ce moment par un autre programme ?).</value>

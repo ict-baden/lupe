@@ -2565,7 +2565,8 @@ The entries stay visible here until Lupe is closed. If you want to keep them, ex
     <comment>User interface language setting</comment>
   </data>
   <data name="Page_Settings_LanguageHint" xml:space="preserve">
-    <value>Takes effect the next time Lupe starts.</value>
+    <value>Takes effect after a restart: quit Lupe (icon in the notification area › Quit), then start it again.</value>
+    <comment>“Quit” exactly as in App_Tray_Quit</comment>
   </data>
   <data name="Page_Settings_LinkRules" xml:space="preserve">
     <value>Link rules</value>
@@ -2916,7 +2917,8 @@ The entries stay visible here until Lupe is closed. If you want to keep them, ex
     <comment>{0} = Win32 error code</comment>
   </data>
   <data name="Win_Typing_ForegroundElevated" xml:space="preserve">
-    <value>Cannot type – the window in the foreground runs with higher privileges than Lupe (e.g. as administrator), and Windows does not allow keyboard input there. Copy the text instead or start Lupe as administrator too.</value>
+    <value>Cannot type – the window in the foreground runs with higher privileges than Lupe (e.g. as administrator), and Windows does not allow keyboard input there. Copy the text instead, or quit Lupe (icon in the notification area › Quit) and start it again as administrator.</value>
+    <comment>“Quit” exactly as in App_Tray_Quit</comment>
   </data>
   <data name="Win_Typing_InputBlocked" xml:space="preserve">
     <value>Cannot type – Windows did not accept the keyboard input (currently blocked by another program?).</value>

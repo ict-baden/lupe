@@ -59,6 +59,19 @@ public sealed partial class LocalizationTests
         }
     }
 
+    [Theory]
+    [InlineData("Win_Typing_ForegroundElevated")]
+    [InlineData("Page_Settings_LanguageHint")]
+    public void Hinweis_auf_Neustart_nennt_den_Menuepunkt_Beenden(string key)
+    {
+        // Ein zweiter Start weckt nur die laufende Lupe: Wer neu starten soll, muss sie vorher über das Symbol beenden
+        foreach (var code in UiLanguage.Supported)
+        {
+            var texts = Load(code == UiLanguage.Fallback ? "Strings.resx" : $"Strings.{code}.resx");
+            Assert.Contains("› " + texts["App_Tray_Quit"], texts[key]);
+        }
+    }
+
     [Fact]
     public void Keine_leeren_Texte()
     {

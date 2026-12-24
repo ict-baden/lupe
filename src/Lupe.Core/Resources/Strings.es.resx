@@ -2124,7 +2124,7 @@ Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservar
     <value>Idioma</value>
   </data>
   <data name="Page_Settings_LanguageHint" xml:space="preserve">
-    <value>Se aplica la próxima vez que se inicie Lupe.</value>
+    <value>Se aplica tras reiniciar: salga de Lupe (icono del área de notificación › Salir) y vuelva a iniciarlo.</value>
   </data>
   <data name="Page_Settings_LinkRules" xml:space="preserve">
     <value>Reglas de enlace</value>
@@ -2421,7 +2421,7 @@ Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservar
     <value>No se puede escribir (error de Windows {0}).</value>
   </data>
   <data name="Win_Typing_ForegroundElevated" xml:space="preserve">
-    <value>No se puede escribir: la ventana en primer plano se ejecuta con más privilegios que Lupe (p. ej. como administrador) y Windows no permite entradas de teclado allí. Copie el texto en su lugar o inicie también Lupe como administrador.</value>
+    <value>No se puede escribir: la ventana en primer plano se ejecuta con más privilegios que Lupe (p. ej. como administrador) y Windows no permite entradas de teclado allí. Copie el texto en su lugar, o salga de Lupe (icono del área de notificación › Salir) e inícielo de nuevo como administrador.</value>
   </data>
   <data name="Win_Typing_InputBlocked" xml:space="preserve">
     <value>No se puede escribir: Windows no aceptó la entrada de teclado (¿bloqueada por otro programa en este momento?).</value>

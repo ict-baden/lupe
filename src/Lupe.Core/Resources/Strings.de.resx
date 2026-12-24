@@ -2120,7 +2120,7 @@ Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten mö
     <value>Sprache</value>
   </data>
   <data name="Page_Settings_LanguageHint" xml:space="preserve">
-    <value>Wird beim nächsten Start von Lupe wirksam.</value>
+    <value>Wirkt nach einem Neustart: Lupe beenden (Symbol im Infobereich › Beenden) und wieder starten.</value>
   </data>
   <data name="Page_Settings_LinkRules" xml:space="preserve">
     <value>Link-Regeln</value>
@@ -2417,7 +2417,7 @@ Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten mö
     <value>Eintippen nicht möglich (Windows-Fehler {0}).</value>
   </data>
   <data name="Win_Typing_ForegroundElevated" xml:space="preserve">
-    <value>Eintippen nicht möglich – das Fenster im Vordergrund läuft mit höheren Rechten als Lupe (z. B. als Administrator), dorthin lässt Windows keine Tastatureingaben zu. Text stattdessen kopieren oder Lupe ebenfalls als Administrator starten.</value>
+    <value>Eintippen nicht möglich – das Fenster im Vordergrund läuft mit höheren Rechten als Lupe (z. B. als Administrator), dorthin lässt Windows keine Tastatureingaben zu. Text stattdessen kopieren oder Lupe beenden (Symbol im Infobereich › Beenden) und als Administrator neu starten.</value>
   </data>
   <data name="Win_Typing_InputBlocked" xml:space="preserve">
     <value>Eintippen nicht möglich – Windows hat die Tastatureingabe nicht angenommen (gerade von einem anderen Programm gesperrt?).</value>

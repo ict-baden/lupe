@@ -136,7 +136,7 @@ Other camera problems get their own message as well, for example when another pr
 
 Lupe does not request administrator rights (manifest level `asInvoker`) and does not need them. The one exception is **typing into programs that run as administrator**: Windows blocks keyboard input from a normal program into an elevated window (User Interface Privilege Isolation). Lupe detects this, types nothing and says so in the result notification: *Cannot type – the window in the foreground runs with higher privileges than Lupe (e.g. as administrator) …*
 
-If you regularly type into an elevated program, start Lupe with *Run as administrator* as well. Note that the autostart entry starts Lupe without elevation.
+If you regularly type into an elevated program, start Lupe with *Run as administrator* as well – but quit a running Lupe first (notification-area icon › *Quit*). Only one Lupe runs per session: as long as the normal one is there, starting it as administrator only brings that one to the front. The other way round, while Lupe runs as administrator, a normal start does not bring its window to the front; use the icon in the notification area. Note that the autostart entry starts Lupe without elevation.
 
 ## Updates and uninstalling
 

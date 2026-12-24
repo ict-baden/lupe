@@ -56,7 +56,14 @@ internal abstract class SingleInstance : IDisposable
 
         public static SingleInstance? Acquire(string suffix)
         {
-            var mutex = new Mutex(initiallyOwned: true, MutexName + suffix, out bool created);
+            Mutex mutex;
+            bool created;
+            try { mutex = new Mutex(initiallyOwned: true, MutexName + suffix, out created); }
+            catch (UnauthorizedAccessException)
+            {
+                // Die laufende Lupe hat höhere Rechte (als Administrator gestartet): Es gibt sie, sie lässt sich nur nicht wecken
+                return null;
+            }
             if (!created)
             {
                 mutex.Dispose();
@@ -79,7 +86,8 @@ internal abstract class SingleInstance : IDisposable
             }
             catch (Exception ex) when (ex is WaitHandleCannotBeOpenedException or UnauthorizedAccessException or IOException)
             {
-                // Die erste Instanz startet gerade erst oder beendet sich – dann gibt es nichts nach vorn zu holen
+                // Die erste Instanz startet gerade erst, beendet sich oder läuft als Administrator (dann darf ihr Ereignis nur
+                // ein Programm mit denselben Rechten auslösen) – nach vorn holen geht dann nicht
             }
         }
 

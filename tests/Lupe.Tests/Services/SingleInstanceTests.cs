@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+using System.Runtime.InteropServices;
 using Lupe.Services;
 using Lupe.Tests.TestSupport;
 
@@ -95,6 +96,47 @@ public sealed class SingleInstanceTests : IDisposable
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } runtime && Directory.Exists(runtime))
             Assert.StartsWith(runtime, path);
     }
+
+    [WindowsFact]
+    public void Sperre_einer_Lupe_mit_hoeheren_Rechten_zaehlt_als_laufende_Lupe()
+    {
+        // Läuft Lupe als Administrator, darf ein normaler Start ihren Mutex nicht öffnen – hier einer, den niemand öffnen darf
+        Assert.True(ConvertStringSecurityDescriptorToSecurityDescriptorW("D:", 1, out nint descriptor, 0));
+        var attributes = new SecurityAttributes { Length = Marshal.SizeOf<SecurityAttributes>(), Descriptor = descriptor };
+        nint mutex = CreateMutexW(ref attributes, true, @"Local\ICT-Baden.Lupe" + _suffix);
+        try
+        {
+            Assert.NotEqual(0, mutex);
+            Assert.Null(SingleInstance.TryAcquire(_suffix));
+            SingleInstance.SignalFirst(scan: false, _suffix); // ebenso ohne Ausnahme
+        }
+        finally
+        {
+            CloseHandle(mutex);
+            LocalFree(descriptor);
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SecurityAttributes
+    {
+        public int Length;
+        public nint Descriptor;
+        public int InheritHandle;
+    }
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(string text, uint revision, out nint descriptor, nint size);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern nint CreateMutexW(ref SecurityAttributes attributes, [MarshalAs(UnmanagedType.Bool)] bool owned, string name);
+
+    [DllImport("kernel32.dll")]
+    private static extern int CloseHandle(nint handle);
+
+    [DllImport("kernel32.dll")]
+    private static extern nint LocalFree(nint memory);
 
     private static async Task SignalUntil(Task received, bool scan, string suffix, int attempts = 50)
     {
