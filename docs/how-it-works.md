@@ -23,7 +23,7 @@ flowchart LR
     H --> N["Open link<br>if a rule matches"]
 ```
 
-Every source ends up as the same thing – a picture of 32-bit pixels – and goes through the same decoder ([zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) 3.1.1 with Lupe's own search around it). The camera uses a lighter variant of it. For a hit in the app, Lupe beeps (*Sound on detection*), adds every code to the history and runs the actions for one code – the only one, or the one you choose after a screen scan – in a fixed order: copy, type, open the link last, because the browser takes the focus. The command line only prints.
+Every source ends up as the same thing – a picture of 32-bit pixels – and goes through the same decoder ([zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) 3.2.2 with Lupe's own search around it). The camera uses a lighter variant of it. For a hit in the app, Lupe beeps (*Sound on detection*), adds every code to the history and runs the actions for one code – the only one, or the one you choose after a screen scan – in a fixed order: copy, type, open the link last, because the browser takes the focus. The command line only prints.
 
 ## Decoding
 

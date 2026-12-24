@@ -192,7 +192,7 @@ Wildcards, `--format`, encoding and why a command prompt needs `start /wait`: **
 
 ## Supported formats
 
-Lupe reads 22 formats with [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) 3.1.1 (NuGet package `ZXingCpp` 0.5.3). All are active by default; *Settings › Formats* can limit them. The column *Name* is what the option `--format` and the settings file expect – the names of the earlier versions are unchanged.
+Lupe reads 22 formats with [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) 3.2.2 (NuGet package `ZXingCpp` 0.5.6). All are active by default; *Settings › Formats* can limit them. The column *Name* is what the option `--format` and the settings file expect – the names of the earlier versions are unchanged.
 
 | Format | Name | Kind | Notes |
 |---|---|---|---|

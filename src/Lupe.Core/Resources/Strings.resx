@@ -2150,7 +2150,7 @@ Redirected into a file from cmd, the output is UTF-8 with BOM.</value>
     <value>Recognition and user interface</value>
   </data>
   <data name="Page_Info_ComponentsText" xml:space="preserve">
-    <value>zxing-cpp 3.1.1 (Apache-2.0) with libzint and libzueci (BSD-3-Clause) – QR and Micro QR, Data Matrix, Aztec, PDF417, MaxiCode, EAN, UPC, Code 128/39/93, ITF, Codabar, GS1 DataBar and more. User interface built with Avalonia (MIT).</value>
+    <value>zxing-cpp 3.2.2 (Apache-2.0) with libzint and libzueci (BSD-3-Clause) – QR and Micro QR, Data Matrix, Aztec, PDF417, MaxiCode, EAN, UPC, Code 128/39/93, ITF, Codabar, GS1 DataBar and more. User interface built with Avalonia (MIT).</value>
     <comment>Keep library names, versions and license names unchanged</comment>
   </data>
   <data name="Page_Info_CtrlPrefix" xml:space="preserve">

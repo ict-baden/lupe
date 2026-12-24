@@ -228,7 +228,7 @@ public sealed class AppLogicTests
     {
         var text = (string?)AppInternals.Call("Lupe.Services.ThirdPartyNotices", "Text", "THIRD-PARTY-NOTICES.txt");
         Assert.NotNull(text);
-        foreach (var part in new[] { "zxing-cpp 3.1.1", "Apache License", "libzint", "libzueci", "BSD 3-Clause", "Hoehrmann", "MIT",
+        foreach (var part in new[] { "zxing-cpp ", "Apache License", "libzint", "libzueci", "BSD 3-Clause", "Hoehrmann", "MIT",
                      "av_libglesv2.dll", "MicroCom.Runtime", "Microsoft.Windows.SDK.NET.dll", "APPENDIX" })
             Assert.Contains(part, text);
         // Dieselbe Fassung liegt neben Lupe.exe (ZIP und MSI liefern sie so aus)

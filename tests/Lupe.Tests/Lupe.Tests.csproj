@@ -14,9 +14,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,7 +27,7 @@
     <ProjectReference Include="..\..\src\Lupe.Core\Lupe.Core.csproj" />
     <!-- Die Avalonia-App selbst: Oberflächentests ohne Bildschirm (Ui/, Avalonia.Headless) auf jedem System -->
     <ProjectReference Include="..\..\src\Lupe\Lupe.csproj" />
-    <PackageReference Include="Avalonia.Headless" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
   </ItemGroup>
 
   <!-- QR-Code des Rauchtests der Pakete, für InvariantGlobalizationTests (lesen im eigenen Prozess) -->
@@ -38,6 +38,15 @@
   <!-- Sprachdateien für LocalizationTests (Schlüssel, Platzhalter, leere Texte) -->
   <ItemGroup>
     <None Include="..\..\src\Lupe.Core\Resources\Strings*.resx" Link="Resources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Alle Stellen, die eine Paketversion nennen, für PackageVersionsTests (die Lizenzhinweise kommen über Lupe.csproj mit) -->
+  <ItemGroup>
+    <None Include="..\..\src\**\*.csproj" Exclude="..\..\src\**\bin\**;..\..\src\**\obj\**" Link="Repo\src\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Lupe.Tests.csproj" Link="Repo\tests\Lupe.Tests.csproj" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\packaging\zxing\versions.env" Link="Repo\packaging\zxing\versions.env" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Link="Repo\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\*.md" Link="Repo\docs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.19041.0'">

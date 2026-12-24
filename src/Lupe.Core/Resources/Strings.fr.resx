@@ -1764,7 +1764,7 @@ Redirigée vers un fichier depuis cmd, la sortie est en UTF-8 avec BOM.</value>
     <value>Reconnaissance et interface</value>
   </data>
   <data name="Page_Info_ComponentsText" xml:space="preserve">
-    <value>zxing-cpp 3.1.1 (Apache-2.0) avec libzint et libzueci (BSD-3-Clause) – QR et Micro QR, Data Matrix, Aztec, PDF417, MaxiCode, EAN, UPC, Code 128/39/93, ITF, Codabar, GS1 DataBar et d’autres. Interface réalisée avec Avalonia (MIT).</value>
+    <value>zxing-cpp 3.2.2 (Apache-2.0) avec libzint et libzueci (BSD-3-Clause) – QR et Micro QR, Data Matrix, Aztec, PDF417, MaxiCode, EAN, UPC, Code 128/39/93, ITF, Codabar, GS1 DataBar et d’autres. Interface réalisée avec Avalonia (MIT).</value>
   </data>
   <data name="Page_Info_CtrlPrefix" xml:space="preserve">
     <value>Ctrl+</value>
