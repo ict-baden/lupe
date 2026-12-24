@@ -83,7 +83,7 @@
     <td align="center" valign="middle">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/settings-dark.png">
-        <img alt="Settings page: actions per source (Copy, Type, Open link), the key after typing, the shortcut Win+Shift+Q marked as ready, and the link-rule table with regular expression and prefix." src="docs/assets/screenshots/settings-light.png" width="290">
+        <img alt="Settings page: actions per source (Copy, Type, Open link), the key after typing, the GS1 separator, the typing speed, and the shortcut Win+Shift+Q marked as ready." src="docs/assets/screenshots/settings-light.png" width="290">
       </picture>
     </td>
     <td align="center" valign="middle">
