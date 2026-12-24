@@ -297,6 +297,75 @@ public sealed class SettingsFileTests : IDisposable
         Assert.False(saved.AimHelp);
     }
 
+    // ================= „Verlauf speichern“ nicht lesbar =================
+
+    private SettingsFile Open(bool historyFileExists) => new(FilePath, () => Now, () => historyFileExists);
+
+    private const string BrokenJson = "{ \"KeepHistory\": false, \"Sound\": fal";
+    private const string BadKeepHistory = """{ "KeepHistory": "nein", "Sound": false }""";
+
+    [Theory]
+    [InlineData(BrokenJson, false, false)]      // kaputt, noch kein Verlauf: aus, sonst legte Lupe eine verlauf.json an
+    [InlineData(BrokenJson, true, true)]        // es gibt einen Verlauf: Das Speichern war an
+    [InlineData(BadKeepHistory, false, false)]
+    [InlineData(BadKeepHistory, true, true)]
+    [InlineData("""{ "Sound": "laut" }""", false, true)]     // ein anderer Wert unbrauchbar: Standard
+    [InlineData("""{ "KeepHistory": false }""", true, false)]
+    [InlineData(null, false, true)]             // erster Start
+    public void Verlauf_speichern_ist_aus_wenn_die_Datei_es_nicht_hergibt(string? content, bool historyFileExists, bool expected)
+    {
+        if (content is not null) File.WriteAllText(FilePath, content);
+        var file = Open(historyFileExists);
+
+        Assert.Equal(expected, file.Current.KeepHistory);
+        bool decided = !expected && !historyFileExists;
+        Assert.Equal(decided, file.LoadProblem?.Contains("„Verlauf speichern“ ist abweichend vom Standard aus") ?? false);
+
+        // Auch die erste andere Änderung (der Merker für den Infobereich-Hinweis) schaltet es nicht wieder ein
+        file.Save(file.Current with { TrayHintShown = true });
+        Assert.Equal(expected, SettingsStore.Load(FilePath).KeepHistory);
+        Assert.Null(file.Problem);
+    }
+
+    [Fact]
+    public void Gesperrt_dann_kaputt_schaltet_Verlauf_speichern_aus()
+    {
+        File.WriteAllText(FilePath, BrokenJson);
+        SettingsFile file, changed;
+        using (Lock())
+        {
+            file = Open(historyFileExists: false);
+            changed = Open(historyFileExists: false);
+            Assert.Equal(SettingsFileState.Unreadable, file.State);
+            changed.Save(changed.Current with { HistoryLimit = 50 });
+        }
+
+        var result = file.Reload();
+        Assert.False(result!.Settings.KeepHistory);
+        Assert.Contains("„Verlauf speichern“ ist abweichend vom Standard aus", result.Message);
+        Assert.Equal(SettingsFileState.Broken, file.State);
+        Assert.Equal(BrokenJson, File.ReadAllText(FilePath)); // nichts geändert, also nichts geschrieben
+
+        result = changed.Reload();
+        Assert.Equal(SettingsSaveStatus.Saved, result!.Status);
+        Assert.Contains("„Verlauf speichern“ ist abweichend vom Standard aus", result.Message);
+        var stored = SettingsStore.Load(FilePath);
+        Assert.Equal((false, 50), (stored.KeepHistory, stored.HistoryLimit));
+    }
+
+    [Fact]
+    public void Gesperrt_dann_kaputt_beim_Speichern_schaltet_Verlauf_speichern_aus()
+    {
+        File.WriteAllText(FilePath, BrokenJson);
+        SettingsFile file;
+        using (Lock()) file = Open(historyFileExists: false);
+
+        var result = file.Save(file.Current with { Sound = false });
+        Assert.Equal((false, false), (result.Settings.KeepHistory, result.Settings.Sound));
+        Assert.Contains("„Verlauf speichern“ ist abweichend vom Standard aus", result.Message);
+        Assert.False(SettingsStore.Load(FilePath).KeepHistory);
+    }
+
     [Fact]
     public void Reload_gesperrt_dann_kaputt_ohne_Aenderung_schreibt_nichts_nennt_aber_den_Zustand()
     {

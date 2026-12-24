@@ -160,8 +160,8 @@ Lupe never silently overwrites a settings file it could not read properly:
 
 | Situation | What Lupe does |
 |---|---|
-| **Broken** – not valid JSON, or not an object | Starts with the defaults and says so. Before the next save, the file is copied unchanged to `einstellungen.json.defekt-YYYYMMDD-hhmmss` next to it. If that copy fails, nothing is saved. |
-| **Partly unusable** – single values of the wrong type | Uses the defaults for those values and names them (*Default value used for: …*). Before the next save, the original is backed up the same way. |
+| **Broken** – not valid JSON, or not an object | Starts with the defaults and says so. Before the next save, the file is copied unchanged to `einstellungen.json.defekt-YYYYMMDD-hhmmss` next to it. If that copy fails, nothing is saved. One exception from the defaults: *Save history* is off until you switch it on again if there is no history file yet – it may have been off before, and Lupe cannot tell. |
+| **Partly unusable** – single values of the wrong type | Uses the defaults for those values and names them (*Default value used for: …*). Before the next save, the original is backed up the same way. If the value of *Save history* is the unusable one, the exception above applies. |
 | **Not readable** – locked by another program, no permission | Starts with the defaults but does **not** write the file. Lupe tries to read it again every 5 seconds for about two minutes. Once it is readable, your changes from this session are applied field by field on top of its content; what you did not change stays as it was. A last attempt is made when Lupe quits. If there is no history file yet, the history stays in memory until then – Lupe cannot know whether saving it is allowed. |
 | **Cannot be written** – disk full, no permission | The change applies until Lupe quits; the reason is shown. |
 

@@ -1029,6 +1029,9 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>输入后按键</value>
   </data>
+  <data name="Core_Settings_HistoryOff" xml:space="preserve">
+    <value>“保存历史记录”已关闭（与默认值不同），直到您重新开启：无法读取之前的设置。</value>
+  </data>
   <data name="Core_Settings_MessageAndNote" xml:space="preserve">
     <value>{0}{1}</value>
   </data>

@@ -80,8 +80,15 @@ public static class SettingsStore
     /// (<see cref="SettingsFileState.Unreadable"/>) Datei darf nicht einfach mit Standardwerten überschrieben werden. Das
     /// übernimmt <see cref="SettingsFile"/>.
     /// </summary>
-    public static LupeSettings Load(string? path, out string? problem, out SettingsFileState state)
+    public static LupeSettings Load(string? path, out string? problem, out SettingsFileState state) => Load(path, out problem, out state, out _);
+
+    /// <param name="keepHistoryUnknown">
+    /// Es gibt eine Datei, aber ob der Verlauf gespeichert werden darf (<see cref="LupeSettings.KeepHistory"/>), ließ sich
+    /// ihr nicht entnehmen, weil sie kaputt ist oder der Wert unbrauchbar. Geliefert wird dann der Standardwert.
+    /// </param>
+    internal static LupeSettings Load(string? path, out string? problem, out SettingsFileState state, out bool keepHistoryUnknown)
     {
+        keepHistoryUnknown = false;
         problem = null;
         state = SettingsFileState.Missing;
         var file = ResolvePath(path);
@@ -111,6 +118,7 @@ public static class SettingsStore
             var filtered = new List<string>();
             var settings = Parse(json, replaced, filtered);
             state = SettingsFileState.Loaded;
+            keepHistoryUnknown = replaced.Contains(nameof(LupeSettings.KeepHistory));
             if (replaced.Count > 0 || filtered.Count > 0)
             {
                 state = SettingsFileState.Repaired;
@@ -123,6 +131,7 @@ public static class SettingsStore
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or NotSupportedException or ArgumentException or FormatException)
         {
             state = SettingsFileState.Broken;
+            keepHistoryUnknown = true;
             problem = ex is JsonException { LineNumber: { } line }
                 ? string.Format(Strings.Core_Settings_BrokenAtLine, file, line + 1)
                 : string.Format(Strings.Core_Settings_Broken, file);

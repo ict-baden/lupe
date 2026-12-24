@@ -1029,6 +1029,9 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>Taste nach dem Eintippen</value>
   </data>
+  <data name="Core_Settings_HistoryOff" xml:space="preserve">
+    <value>„Verlauf speichern“ ist abweichend vom Standard aus, bis Sie es wieder einschalten: Was eingestellt war, ließ sich nicht lesen.</value>
+  </data>
   <data name="Core_Settings_MessageAndNote" xml:space="preserve">
     <value>{0} {1}</value>
   </data>

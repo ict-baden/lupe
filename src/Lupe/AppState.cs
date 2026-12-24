@@ -140,7 +140,8 @@ internal sealed class AppState : IDisposable
         LupeSettings settings;
         try
         {
-            file = new SettingsFile();
+            // Ist sie kaputt und gibt es noch keinen Verlauf, bleibt „Verlauf speichern“ aus (siehe SettingsFile)
+            file = new SettingsFile(historyFileExists: () => File.Exists(HistoryStore.DefaultPath));
             settings = file.Current;
             if (file.LoadProblem is { } loadProblem) problems.Add(loadProblem);
         }
@@ -288,7 +289,7 @@ internal sealed class AppState : IDisposable
             SettingsProblem = _settingsFile.Problem;
             // Ohne Ergebnis: jetzt lesbar, aber kaputt und nichts zu speichern – dann den Hinweis dazu zeigen
             if ((result is null ? _settingsFile.Problem : result.Message) is { } message)
-                Report(result is null || result.IsProblem ? NoticeKind.Warning : NoticeKind.Info, message);
+                Report(result is null || result.IsProblem || _settingsFile.State == SettingsFileState.Broken ? NoticeKind.Warning : NoticeKind.Info, message);
             if (result is not null && !SettingsStore.SameValues(result.Settings, Settings)) Apply(Settings, result.Settings);
             else SettleHistory();
         });

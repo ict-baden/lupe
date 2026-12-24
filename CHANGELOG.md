@@ -26,6 +26,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - The message that Lupe cannot type into a program running as administrator, and the note on the language setting, now say that Lupe has to be quit first (notification-area icon › *Quit*). Before, starting it again only brought the running Lupe to the front, and nothing changed.
 - If Lupe was running with higher privileges, a second, normal start failed with an unhandled error. It now ends without a message, like any second start. Checked with a lock that no program may open, not with a Lupe started as administrator.
 - *Start with Windows* showed on although the entry had been switched off in Task Manager. It now shows off, and switching it on in Lupe lifts that block.
+- Privacy: with a damaged settings file, Lupe started with the defaults and so saved the history again, even if *Save history* had been switched off. Without an existing history file, it now stays off until you switch it on again, and the message says so.
 - Linux: an image file with huge dimensions (a PNG of 76 KB can have 400 million pixels) took more than 2 GB of memory before it was reduced, or failed with a technical message. JPEG and WebP are now loaded reduced right away; the other formats are refused above 200 megapixels, before any memory is reserved.
 
 ### Security

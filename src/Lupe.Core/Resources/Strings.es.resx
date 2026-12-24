@@ -1033,6 +1033,9 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM.</value>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>Tecla tras escribir</value>
   </data>
+  <data name="Core_Settings_HistoryOff" xml:space="preserve">
+    <value>“Guardar historial” queda desactivado, a diferencia de su valor predeterminado, hasta que lo vuelva a activar: no se pudo leer lo que estaba ajustado.</value>
+  </data>
   <data name="Core_Settings_MessageAndNote" xml:space="preserve">
     <value>{0} {1}</value>
   </data>

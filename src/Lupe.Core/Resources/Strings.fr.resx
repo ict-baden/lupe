@@ -1033,6 +1033,9 @@ Redirigée vers un fichier depuis cmd, la sortie est en UTF-8 avec BOM.</value>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>Touche après la saisie</value>
   </data>
+  <data name="Core_Settings_HistoryOff" xml:space="preserve">
+    <value>« Enregistrer l’historique » est désactivé, contrairement à sa valeur par défaut, jusqu’à ce que vous le réactiviez : son réglage n’a pas pu être lu.</value>
+  </data>
   <data name="Core_Settings_MessageAndNote" xml:space="preserve">
     <value>{0} {1}</value>
   </data>

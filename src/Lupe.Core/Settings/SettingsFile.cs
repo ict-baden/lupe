@@ -60,6 +60,10 @@ public sealed record SettingsSaveResult(SettingsSaveStatus Status, LupeSettings 
 /// Gespeichert wird erst, wenn sie wieder lesbar ist. Dann kommen die Änderungen dieser Sitzung – gegenüber dem Stand
 /// beim Start – feldweise auf den Inhalt der Datei; was dort stand und nicht geändert wurde, bleibt.
 /// <see cref="Reload"/> versucht das auch ohne Änderung (z. B. per Zeitgeber).</item>
+/// <item><b>„Verlauf speichern“ nicht zu entnehmen</b> (kaputte Datei oder unbrauchbarer Wert): Der Standard „an“ legte
+/// womöglich eine Verlaufsdatei mit gescannten Inhalten an, obwohl das Speichern ausgeschaltet war. Gibt es noch keine
+/// Verlaufsdatei, gilt deshalb „aus“, und so wird es auch gespeichert. Gibt es eine, war es eingeschaltet (beim Ausschalten
+/// wird sie gelöscht).</item>
 /// <item>Gespeichert wird nur bei einer echten Änderung; dieselben Werte noch einmal schreiben nichts.</item>
 /// </list>
 /// <para>Nicht threadsicher – gedacht für den Oberflächen-Thread. Wirft nie wegen der Datei.</para>
@@ -70,22 +74,42 @@ public sealed class SettingsFile
     private const int MaxBackupNames = 50;
 
     private readonly Func<DateTime> _clock;
+    private readonly Func<bool>? _historyFileExists;
     /// <summary>Stand, auf den sich die Änderungen dieser Sitzung beziehen (bei nicht lesbarer Datei: die Standardwerte).</summary>
     private LupeSettings _baseline;
 
     /// <summary>Lädt die Datei (null = <see cref="SettingsStore.DefaultPath"/>).</summary>
-    public SettingsFile(string? path = null) : this(path, () => DateTime.Now) { }
+    /// <param name="historyFileExists">Gibt es schon eine Verlaufsdatei? Entscheidet über „Verlauf speichern“, wenn die Datei es
+    /// nicht hergibt (siehe Klassenbeschreibung). null: dann gilt der Standardwert.</param>
+    public SettingsFile(string? path = null, Func<bool>? historyFileExists = null) : this(path, () => DateTime.Now, historyFileExists) { }
 
-    internal SettingsFile(string? path, Func<DateTime> clock)
+    internal SettingsFile(string? path, Func<DateTime> clock, Func<bool>? historyFileExists = null)
     {
         _clock = clock;
+        _historyFileExists = historyFileExists;
         FilePath = SettingsStore.ResolvePath(path);
-        Current = SettingsStore.Load(FilePath, out var problem, out var state);
+        var file = Read();
+        Current = file.Settings;
         _baseline = Current;
-        State = state;
-        LoadProblem = Describe(problem, state);
+        State = file.State;
+        LoadProblem = WithNote(Describe(file.Problem, file.State), file.HistoryOff);
         Problem = LoadProblem;
     }
+
+    /// <param name="Problem">Was beim Lesen nicht stimmte (siehe <see cref="SettingsStore.Load(string?, out string?)"/>).</param>
+    /// <param name="HistoryOff">Hinweis, dass „Verlauf speichern“ aus ist, weil die Datei es nicht hergab, sonst null.</param>
+    private readonly record struct Content(LupeSettings Settings, SettingsFileState State, string? Problem, string? HistoryOff);
+
+    private Content Read()
+    {
+        var settings = SettingsStore.Load(FilePath, out var problem, out var state, out bool keepHistoryUnknown);
+        return keepHistoryUnknown && _historyFileExists?.Invoke() == false
+            ? new(settings with { KeepHistory = false }, state, problem, Strings.Core_Settings_HistoryOff)
+            : new(settings, state, problem, null);
+    }
+
+    private static string? WithNote(string? message, string? note) =>
+        message is null ? note : note is null ? message : string.Format(Strings.Core_Settings_MessageAndNote, message, note);
 
     /// <summary>Hinweis vom Laden samt dem, was mit der Datei passieren wird – sie wird nie stillschweigend überschrieben.</summary>
     private string? Describe(string? problem, SettingsFileState state) => problem is null ? null : state switch
@@ -127,22 +151,22 @@ public sealed class SettingsFile
 
         if (State == SettingsFileState.Unreadable)
         {
-            var file = SettingsStore.Load(FilePath, out var problem, out var state);
-            if (state == SettingsFileState.Unreadable)
+            var file = Read();
+            if (file.State == SettingsFileState.Unreadable)
             {
                 Current = next;
-                Problem = problem is null
+                Problem = file.Problem is null
                     ? string.Format(Strings.Core_Settings_StillUnreadable, FilePath)
-                    : string.Format(Strings.Core_Settings_StillUnreadableReason, FilePath, problem);
+                    : string.Format(Strings.Core_Settings_StillUnreadableReason, FilePath, file.Problem);
                 return new(SettingsSaveStatus.Deferred, Current, Problem);
             }
-            State = state;
-            if (state is SettingsFileState.Loaded or SettingsFileState.Repaired)
-            {
-                // Was in der Datei steht, bleibt – nur was in dieser Sitzung geändert wurde, kommt darüber
-                var merged = SettingsStore.ApplyChanges(file, _baseline, next);
-                return Write(merged, SettingsSaveStatus.Merged, Strings.Core_Settings_ReadableAgainMerged);
-            }
+            State = file.State;
+            // Was in der Datei steht, bleibt – nur was in dieser Sitzung geändert wurde, kommt darüber. In einer kaputten steht
+            // nichts: Es bleibt bei den geltenden Werten, nur „Verlauf speichern“ kann jetzt aus sein.
+            var merged = SettingsStore.ApplyChanges(file.Settings, _baseline, next);
+            if (State is SettingsFileState.Loaded or SettingsFileState.Repaired)
+                return Write(merged, SettingsSaveStatus.Merged, WithNote(Strings.Core_Settings_ReadableAgainMerged, file.HistoryOff));
+            if (State is SettingsFileState.Broken) return Write(merged, SettingsSaveStatus.Saved, file.HistoryOff);
         }
         return Write(next, SettingsSaveStatus.Saved, null);
     }
@@ -155,30 +179,34 @@ public sealed class SettingsFile
     public SettingsSaveResult? Reload()
     {
         if (State != SettingsFileState.Unreadable) return null;
-        var file = SettingsStore.Load(FilePath, out var problem, out var state);
+        var file = Read();
+        var state = file.State;
         if (state == SettingsFileState.Unreadable) return null;
 
         State = state;
-        Problem = Describe(problem, state);
+        Problem = WithNote(Describe(file.Problem, state), file.HistoryOff);
         var pending = !SettingsStore.SameValues(Current, _baseline);
+        var merged = SettingsStore.ApplyChanges(file.Settings, _baseline, Current);
         if (state is SettingsFileState.Broken)
         {
-            // Nichts Brauchbares in der Datei: Es bleibt bei den geltenden Werten, gesichert wird beim nächsten Speichern
-            _baseline = new LupeSettings();
-            if (!pending) return null;
-            return Write(Current, SettingsSaveStatus.Saved, null);
+            // Nichts Brauchbares in der Datei: Es bleibt bei den geltenden Werten (nur „Verlauf speichern“ kann jetzt aus
+            // sein), gesichert wird beim nächsten Speichern
+            _baseline = file.Settings;
+            if (pending) return Write(merged, SettingsSaveStatus.Saved, file.HistoryOff);
+            if (file.HistoryOff is null) return null;
+            Current = merged;
+            return new(SettingsSaveStatus.Unchanged, Current, Problem);
         }
 
-        var merged = SettingsStore.ApplyChanges(file, _baseline, Current);
         if (!pending)
         {
-            Current = file;
-            _baseline = file;
+            Current = file.Settings;
+            _baseline = Current;
             return new(SettingsSaveStatus.Unchanged, Current,
-                state == SettingsFileState.Missing ? null : Strings.Core_Settings_ReadableAgain);
+                state == SettingsFileState.Missing ? null : WithNote(Strings.Core_Settings_ReadableAgain, file.HistoryOff));
         }
         if (state == SettingsFileState.Missing) return Write(Current, SettingsSaveStatus.Saved, null);
-        return Write(merged, SettingsSaveStatus.Merged, Strings.Core_Settings_ReadableAgainMerged);
+        return Write(merged, SettingsSaveStatus.Merged, WithNote(Strings.Core_Settings_ReadableAgainMerged, file.HistoryOff));
     }
 
     private SettingsSaveResult Write(LupeSettings settings, SettingsSaveStatus success, string? message)
