@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+using System.Globalization;
 using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -177,10 +178,11 @@ public static class SettingsStore
     }
 
     /// <summary>
-    /// Bringt alle Werte in gültige Bereiche: unbekannte Aktions-Bits weg, Suffix nur "", "Enter" oder "Tab", Link-Regeln
-    /// ohne Muster weg (Präfix getrimmt; Regeln mit ungültigem Regex bleiben, damit man sie in der Tabelle sieht und
-    /// korrigiert – angewendet werden sie nicht), Formate in ZXing-Schreibweise (unbekannte und doppelte weg),
-    /// Tastenkürzel ohne gültige Taste oder Schreibtaste ohne Strg/Alt/Win → Standard, Zahlen begrenzt, null-Texte → "".
+    /// Bringt alle Werte in gültige Bereiche: unbekannte Aktions-Bits weg, Suffix nur "", "Enter" oder "Tab", Ersatz für das
+    /// GS1-Trennzeichen genau ein druckbares Zeichen oder "", Link-Regeln ohne Muster weg (Präfix getrimmt; Regeln mit
+    /// ungültigem Regex bleiben, damit man sie in der Tabelle sieht und korrigiert – angewendet werden sie nicht), Formate in
+    /// ZXing-Schreibweise (unbekannte und doppelte weg), Tastenkürzel ohne gültige Taste oder Schreibtaste ohne
+    /// Strg/Alt/Win → Standard, Zahlen begrenzt, null-Texte → "".
     /// </summary>
     public static LupeSettings Normalize(LupeSettings settings)
     {
@@ -191,6 +193,7 @@ public static class SettingsStore
             Actions = settings.Actions & AllActions,
             ScreenActions = settings.ScreenActions & AllActions,
             TypeSuffix = NormalizeSuffix(settings.TypeSuffix),
+            TypeGroupSeparator = NormalizeSeparator(settings.TypeGroupSeparator),
             TypeDelayMs = Math.Clamp(settings.TypeDelayMs, 0, MaxTypeDelayMs),
             LinkRules = settings.LinkRules is null ? defaults.LinkRules : NormalizeRules(settings.LinkRules),
             Formats = settings.Formats is null ? defaults.Formats : NormalizeFormats(settings.Formats),
@@ -288,6 +291,7 @@ public static class SettingsStore
         nameof(LupeSettings.Actions) => Strings.Core_Settings_Field_Actions,
         nameof(LupeSettings.ScreenActions) => Strings.Core_Settings_Field_ScreenActions,
         nameof(LupeSettings.TypeSuffix) => Strings.Core_Settings_Field_TypeSuffix,
+        nameof(LupeSettings.TypeGroupSeparator) => Strings.Core_Settings_Field_TypeGroupSeparator,
         nameof(LupeSettings.TypeDelayMs) => Strings.Core_Settings_Field_TypeDelay,
         nameof(LupeSettings.LinkRules) => Strings.Core_Settings_Field_LinkRules,
         nameof(LupeSettings.Formats) => Strings.Core_Settings_Field_Formats,
@@ -345,6 +349,14 @@ public static class SettingsStore
         { } s when s.Equals("Tab", StringComparison.OrdinalIgnoreCase) => "Tab",
         _ => "",
     };
+
+    /// <summary>
+    /// Genau ein druckbares Zeichen (auch ein Leerzeichen), sonst "". Zeilentrenner sind ausgeschlossen, weil das Tippen
+    /// daraus Enter macht – ein Code könnte so im Programm vorn etwas abschicken.
+    /// </summary>
+    private static string NormalizeSeparator(string? separator) => separator is { Length: 1 }
+        && char.GetUnicodeCategory(separator[0]) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.Surrogate
+            or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.OtherNotAssigned) ? separator : "";
 
     private static LinkRule[] NormalizeRules(IReadOnlyList<LinkRule> rules) => rules
         .Where(r => r is not null && !string.IsNullOrEmpty(r.Pattern))

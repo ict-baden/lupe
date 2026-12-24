@@ -6,6 +6,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 
 ### Added
 - Every release file has a build attestation from GitHub: `gh attestation verify <file> -R ict-baden/lupe` checks that the workflow of this repository built it, and from which commit ([Installation › Checksum and origin](https://github.com/ict-baden/lupe/blob/main/docs/installation.md#checksum-and-origin)). The files are still not code-signed.
+- *Settings › On a detected code › GS1 separator*: a character that is typed in place of the group separator in GS1 codes, e.g. `|` – so batch and expiry date stay apart in the target field (`10CH-4711|17271231`). Default: leave it out, as before. The clipboard, the history and links keep the original; in the settings file: `TypeGroupSeparator` ([Settings](https://github.com/ict-baden/lupe/blob/main/docs/settings.md#on-a-detected-code)).
 - Screen scan without a mouse: in the selection, <kbd>Enter</kbd> or <kbd>Space</kbd> takes the whole monitor under the mouse pointer, like a click without dragging, or the main monitor if the mouse has not been used.
 
 ### Changed
@@ -18,6 +19,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 ### Fixed
 - macOS screen scan: on a second desktop with an app in full screen (e.g. Chrome), the shortcut ⌥⌘Q showed the selection on the desktop of the Lupe window instead of the current one. The selection, the choice of several codes and the notification now appear on the current desktop, also over an app in full screen. While they are shown, Lupe has no Dock icon; macOS only lets such windows over another app in full screen then. Tested on a real Mac (Apple Silicon, macOS 26).
 - Link rules: a pattern with catastrophic backtracking (`^([A-Z0-9]+-?)+$` on GS1 codes) took up to 0.1 s for every entry each time the page *History* was built – with 1,000 entries, the window froze for well over a minute. Lupe now evaluates such a pattern without backtracking as soon as it runs into the time limit. Codes that did not match only because of the limit now do.
+- Typing: control characters in a code that no key can type, such as the group separator in GS1 codes, were left out without a word. The result now says so.
 - Choice of several codes: <kbd>Enter</kbd> on *Cancel* or *Copy all* ran the actions for the selected code – with *Type* on, it was typed into the other program. It now presses the button that has the focus; in the list it still takes the selected code.
 - Camera: when a second code came into view next to one already reported, its actions ran – with *Type* on, it was typed. With several codes in the picture, no action runs now, as documented; the page says so and the code goes to the history.
 - Screen scan from the notification-area menu: with *Type* on, Lupe could type into the window the system brought to the front after the menu had closed. A scan started there no longer types, as documented; afterwards the window from before gets the focus back.

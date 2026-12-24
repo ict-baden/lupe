@@ -15,6 +15,7 @@ Changes apply and are saved **immediately**; there is no *Save* button. Settings
 | *On a detected code* | *Camera, file and clipboard* | *Copy* | `Actions` |
 | | *Screen region* | *Copy* | `ScreenActions` |
 | | *After typing* | *Nothing* | `TypeSuffix` |
+| | *GS1 separator* | *Leave out* | `TypeGroupSeparator` |
 | | *Typing speed* | *Normal (20 ms)* | `TypeDelayMs` |
 | *Screen scan* | *Keyboard shortcut* | *Win+Shift+Q* | `ScreenHotkey` |
 | *Link rules* | rule table | one rule: `(?i)^https://\S+$`, no prefix | `LinkRules` |
@@ -45,6 +46,8 @@ What happens with a recognised code. The actions are set **separately for two gr
 The actions run for **one** code. When a picture contains several, the camera and the page *File* run no action, and the screen scan asks which code to take.
 
 ***After typing*** – a key sent after the typed text: *Nothing*, *Enter* or *Tab*. *Enter* submits a search field or a form, *Tab* moves to the next field.
+
+***GS1 separator*** – what is typed for the group separator (GS, `0x1D`) that ends variable-length fields in GS1-128, GS1 Data Matrix and GS1 QR codes. No key types this character. With *Leave out* (default) the fields run together: `10CH-4711` and `17271231` arrive as `10CH-471117271231`, and nobody can tell where the batch ends and the expiry date begins; Lupe then says *Separator in the code (GS1) not typed …*. With *Space*, `|`, `#`, `~` or `;` that character is typed in its place – `10CH-4711|17271231` –, as hand scanners can be set up to do. Choose one that your program expects and that does not occur in the contents, because Lupe does not check that. The setting only applies to typing: the clipboard, the history, links and exports keep the original character. In the settings file, any other single printable character is allowed; anything else counts as `""` (leave out).
 
 ***Typing speed*** – the pause between two typed characters, like the character delay of a hand scanner: *Instant* (0 ms), *Fast (10 ms)*, *Normal (20 ms)* (default) or *Slow (40 ms)*; in the settings file `TypeDelayMs`, 0 to 500. Notepad on Windows 11 loses characters with *Instant* – it reads a typed character only when it processes it and then sees the last one sent. A 50-character link takes about one second at 20 ms ([details](how-it-works.md#typing)).
 
@@ -107,6 +110,7 @@ Path: `%LocalAppData%\Lupe\einstellungen.json` – shown at the bottom of the pa
   "Actions": "Kopieren",
   "ScreenActions": "Kopieren",
   "TypeSuffix": "",
+  "TypeGroupSeparator": "",
   "TypeDelayMs": 20,
   "LinkRules": [
     {
@@ -138,6 +142,7 @@ Path: `%LocalAppData%\Lupe\einstellungen.json` – shown at the bottom of the pa
 |---|---|
 | `Actions`, `ScreenActions` | `Keine`, or a comma-separated combination of `Kopieren`, `Eintippen`, `LinkOeffnen`, e.g. `"Kopieren, Eintippen"`. `Eintippen` in `Actions` has no effect. |
 | `TypeSuffix` | `""`, `"Enter"` or `"Tab"` |
+| `TypeGroupSeparator` | `""` = leave out, otherwise exactly one printable character, e.g. `"|"` or `" "` |
 | `LinkRules` | list of `Pattern` (.NET regular expression), `Prefix`, `Enabled` |
 | `Formats` | `[]` = all, otherwise names such as `"QR_CODE"`, `"EAN_13"` – see [Supported formats](../README.md#supported-formats). Names Lupe does not know (or no longer reads, such as `IMB`) are dropped when the file is loaded |
 | `ScreenHotkey` | `Ctrl`, `Alt`, `Shift`, `Win` and `Key` – a Windows virtual-key code (`81` = Q) |

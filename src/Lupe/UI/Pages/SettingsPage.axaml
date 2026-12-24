@@ -64,6 +64,16 @@
                     <ComboBoxItem Content="{x:Static l:Strings.Core_Key_Tab}" Tag="Tab"/>
                 </ComboBox>
             </ui:SettingCard>
+            <ui:SettingCard Glyph="&#xED14;" Header="{x:Static l:Strings.Page_Settings_GroupSeparator}"
+                            Description="{x:Static l:Strings.Page_Settings_GroupSeparatorText}">
+                <ComboBox x:Name="SeparatorBox" Width="160" SelectionChanged="Separator_SelectionChanged" AutomationProperties.Name="{x:Static l:Strings.Page_Settings_GroupSeparator}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="pages:SeparatorChoice">
+                            <TextBlock Text="{Binding Label}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </ui:SettingCard>
             <ui:SettingCard Glyph="&#xE916;" Header="{x:Static l:Strings.Page_Settings_TypeDelay}"
                             Description="{x:Static l:Strings.Page_Settings_TypeDelayText}">
                 <ComboBox x:Name="DelayBox" Width="160" SelectionChanged="Delay_SelectionChanged" AutomationProperties.Name="{x:Static l:Strings.Page_Settings_TypeDelay}">

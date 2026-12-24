@@ -21,6 +21,9 @@ namespace Lupe.UI.Pages;
 
 public sealed record RepeatChoice(int Milliseconds, string Label);
 
+/// <summary>Eintrag der Auswahl „GS1-Trennzeichen“: das getippte Zeichen ("" = weglassen) und sein angezeigter Name.</summary>
+public sealed record SeparatorChoice(string Value, string Label);
+
 /// <summary>Eintrag der Sprachauswahl: Code ("" = Systemsprache) und angezeigter Name.</summary>
 public sealed record LanguageChoice(string Code, string Label);
 
@@ -31,8 +34,8 @@ public sealed record ProblemRow(string Title, string Message, string? Link)
 }
 
 /// <summary>
-/// Einstellungen: Aktionen (getrennt für Kamera/Datei und Bildschirm), Suffix, Tastenkürzel, Link-Regeln, Formate,
-/// Ton, Zielhilfe, Wiederholungssperre, Verlauf, Autostart, Infobereich und Sprache. Jede Änderung gilt und speichert sofort.
+/// Einstellungen: Aktionen (getrennt für Kamera/Datei und Bildschirm), Suffix, GS1-Trennzeichen, Tastenkürzel, Link-Regeln,
+/// Formate, Ton, Zielhilfe, Wiederholungssperre, Verlauf, Autostart, Infobereich und Sprache. Jede Änderung gilt und speichert sofort.
 /// </summary>
 public partial class SettingsPage : UserControl, IPage
 {
@@ -116,7 +119,8 @@ public partial class SettingsPage : UserControl, IPage
             SuffixBox.SelectedItem = SuffixBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == s.TypeSuffix) ?? SuffixBox.Items[0];
             SuffixBox.IsEnabled = s.ScreenActions.HasFlag(ResultActions.Eintippen) || s.Actions.HasFlag(ResultActions.Eintippen);
             DelayBox.SelectedItem = DelayBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == s.TypeDelayMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            DelayBox.IsEnabled = SuffixBox.IsEnabled;
+            FillSeparator(s.TypeGroupSeparator);
+            DelayBox.IsEnabled = SeparatorBox.IsEnabled = SuffixBox.IsEnabled;
 
             if (!_recording) HotkeyBox.Text = FormatHotkey(s.ScreenHotkey);
             UpdateHotkeyState();
@@ -224,7 +228,7 @@ public partial class SettingsPage : UserControl, IPage
         var actions = Of(ActCopy, ActType, ActLink);
         var screen = Of(ScrCopy, ScrType, ScrLink);
         SuffixBox.IsEnabled = screen.HasFlag(ResultActions.Eintippen) || actions.HasFlag(ResultActions.Eintippen);
-        DelayBox.IsEnabled = SuffixBox.IsEnabled;
+        DelayBox.IsEnabled = SeparatorBox.IsEnabled = SuffixBox.IsEnabled;
         _state.UpdateSettings(s => s with { Actions = actions, ScreenActions = screen });
     }
 
@@ -232,6 +236,26 @@ public partial class SettingsPage : UserControl, IPage
     {
         if (_loading || SuffixBox?.SelectedItem is not ComboBoxItem { Tag: string suffix }) return;
         _state.UpdateSettings(s => s with { TypeSuffix = suffix });
+    }
+
+    /// <summary>Die üblichen Ersatzzeichen; ein anderes aus der Einstellungsdatei kommt als eigener Eintrag dazu.</summary>
+    private void FillSeparator(string current)
+    {
+        var choices = new List<SeparatorChoice>
+        {
+            new("", Strings.Page_Settings_SeparatorOmit), new(" ", Strings.Page_Settings_SeparatorSpace),
+            new("|", "|"), new("#", "#"), new("~", "~"), new(";", ";"),
+        };
+        if (choices.All(c => c.Value != current))
+            choices.Add(new(current, char.IsWhiteSpace(current[0]) ? $"U+{(int)current[0]:X4}" : current));
+        SeparatorBox.ItemsSource = choices;
+        SeparatorBox.SelectedItem = choices.First(c => c.Value == current);
+    }
+
+    private void Separator_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || SeparatorBox?.SelectedItem is not SeparatorChoice choice) return;
+        _state.UpdateSettings(s => s with { TypeGroupSeparator = choice.Value });
     }
 
     private void Delay_SelectionChanged(object? sender, SelectionChangedEventArgs e)

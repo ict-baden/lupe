@@ -107,7 +107,7 @@ If the rectangle contains more than one code, a small window asks *N codes found
 
 ***Last detected*** shows the result with *Copy* and *Open link*. With several codes in one picture, all go to the history and the actions do **not** run – copy or open the one you need, or use *Copy all*. That also holds when a second code comes into view next to one already reported. What counts is one camera picture: a code Lupe sees alone first, before the others come into view, runs its actions. With *Type* switched on, cover the codes next to the one you want.
 
-**Typing like a hand scanner.** With *Type* ticked under *Settings › On a detected code › Camera, file and clipboard*, Lupe types every recognised code into the program that is in front at that moment – click into Notepad, Excel or an ERP form and hold the code in front of the camera. *After typing* (Enter or Tab) applies here too. Lupe can stay behind that program or be minimised; the camera keeps running while minimised and stops when you switch to another page or close the window. When Lupe itself is in front, nothing is typed (*Not typed: Lupe is currently the active window …*). The repeat suppression keeps a code that stays in view from being typed again. Lupe types with Unicode keyboard input, like the screen scan – the clipboard is not touched (see [How it works › Typing](how-it-works.md#typing)).
+**Typing like a hand scanner.** With *Type* ticked under *Settings › On a detected code › Camera, file and clipboard*, Lupe types every recognised code into the program that is in front at that moment – click into Notepad, Excel or an ERP form and hold the code in front of the camera. *After typing* (Enter or Tab) and *GS1 separator* apply here too. Lupe can stay behind that program or be minimised; the camera keeps running while minimised and stops when you switch to another page or close the window. When Lupe itself is in front, nothing is typed (*Not typed: Lupe is currently the active window …*). The repeat suppression keeps a code that stays in view from being typed again. Lupe types with Unicode keyboard input, like the screen scan – the clipboard is not touched (see [How it works › Typing](how-it-works.md#typing)).
 
 If something goes wrong, the picture area explains it, e.g. *No camera found – use Screen or File* or *Camera not available* with the reason and *Try again*. The camera privacy settings of Windows are explained in [Installation › Camera access](installation.md#camera-access-in-windows).
 
@@ -150,7 +150,7 @@ If saving is switched off (*Save history*), the page says *The history is not be
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/settings-dark.png">
-  <img alt="Settings page: “On a detected code” with Copy, Type and Open link for “Camera, file and clipboard” (Copy ticked) and for “Screen region” (Copy and Type ticked), “After typing: Nothing”, “Typing speed: Normal (20 ms)”; “Screen scan” with the shortcut field Win+Shift+Q, a button Default and the status “is ready”; the beginning of the link-rule table." src="assets/screenshots/settings-light.png" width="900">
+  <img alt="Settings page: “On a detected code” with Copy, Type and Open link for “Camera, file and clipboard” (Copy ticked) and for “Screen region” (Copy and Type ticked), “After typing: Nothing”, “GS1 separator: Leave out”, “Typing speed: Normal (20 ms)”; “Screen scan” with the shortcut field Win+Shift+Q, a button Default and the status “is ready”; the beginning of the link-rule table." src="assets/screenshots/settings-light.png" width="900">
 </picture>
 
 Changes apply and are saved immediately – there is no *Save* button. The page has these sections: *On a detected code*, *Screen scan*, *Link rules*, *Formats*, *Camera*, *History* and *Startup and notification area*; at the bottom, the location of the settings file with *Open folder*. Every setting with its default: **[Settings](settings.md)**. Link rules in detail: **[Link rules](link-rules.md)**.
@@ -175,7 +175,7 @@ A delivery note arrives as a PDF; the delivery note number is a Code 128 and sho
 3. Press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>, drag a rectangle around the barcode in the PDF.
 4. Lupe activates the ERP window again and types the number. The notification confirms *Copied · Typed*.
 
-Things to know: line breaks in the content are typed as spaces – a code must not be able to press <kbd>Enter</kbd> in the ERP – and tabs as <kbd>Tab</kbd>; other control characters are dropped. Use *Copy* for multi-line contents. If the ERP runs as administrator, Lupe cannot type into it unless Lupe also runs as administrator ([details](installation.md#running-as-administrator)).
+Things to know: line breaks in the content are typed as spaces – a code must not be able to press <kbd>Enter</kbd> in the ERP – and tabs as <kbd>Tab</kbd>; other control characters are dropped. For GS1 codes with batch and expiry date, set *GS1 separator* to a character that the ERP splits at, e.g. `|` ([details](settings.md#on-a-detected-code)). Use *Copy* for multi-line contents. If the ERP runs as administrator, Lupe cannot type into it unless Lupe also runs as administrator ([details](installation.md#running-as-administrator)).
 
 ### Open the item page for a barcode
 

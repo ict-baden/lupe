@@ -50,6 +50,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(ResultActions.Kopieren, settings.Actions);
         Assert.Equal(ResultActions.Kopieren, settings.ScreenActions);
         Assert.Equal("", settings.TypeSuffix);
+        Assert.Equal("", settings.TypeGroupSeparator);
         Assert.Equal(20, settings.TypeDelayMs);
         Assert.Equal([new LinkRule(@"(?i)^https://\S+$")], settings.LinkRules);
         Assert.Empty(settings.Formats);
@@ -400,10 +401,36 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(expected, LoadJson($$"""{ "TypeSuffix": {{JsonSerializer.Serialize(value)}} }""", out _).TypeSuffix);
     }
 
+    [Theory]
+    [InlineData("|", "|")]
+    [InlineData(" ", " ")]
+    [InlineData("€", "€")]
+    [InlineData("", "")]
+    [InlineData("ab", "")]
+    [InlineData("😀", "")]      // zwei UTF-16-Einheiten
+    [InlineData("\t", "")]
+    [InlineData("\n", "")]
+    [InlineData("\r\n", "")]
+    [InlineData("\u0085", "")]  // Zeilenumbrüche, aus denen das Tippen Enter macht
+    [InlineData("\u2028", "")]
+    [InlineData("\u2029", "")]
+    [InlineData("\u001D", "")]
+    [InlineData("\u200B", "")]  // unsichtbar
+    public void Ersatz_fuer_das_GS1_Trennzeichen_ist_genau_ein_druckbares_Zeichen(string value, string expected)
+    {
+        Assert.Equal(expected, LoadJson($$"""{ "TypeGroupSeparator": {{JsonSerializer.Serialize(value)}} }""", out var problem).TypeGroupSeparator);
+        Assert.Null(problem);
+    }
+
+    [Fact]
+    public void Halbes_Surrogatpaar_als_GS1_Trennzeichen_wird_leer() =>
+        Assert.Equal("", SettingsStore.Normalize(new LupeSettings { TypeGroupSeparator = "\uD83D" }).TypeGroupSeparator);
+
     [Fact]
     public void Suffix_null_wird_leer()
     {
-        Assert.Equal("", LoadJson("""{ "TypeSuffix": null, "Camera": null }""", out _).TypeSuffix);
+        Assert.Equal("", LoadJson("""{ "TypeSuffix": null, "TypeGroupSeparator": null, "Camera": null }""", out _).TypeSuffix);
+        Assert.Equal("", SettingsStore.Load(FilePath).TypeGroupSeparator);
         Assert.Equal("", SettingsStore.Load(FilePath).Camera);
     }
 

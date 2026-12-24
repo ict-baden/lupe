@@ -238,6 +238,9 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM.</value>
   <data name="App_Format_UpcEanExtension" xml:space="preserve">
     <value>Complemento UPC/EAN</value>
   </data>
+  <data name="App_Hits_ControlNotTyped" xml:space="preserve">
+    <value>Caracteres de control del código no escritos.</value>
+  </data>
   <data name="App_Hits_HistoryError" xml:space="preserve">
     <value>Historial: {0}</value>
   </data>
@@ -246,6 +249,9 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM.</value>
   </data>
   <data name="App_Hits_NotTypedLupeActive" xml:space="preserve">
     <value>No escrito: Lupe es ahora la ventana activa. Haga clic primero en el programa de destino; Lupe puede seguir ejecutándose detrás o minimizada.</value>
+  </data>
+  <data name="App_Hits_SeparatorNotTyped" xml:space="preserve">
+    <value>Separador del código (GS1) no escrito: consulte Configuración › Con un código detectado.</value>
   </data>
   <data name="App_Hotkey_Fallback" xml:space="preserve">
     <value>El atajo de teclado</value>
@@ -1029,6 +1035,9 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM.</value>
   </data>
   <data name="Core_Settings_Field_TypeDelay" xml:space="preserve">
     <value>Velocidad de escritura</value>
+  </data>
+  <data name="Core_Settings_Field_TypeGroupSeparator" xml:space="preserve">
+    <value>Separador GS1</value>
   </data>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>Tecla tras escribir</value>
@@ -2030,6 +2039,12 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM.</value>
   <data name="Page_Settings_FormatsAtLeastOne" xml:space="preserve">
     <value>Debe quedar al menos un formato. Para todos los formatos, active arriba “Reconocer todos los formatos”.</value>
   </data>
+  <data name="Page_Settings_GroupSeparator" xml:space="preserve">
+    <value>Separador GS1</value>
+  </data>
+  <data name="Page_Settings_GroupSeparatorText" xml:space="preserve">
+    <value>Separa los campos en los códigos GS1, p. ej. lote y fecha de caducidad. No existe una tecla para él: al escribir se omite o se sustituye por este carácter.</value>
+  </data>
   <data name="Page_Settings_HistoryLimit" xml:space="preserve">
     <value>Como máximo</value>
   </data>
@@ -2209,6 +2224,12 @@ Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservar
   </data>
   <data name="Page_Settings_Seconds_Other" xml:space="preserve">
     <value>{0} segundos</value>
+  </data>
+  <data name="Page_Settings_SeparatorOmit" xml:space="preserve">
+    <value>Omitir</value>
+  </data>
+  <data name="Page_Settings_SeparatorSpace" xml:space="preserve">
+    <value>Espacio</value>
   </data>
   <data name="Page_Settings_Sound" xml:space="preserve">
     <value>Sonido al detectar</value>

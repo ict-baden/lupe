@@ -48,6 +48,9 @@ internal sealed record HitReport(IReadOnlyList<DecodedCode> Codes, ActionOutcome
 /// </summary>
 internal sealed class Hits(AppState state)
 {
+    /// <summary>Tippt in ein Fenster (Ziel, Text, Taste danach, Zeichenpause); Fehlermeldung oder null. Tests setzen hier eine Attrappe ein.</summary>
+    internal Func<nint, string, string, int, Task<string?>> TypeInto { get; init; } = Typing.TypeIntoAsync;
+
     /// <summary>
     /// Aktionen, die für eine Quelle gelten. Eintippen beim Bildschirm-Scan (in das Fenster von vorher) und bei der Kamera
     /// (wie ein Handscanner in das Programm vorn); bei Datei und Zwischenablage nicht – dort ist Lupe selbst vorn.
@@ -140,11 +143,20 @@ internal sealed class Hits(AppState state)
             if (typeTarget == 0) problems.Add(source == ScanSource.Kamera
                 ? Strings.App_Hits_NotTypedLupeActive
                 : Strings.App_Hits_NotTypedFromLupe);
-            // Zeilenumbrüche im Code als Leerzeichen, bei jeder Quelle: Ein Code vor der Kamera oder auf einer Webseite im
-            // Bildschirm-Scan soll im Programm vorn kein Enter drücken können (etwa Befehle in ein Terminal).
-            else if (await Typing.TypeIntoAsync(typeTarget, KeyboardTyper.WithoutLineBreaks(code.Text),
-                         state.Settings.TypeSuffix, state.Settings.TypeDelayMs) is { } error) problems.Add(error);
-            else done |= ResultActions.Eintippen;
+            else
+            {
+                // Zeilenumbrüche im Code als Leerzeichen, bei jeder Quelle: Ein Code vor der Kamera oder auf einer Webseite im
+                // Bildschirm-Scan soll im Programm vorn kein Enter drücken können (etwa Befehle in ein Terminal).
+                var text = KeyboardTyper.ReplaceGroupSeparator(KeyboardTyper.WithoutLineBreaks(code.Text), state.Settings.TypeGroupSeparator);
+                if (await TypeInto(typeTarget, text, state.Settings.TypeSuffix, state.Settings.TypeDelayMs) is { } error) problems.Add(error);
+                else
+                {
+                    done |= ResultActions.Eintippen;
+                    // Getippt, aber nicht alles: Ohne Trennzeichen stehen zwei GS1-Felder ohne Grenze hintereinander
+                    if (text.Contains(KeyboardTyper.GroupSeparator)) problems.Add(Strings.App_Hits_SeparatorNotTyped);
+                    else if (KeyboardTyper.DropsCharacters(text)) problems.Add(Strings.App_Hits_ControlNotTyped);
+                }
+            }
         }
         if (wanted.HasFlag(ResultActions.LinkOeffnen) && state.LinkFor(code.Text) is { } link)
         {

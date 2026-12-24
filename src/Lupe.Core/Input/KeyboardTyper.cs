@@ -11,7 +11,8 @@ namespace Lupe.Core.Input;
 /// <para>Jedes Zeichen geht als Unicode-Tastendruck (KEYEVENTF_UNICODE) hinaus, Zeichen außerhalb der BMP (Emoji) als
 /// Surrogatpaar in einem Stück. Zeilenumbrüche (\r\n, \n, \r, U+0085, U+2028, U+2029) werden zur Eingabetaste,
 /// Tabulatoren zur Tab-Taste; andere Steuerzeichen (z. B. das GS-Trennzeichen in GS1-Codes) lassen sich nicht tippen
-/// und werden ausgelassen.</para>
+/// und werden ausgelassen (<see cref="DropsCharacters"/>). Für das GS-Trennzeichen kann vorher ein anderes Zeichen
+/// eingesetzt werden (<see cref="ReplaceGroupSeparator"/>).</para>
 /// <para>Vor dem Tippen wird gewartet, bis keine Taste mehr gedrückt ist – sonst würde aus „a“ bei noch gehaltenem
 /// Strg (aus dem Tastenkürzel) ein Strg+A. Hält jemand eine Umschalttaste länger als 1,5 s fest, wird sie für das
 /// Tippen künstlich losgelassen. Lange Texte gehen in Paketen hinaus, damit das Zielprogramm mitkommt.</para>
@@ -67,6 +68,30 @@ public static class KeyboardTyper
         }
         return sb.ToString();
     }
+
+    /// <summary>GS (0x1D): trennt in GS1-Codes die Felder variabler Länge, z. B. Charge und Verfallsdatum.</summary>
+    public const char GroupSeparator = (char)0x1D;
+
+    /// <summary>
+    /// Für gelesene Codes: setzt <paramref name="replacement"/> an die Stelle jedes GS-Trennzeichens. Dafür gibt es keine
+    /// Taste, und ohne Ersatz verschmelzen die Felder („10CH-4711“ und „17271231“ zu „10CH-471117271231“). Handscanner
+    /// lassen sich ebenso einstellen. Leer = nichts ersetzen, <see cref="Type"/> lässt das Zeichen dann weg.
+    /// </summary>
+    public static string ReplaceGroupSeparator(string text, string replacement)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(replacement);
+        return replacement.Length == 0 ? text : text.Replace(GroupSeparator.ToString(), replacement, StringComparison.Ordinal);
+    }
+
+    /// <summary>Enthält der Text Steuerzeichen, die beim Tippen wegfallen? Zeilenumbrüche und Tabulatoren zählen nicht, sie haben eine Taste.</summary>
+    public static bool DropsCharacters(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text.Any(IsDropped);
+    }
+
+    private static bool IsDropped(char c) => char.IsControl(c) && c is not ('\r' or '\n' or '\t' or NextLine);
 
     private const char NextLine = (char)0x0085;
     private const char LineSeparator = (char)0x2028;
@@ -176,7 +201,7 @@ public static class KeyboardTyper
                     {
                         AddUnicode(list, ReplacementCharacter); // halbes Surrogatpaar – kaputter Text
                     }
-                    else if (!char.IsControl(c))
+                    else if (!IsDropped(c))
                     {
                         AddUnicode(list, c);
                     }

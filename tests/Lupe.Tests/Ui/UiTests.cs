@@ -138,6 +138,44 @@ public sealed class UiTests
     }
 
     [Fact]
+    public void Karte_GS1_Trennzeichen_zeigt_und_speichert_das_Zeichen()
+    {
+        UiSession.Run(() =>
+        {
+            using var state = Demo();
+            // Aus der Datei: eins, das die Auswahl nicht anbietet
+            state.UpdateSettings(s => s with { TypeGroupSeparator = "€" });
+            var page = new SettingsPage(state);
+            var window = new Window { Content = page, Width = 1000, Height = 700 };
+            window.Show();
+            try
+            {
+                page.OnShown();
+                Assert.Equal(new SeparatorChoice("€", "€"), page.SeparatorBox.SelectedItem);
+                Assert.Equal(["Weglassen", "Leerzeichen", "|", "#", "~", ";", "€"], Labels());
+
+                page.SeparatorBox.SelectedIndex = 2;
+                Assert.Equal("|", state.Settings.TypeGroupSeparator);
+                Assert.Equal(new SeparatorChoice("|", "|"), page.SeparatorBox.SelectedItem);
+                Assert.Equal(["Weglassen", "Leerzeichen", "|", "#", "~", ";"], Labels());
+
+                // Wie die Taste danach: nur bedienbar, wenn für eine Quelle getippt wird (in der Demo beim Bildschirm)
+                Assert.True(page.SeparatorBox.IsEnabled);
+                page.ScrType.IsChecked = false;
+                page.ScrType.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.False(page.SeparatorBox.IsEnabled);
+                Assert.Equal("|", state.Settings.TypeGroupSeparator);
+            }
+            finally
+            {
+                window.Close();
+            }
+
+            IEnumerable<string> Labels() => page.SeparatorBox.Items.Cast<SeparatorChoice>().Select(c => c.Label);
+        });
+    }
+
+    [Fact]
     public void Auswahlfenster_nimmt_den_Code_unter_der_Zifferntaste()
     {
         UiSession.Run(async () =>

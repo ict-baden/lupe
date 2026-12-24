@@ -44,6 +44,7 @@ internal static class SettingsAssert
         Actions = ResultActions.Kopieren | ResultActions.LinkOeffnen,
         ScreenActions = ResultActions.Eintippen,
         TypeSuffix = "Tab",
+        TypeGroupSeparator = "|",
         TypeDelayMs = 40,
         LinkRules =
         [

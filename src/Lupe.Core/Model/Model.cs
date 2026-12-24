@@ -105,6 +105,11 @@ public sealed record LupeSettings
     /// <summary>Nach dem Eintippen eine Taste senden: "" (nichts), "Enter" oder "Tab".</summary>
     public string TypeSuffix { get; init; } = "";
     /// <summary>
+    /// Zeichen, das beim Eintippen an die Stelle des Trennzeichens in GS1-Codes (0x1D) kommt: genau ein druckbares, z. B. "|".
+    /// "" = weglassen. Zwischenablage, Verlauf und Links behalten das Original.
+    /// </summary>
+    public string TypeGroupSeparator { get; init; } = "";
+    /// <summary>
     /// Pause zwischen zwei getippten Zeichen in Millisekunden (0 = alles auf einmal). Notepad unter Windows 11 liest das
     /// Zeichen einer Unicode-Eingabe erst beim Verarbeiten und bekommt bei zu schnellen Zeichen nur noch das zuletzt
     /// gesendete („Wikipédia,eeeeee…“) – gemessen: bis 8 ms Pause fehlerhaft, ab etwa 16 ms sicher. Echte Handscanner

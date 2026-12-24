@@ -269,6 +269,10 @@ Redirected into a file from cmd, the output is UTF-8 with BOM.</value>
     <value>UPC/EAN add-on</value>
     <comment>Barcode format name (2/5-digit supplement)</comment>
   </data>
+  <data name="App_Hits_ControlNotTyped" xml:space="preserve">
+    <value>Control characters in the code not typed.</value>
+    <comment>Hint after typing</comment>
+  </data>
   <data name="App_Hits_HistoryError" xml:space="preserve">
     <value>History: {0}</value>
     <comment>{0} = error message when adding to the history failed</comment>
@@ -278,6 +282,10 @@ Redirected into a file from cmd, the output is UTF-8 with BOM.</value>
   </data>
   <data name="App_Hits_NotTypedLupeActive" xml:space="preserve">
     <value>Not typed: Lupe is currently the active window – click the target program first; Lupe can keep running behind it or minimized.</value>
+  </data>
+  <data name="App_Hits_SeparatorNotTyped" xml:space="preserve">
+    <value>Separator in the code (GS1) not typed – see Settings › On a detected code.</value>
+    <comment>Hint after typing. The path names App_Nav_Settings › Page_Shared_OnHit</comment>
   </data>
   <data name="App_Hotkey_Fallback" xml:space="preserve">
     <value>The keyboard shortcut</value>
@@ -1277,6 +1285,10 @@ Redirected into a file from cmd, the output is UTF-8 with BOM.</value>
   </data>
   <data name="Core_Settings_Field_TypeDelay" xml:space="preserve">
     <value>Typing speed</value>
+    <comment>Name of a setting</comment>
+  </data>
+  <data name="Core_Settings_Field_TypeGroupSeparator" xml:space="preserve">
+    <value>GS1 separator</value>
     <comment>Name of a setting</comment>
   </data>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
@@ -2459,6 +2471,13 @@ Redirected into a file from cmd, the output is UTF-8 with BOM.</value>
     <value>At least one format must remain. For all formats, turn on “Recognize all formats” above.</value>
     <comment>Quoted name must match Page_Settings_AllFormats</comment>
   </data>
+  <data name="Page_Settings_GroupSeparator" xml:space="preserve">
+    <value>GS1 separator</value>
+    <comment>Setting: which character is typed for the group separator (FNC1) of GS1 codes</comment>
+  </data>
+  <data name="Page_Settings_GroupSeparatorText" xml:space="preserve">
+    <value>Separates the fields in GS1 codes, e.g. batch and expiry date. There is no key for it – when typing, it is left out or replaced by this character.</value>
+  </data>
   <data name="Page_Settings_HistoryLimit" xml:space="preserve">
     <value>At most</value>
     <comment>Maximum number of history entries</comment>
@@ -2664,6 +2683,14 @@ The entries stay visible here until Lupe is closed. If you want to keep them, ex
   <data name="Page_Settings_Seconds_Other" xml:space="preserve">
     <value>{0} seconds</value>
     <comment>{0} = number of seconds</comment>
+  </data>
+  <data name="Page_Settings_SeparatorOmit" xml:space="preserve">
+    <value>Leave out</value>
+    <comment>Choice for Page_Settings_GroupSeparator: type nothing for it</comment>
+  </data>
+  <data name="Page_Settings_SeparatorSpace" xml:space="preserve">
+    <value>Space</value>
+    <comment>Choice for Page_Settings_GroupSeparator: the space character</comment>
   </data>
   <data name="Page_Settings_Sound" xml:space="preserve">
     <value>Sound on detection</value>

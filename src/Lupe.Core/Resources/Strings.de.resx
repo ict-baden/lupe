@@ -234,6 +234,9 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
   <data name="App_Format_UpcEanExtension" xml:space="preserve">
     <value>UPC/EAN-Zusatz</value>
   </data>
+  <data name="App_Hits_ControlNotTyped" xml:space="preserve">
+    <value>Steuerzeichen im Code nicht getippt.</value>
+  </data>
   <data name="App_Hits_HistoryError" xml:space="preserve">
     <value>Verlauf: {0}</value>
   </data>
@@ -242,6 +245,9 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
   </data>
   <data name="App_Hits_NotTypedLupeActive" xml:space="preserve">
     <value>Nicht eingetippt: Lupe ist gerade das aktive Fenster – erst das Zielprogramm anklicken, Lupe kann dahinter oder minimiert weiterlaufen.</value>
+  </data>
+  <data name="App_Hits_SeparatorNotTyped" xml:space="preserve">
+    <value>Trennzeichen im Code (GS1) nicht getippt – siehe Einstellungen › Bei einem Treffer.</value>
   </data>
   <data name="App_Hotkey_Fallback" xml:space="preserve">
     <value>Das Tastenkürzel</value>
@@ -1025,6 +1031,9 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
   </data>
   <data name="Core_Settings_Field_TypeDelay" xml:space="preserve">
     <value>Tempo beim Eintippen</value>
+  </data>
+  <data name="Core_Settings_Field_TypeGroupSeparator" xml:space="preserve">
+    <value>GS1-Trennzeichen</value>
   </data>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>Taste nach dem Eintippen</value>
@@ -2026,6 +2035,12 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
   <data name="Page_Settings_FormatsAtLeastOne" xml:space="preserve">
     <value>Mindestens ein Format muss bleiben. Für alle Formate oben „Alle Formate erkennen“ einschalten.</value>
   </data>
+  <data name="Page_Settings_GroupSeparator" xml:space="preserve">
+    <value>GS1-Trennzeichen</value>
+  </data>
+  <data name="Page_Settings_GroupSeparatorText" xml:space="preserve">
+    <value>Trennt in GS1-Codes die Felder, z. B. Charge und Verfallsdatum. Eine Taste dafür gibt es nicht – beim Eintippen fällt es weg oder wird durch dieses Zeichen ersetzt.</value>
+  </data>
   <data name="Page_Settings_HistoryLimit" xml:space="preserve">
     <value>Höchstens</value>
   </data>
@@ -2205,6 +2220,12 @@ Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten mö
   </data>
   <data name="Page_Settings_Seconds_Other" xml:space="preserve">
     <value>{0} Sekunden</value>
+  </data>
+  <data name="Page_Settings_SeparatorOmit" xml:space="preserve">
+    <value>Weglassen</value>
+  </data>
+  <data name="Page_Settings_SeparatorSpace" xml:space="preserve">
+    <value>Leerzeichen</value>
   </data>
   <data name="Page_Settings_Sound" xml:space="preserve">
     <value>Ton bei Treffer</value>

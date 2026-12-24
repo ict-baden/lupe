@@ -73,6 +73,16 @@ public sealed partial class LocalizationTests
     }
 
     [Fact]
+    public void Hinweis_auf_das_GS1_Trennzeichen_nennt_den_Weg_in_die_Einstellungen()
+    {
+        foreach (var code in UiLanguage.Supported)
+        {
+            var texts = Load(code == UiLanguage.Fallback ? "Strings.resx" : $"Strings.{code}.resx");
+            Assert.Contains($"{texts["App_Nav_Settings"]} › {texts["Page_Shared_OnHit"]}", texts["App_Hits_SeparatorNotTyped"]);
+        }
+    }
+
+    [Fact]
     public void Keine_leeren_Texte()
     {
         foreach (var file in UiLanguage.Supported.Select(c => c == UiLanguage.Fallback ? "Strings.resx" : $"Strings.{c}.resx"))

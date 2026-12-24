@@ -234,6 +234,9 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   <data name="App_Format_UpcEanExtension" xml:space="preserve">
     <value>UPC/EAN 附加码</value>
   </data>
+  <data name="App_Hits_ControlNotTyped" xml:space="preserve">
+    <value>代码中的控制字符未输入。</value>
+  </data>
   <data name="App_Hits_HistoryError" xml:space="preserve">
     <value>历史记录：{0}</value>
   </data>
@@ -242,6 +245,9 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   </data>
   <data name="App_Hits_NotTypedLupeActive" xml:space="preserve">
     <value>未输入：Lupe 当前是活动窗口 – 请先单击目标程序；Lupe 可以在后台或最小化状态下继续运行。</value>
+  </data>
+  <data name="App_Hits_SeparatorNotTyped" xml:space="preserve">
+    <value>代码中的分隔符（GS1）未输入 – 请参阅设置 › 检测到代码时。</value>
   </data>
   <data name="App_Hotkey_Fallback" xml:space="preserve">
     <value>快捷键</value>
@@ -1025,6 +1031,9 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   </data>
   <data name="Core_Settings_Field_TypeDelay" xml:space="preserve">
     <value>输入速度</value>
+  </data>
+  <data name="Core_Settings_Field_TypeGroupSeparator" xml:space="preserve">
+    <value>GS1 分隔符</value>
   </data>
   <data name="Core_Settings_Field_TypeSuffix" xml:space="preserve">
     <value>输入后按键</value>
@@ -2026,6 +2035,12 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   <data name="Page_Settings_FormatsAtLeastOne" xml:space="preserve">
     <value>至少须保留一种格式。如需全部格式，请开启上方的“识别所有格式”。</value>
   </data>
+  <data name="Page_Settings_GroupSeparator" xml:space="preserve">
+    <value>GS1 分隔符</value>
+  </data>
+  <data name="Page_Settings_GroupSeparatorText" xml:space="preserve">
+    <value>在 GS1 代码中分隔各字段，例如批号和有效期。键盘上没有对应的按键 – 输入时会省略该字符，或替换为此处选择的字符。</value>
+  </data>
   <data name="Page_Settings_HistoryLimit" xml:space="preserve">
     <value>最多</value>
   </data>
@@ -2205,6 +2220,12 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   </data>
   <data name="Page_Settings_Seconds_Other" xml:space="preserve">
     <value>{0} 秒</value>
+  </data>
+  <data name="Page_Settings_SeparatorOmit" xml:space="preserve">
+    <value>省略</value>
+  </data>
+  <data name="Page_Settings_SeparatorSpace" xml:space="preserve">
+    <value>空格</value>
   </data>
   <data name="Page_Settings_Sound" xml:space="preserve">
     <value>检测到时发出声音</value>

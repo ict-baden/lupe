@@ -112,6 +112,34 @@ public sealed class KeyboardTyperInputTests
         Assert.Equal(Keys.Chars("0110ABCDE"), Keys.Describe(inputs));
     }
 
+    [Theory]
+    [InlineData("10CH-4711\u001D17271231", true)]
+    [InlineData("\u001E", true)]
+    [InlineData("Ende\0", true)]
+    [InlineData("C1\u0090", true)]
+    [InlineData("a\tb\r\nc\u0085d\u2028e", false)] // haben eine Taste
+    [InlineData("Grüße 😀", false)]
+    [InlineData("", false)]
+    public void Weggelassene_Zeichen_lassen_sich_vorher_erkennen(string text, bool expected)
+    {
+        Assert.Equal(expected, KeyboardTyper.DropsCharacters(text));
+        // Dieselbe Antwort wie die Tastenfolge: Ohne die Steuerzeichen ist sie gleich lang wie der Text
+        int keys = KeyboardTyper.BuildInputs(text.Replace("\r\n", "\n"), "").Length / 2;
+        Assert.Equal(expected, keys < text.Replace("\r\n", "\n").Length);
+    }
+
+    [Theory]
+    [InlineData("|", "10CH-4711|17271231")]
+    [InlineData(" ", "10CH-4711 17271231")]
+    [InlineData("", "10CH-471117271231")] // weglassen wie bisher
+    public void GS1_Trennzeichen_wird_durch_das_eingestellte_Zeichen_ersetzt(string replacement, string typed)
+    {
+        var text = KeyboardTyper.ReplaceGroupSeparator("10CH-4711\u001D17271231", replacement);
+
+        Assert.Equal(Keys.Chars(typed), Keys.Describe(KeyboardTyper.BuildInputs(text, "")));
+        Assert.Equal(replacement.Length == 0, KeyboardTyper.DropsCharacters(text));
+    }
+
     [Fact]
     public void Halbe_Surrogatpaare_werden_zum_Ersatzzeichen()
     {

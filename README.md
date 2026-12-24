@@ -271,7 +271,7 @@ Lupe is a rewrite of the earlier internal Barcode-Reader (.NET Framework 4.5.2, 
 - **Tested on Windows and Linux, on macOS only partly.** On a real Mac, Lupe 1.0.0 has been started with its window, the demo camera and the command line; the screen scan, typing, the shortcut and a real camera are untested there. Details: [Limitations › Status](docs/limitations.md#status).
 - **Automated tests without webcam and desktop.** On CI the camera path runs against a simulated frame source; screen capture, the global shortcut and typing have tests that need a visible desktop and skip themselves there.
 - **Windows protects elevated windows.** Lupe cannot type into a program that runs as administrator unless Lupe runs as administrator too. It detects this, types nothing and says so in the result notification.
-- **Control characters are not typed.** The group separator in GS1 codes, for example, is dropped when typing; the command line shows it as `\x1D`.
+- **Control characters are not typed.** For the group separator in GS1 codes, *Settings › GS1 separator* can type another character in its place, e.g. `|`; without that, Lupe says that it is missing. The command line shows it as `\x1D`.
 - **MaxiCode** is only found in clean, upright images.
 - **Command line into a pipe** uses the console's code page; characters outside it are replaced. Redirect into a file for lossless UTF-8.
 - **Wayland goes through the desktop portals.** The screen scan, typing and the shortcut ask for permission there, and not every desktop offers every portal; Lupe cannot see which window is in front. Details: [Limitations › Linux and macOS](docs/limitations.md#linux-and-macos).
