@@ -49,7 +49,7 @@
     <td width="33%" align="center" valign="middle">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/selection-dark.png">
-        <img alt="The selection overlay over a darkened still image of the desktop: a PDF invoice with a QR code, a blue rectangle drawn around the code, and the hint “Drag a rectangle around the code · Click: whole screen · Esc: cancel”." src="docs/assets/screenshots/selection-light.png" width="290">
+        <img alt="The selection overlay over a darkened still image of the desktop: a PDF invoice with a QR code, a blue rectangle drawn around the code, and the hint “Drag a rectangle around the code · Click or Enter: whole screen · Esc: cancel”." src="docs/assets/screenshots/selection-light.png" width="290">
       </picture>
     </td>
     <td width="33%" align="center" valign="middle">
@@ -125,7 +125,7 @@
 <table>
   <tr>
     <td width="33%" valign="top"><b>① Download</b><br>MSI for all users, or the single <code>Lupe.exe</code> that runs without installation and without a .NET runtime.</td>
-    <td width="33%" valign="top"><b>② Scan</b><br>Press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> and drag a rectangle around a code. A click without dragging takes the whole monitor, <kbd>Esc</kbd> cancels.</td>
+    <td width="33%" valign="top"><b>② Scan</b><br>Press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> and drag a rectangle around a code. A click without dragging or <kbd>Enter</kbd> takes the whole monitor, <kbd>Esc</kbd> cancels.</td>
     <td width="33%" valign="top"><b>③ Use the result</b><br>The content is on the clipboard. To have it typed into the window you came from, tick <i>Type</i> under <i>Settings › Screen region</i>.</td>
   </tr>
 </table>

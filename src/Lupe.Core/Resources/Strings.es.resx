@@ -1950,7 +1950,7 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM.</value>
     <value>2  Trace un rectángulo</value>
   </data>
   <data name="Page_Screen_Step2Text" xml:space="preserve">
-    <value>Con el ratón, alrededor del código. Un clic sin arrastrar o la tecla Intro toma toda la pantalla; Esc cancela.</value>
+    <value>Con el ratón, alrededor del código. Clic sin arrastrar o tecla Intro: toda la pantalla; Esc: cancelar.</value>
   </data>
   <data name="Page_Screen_Step3" xml:space="preserve">
     <value>3  Use el resultado</value>

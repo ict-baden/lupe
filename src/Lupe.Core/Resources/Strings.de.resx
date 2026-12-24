@@ -1946,7 +1946,7 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM.</value>
     <value>2  Rechteck aufziehen</value>
   </data>
   <data name="Page_Screen_Step2Text" xml:space="preserve">
-    <value>Mit der Maus um den Code. Ein Klick ohne Ziehen oder die Eingabetaste nimmt den ganzen Bildschirm, Esc bricht ab.</value>
+    <value>Mit der Maus um den Code. Klick ohne Ziehen oder Eingabetaste: ganzer Bildschirm, Esc: abbrechen.</value>
   </data>
   <data name="Page_Screen_Step3" xml:space="preserve">
     <value>3  Ergebnis verwenden</value>

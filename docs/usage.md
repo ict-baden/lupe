@@ -34,7 +34,7 @@ The screen scan reads a code that is already on your screen – in a PDF, an e-m
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/selection-dark.png">
-  <img alt="Selection overlay: the desktop is frozen and darkened; a PDF viewer shows “Rechnung 2026-118” with a QR code; a blue rectangle of 222 × 214 pixels encloses the code; at the top the hint “Drag a rectangle around the code · Click: whole screen · Esc: cancel”." src="assets/screenshots/selection-light.png" width="900">
+  <img alt="Selection overlay: the desktop is frozen and darkened; a PDF viewer shows “Rechnung 2026-118” with a QR code; a blue rectangle of 222 × 214 pixels encloses the code; at the top the hint “Drag a rectangle around the code · Click or Enter: whole screen · Esc: cancel”." src="assets/screenshots/selection-light.png" width="900">
 </picture>
 
 1. **Start it** – press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> in any program, choose *Scan region* in the notification-area menu, or click *Scan region* on the page *Screen*. The Lupe window hides itself first.
