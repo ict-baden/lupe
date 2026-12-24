@@ -159,6 +159,43 @@ public sealed class UiTests
         });
     }
 
+    [Theory]
+    [InlineData("CancelButton", CodeChoiceWindow.Outcome.Cancelled)]
+    [InlineData("CloseButton", CodeChoiceWindow.Outcome.Cancelled)]
+    [InlineData("CopyAllButton", CodeChoiceWindow.Outcome.CopyAll)]
+    public void Auswahlfenster_Eingabetaste_drueckt_den_Knopf_mit_dem_Fokus(string button, CodeChoiceWindow.Outcome expected)
+    {
+        UiSession.Run(async () =>
+        {
+            var window = new CodeChoiceWindow(Choice("eins", "zwei"), "kopiert", anchor: null);
+            var choice = window.ChooseAsync();
+            Assert.True(window.FindControl<Button>(button)!.Focus(NavigationMethod.Tab));
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            var (outcome, code) = await choice;
+            Assert.Equal(expected, outcome);
+            Assert.Null(code);
+        });
+    }
+
+    [Fact]
+    public void Auswahlfenster_Eingabetaste_in_der_Liste_nimmt_den_markierten_Code()
+    {
+        UiSession.Run(async () =>
+        {
+            var items = Choice("eins", "zwei", "drei");
+            var window = new CodeChoiceWindow(items, "kopiert", anchor: null);
+            var choice = window.ChooseAsync();
+            window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            var (outcome, code) = await choice;
+            Assert.Equal(CodeChoiceWindow.Outcome.Chosen, outcome);
+            Assert.Same(items[1].Code, code);
+        });
+    }
+
+    private static List<CodeItem> Choice(params string[] texts) =>
+        texts.Select((t, i) => new CodeItem(new DecodedCode { Text = t, Format = "QR_CODE" }, ScanSource.Bildschirm, DateTimeOffset.Now, null, i + 1)).ToList();
+
     [Fact]
     public void Verlauf_zeigt_und_sortiert_die_Eintraege()
     {

@@ -86,7 +86,8 @@ public partial class CodeChoiceWindow : Window
             Cancel_Click(sender, e);
             e.Handled = true;
         }
-        else if (e.Key == Key.Enter)
+        // Auf einem Knopf (Abbrechen, Alle kopieren) drückt die Eingabetaste diesen, statt den markierten Code zu nehmen
+        else if (e.Key == Key.Enter && e.Source is not Button)
         {
             Take_Click(sender, e);
             e.Handled = true;

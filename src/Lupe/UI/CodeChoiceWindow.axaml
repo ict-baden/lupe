@@ -14,7 +14,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <Image Source="avares://Lupe/Assets/lupe.png" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                 <TextBlock x:Name="TitleText" Grid.Column="1" Classes="bodyStrong" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                <Button Grid.Column="2" Classes="ghost" Click="Cancel_Click" ToolTip.Tip="{x:Static l:Strings.App_Choice_CancelTip}" AutomationProperties.Name="{x:Static l:Strings.App_Choice_Cancel}">
+                <Button x:Name="CloseButton" Grid.Column="2" Classes="ghost" Click="Cancel_Click" ToolTip.Tip="{x:Static l:Strings.App_Choice_CancelTip}" AutomationProperties.Name="{x:Static l:Strings.App_Choice_Cancel}">
                     <TextBlock Text="&#xE711;" Classes="icon" FontSize="11"/>
                 </Button>
             </Grid>
@@ -39,13 +39,13 @@
             </ListBox>
 
             <Grid Margin="0,14,0,0" ColumnDefinitions="Auto,*,Auto,Auto">
-                <Button Click="CopyAll_Click" ToolTip.Tip="{x:Static l:Strings.App_Choice_CopyAllTip}">
+                <Button x:Name="CopyAllButton" Click="CopyAll_Click" ToolTip.Tip="{x:Static l:Strings.App_Choice_CopyAllTip}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8C8;" Classes="glyph"/>
                         <TextBlock Text="{x:Static l:Strings.App_Choice_CopyAll}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button Grid.Column="2" Content="{x:Static l:Strings.App_Choice_Cancel}" Click="Cancel_Click" IsCancel="True" MinWidth="96"/>
+                <Button x:Name="CancelButton" Grid.Column="2" Content="{x:Static l:Strings.App_Choice_Cancel}" Click="Cancel_Click" IsCancel="True" MinWidth="96"/>
                 <Button Grid.Column="3" Classes="accent" Click="Take_Click" IsDefault="True" Margin="8,0,0,0" MinWidth="120">
                     <TextBlock x:Name="TakeText" Text="{x:Static l:Strings.App_Choice_Take}"/>
                 </Button>
