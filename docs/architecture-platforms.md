@@ -37,7 +37,7 @@ files; decoding, history, settings and the CLI still work). Each backend assembl
 platform class must have a public parameterless constructor.
 
 The static facades in Core keep the old call sites working and route through `LupePlatform.Current`:
-`Cameras.ListAsync/Open`, `ScreenCapture.Monitors/VirtualScreen/Capture/TryCapture`, `KeyboardTyper.Type/TryType`,
+`Cameras.ListAsync/Open`, `ScreenCapture.Monitors/VirtualScreen/Capture/TryCapture/TryCaptureAll`, `KeyboardTyper.Type/TryType`,
 `ImageFile.LoadAsync/Extensions`, `HotkeyText.AltGrWarning`.
 
 ## Interfaces (`Lupe.Core.Platform`)
@@ -49,7 +49,7 @@ All human-readable text returned by a backend comes from `Lupe.Core.Resources.St
 | --- | --- | --- |
 | `IPlatform` | `Name`, `Cameras`, `Screen`, `Keyboard`, `KeyboardLayout`, `Hotkeys`, `ActiveWindow`, `Autostart`, `Images`, `Problems` | Aggregate, one per OS. |
 | `ICameraProvider` | `ListAsync(ct)` → `IReadOnlyList<CameraInfo>`; `Open(CameraInfo)` → `IFrameSource` | No camera → empty list. `IFrameSource` (in `Lupe.Core.Camera`) delivers BGRA `PixelImage`s on a background thread and reports problems via `Failed` (text in the UI language from `Strings.resx`), also during `StartAsync`. Use `CameraList.MakeUnique` for names, `FormatChooser` to pick ~1280×720. |
-| `IScreenCapture` | `Monitors()`, `VirtualScreen`, `TryCapture(PixelRect, out PixelImage?, out string? error)`; `OverlayFullScreen` | Physical pixels of the virtual desktop; primary monitor at 0,0. The facade validates the rectangle first. May block (Wayland portal). `OverlayFullScreen` (default false) is true under Wayland: there the selection only covers a monitor as a full-screen window. |
+| `IScreenCapture` | `Monitors()`, `VirtualScreen`, `TryCapture(PixelRect, out PixelImage?, out string? error)`, `TryCaptureAll(out PixelImage?, out PixelRect area, out monitors, out string? error)`; `OverlayFullScreen` | Physical pixels of the virtual desktop; primary monitor at 0,0. The facade validates the rectangle first. May block (Wayland portal). The screen scan uses `TryCaptureAll`: picture, area and monitors in the same pixels (default: the other three calls; Wayland overrides it, because the size of the portal's picture is only known once it is there). `OverlayFullScreen` (default false) is true under Wayland: there the selection only covers a monitor as a full-screen window. |
 | `IKeyboardOutput` | `Send(ReadOnlySpan<KeyEvent>, out int errorCode)` → accepted count; `IsDown(vk)`; `Pause(ms, ct)`; `ForegroundProblem()`; `DescribeRejection(errorCode)` | Backend for `KeyboardTyper`. Core builds the sequence, waits for held keys, releases modifiers, batches (≤ 400 events, 15 ms pause) or sends one key per batch with the per-character delay. |
 | `IKeyboardLayout` | `KeyChar(vk)`, `KeyForChar(char)`, `AltGrIsCtrlAlt`, `AltGrText(vk, shift)` | Used by `HotkeyText` to show and parse layout keys (Ü, #, …) and for the AltGr warning (only where AltGr = Ctrl+Alt, i.e. Windows). |
 | `IGlobalHotkeyProvider` | `UnsupportedReason`; `Register(Hotkey)` → `IGlobalHotkey` | `IGlobalHotkey`: `Pressed` (background thread), `IsRegistered`, `Error`, `Dispose()` unregisters. `Register` returns once the outcome is known. |

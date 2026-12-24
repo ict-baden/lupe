@@ -138,6 +138,16 @@ public sealed class LinuxX11Tests
     }
 
     [X11Fact]
+    public void Foto_des_ganzen_Desktops_passt_zu_Flaeche_und_Monitoren()
+    {
+        var screen = new LinuxScreenCapture();
+        Assert.True(screen.TryCaptureAll(out var image, out var area, out var monitors, out string? error), error);
+        Assert.Equal(screen.VirtualScreen, area);
+        Assert.Equal((area.Width, area.Height), (image!.Width, image.Height));
+        Assert.Equal(area, LinuxScreenCapture.Union(monitors));
+    }
+
+    [X11Fact]
     public void Ausschnitt_ueber_den_Rand_hinaus_wird_schwarz_aufgefuellt()
     {
         var screen = new LinuxScreenCapture();
@@ -339,6 +349,15 @@ public sealed class LinuxWaylandTests
         Assert.All(Enumerable.Range(0, 120 * 80), i => Assert.Equal(255, image.Bgra[i * 4 + 3]));
         // Nach dem ersten Foto ist die Größe des Desktops bekannt
         Assert.True(screen.VirtualScreen.Width > 0);
+    }
+
+    [WaylandFact]
+    public void Erstes_Foto_des_ganzen_Desktops_passt_zu_Flaeche_und_Monitoren()
+    {
+        var screen = new LinuxScreenCapture();
+        Assert.True(screen.TryCaptureAll(out var image, out var area, out var monitors, out string? error), error);
+        Assert.Equal(new PixelRect(0, 0, image!.Width, image.Height), area);
+        Assert.Equal(area, LinuxScreenCapture.Union(monitors));
     }
 
     [WaylandFact]

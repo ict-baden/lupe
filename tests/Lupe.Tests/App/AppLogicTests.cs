@@ -272,10 +272,10 @@ public sealed class AppLogicTests
     // ================= Bildschirm-Scan: Overlay je Monitor =================
 
     private static double PixelScale(bool macOS, MonitorArea monitor, double renderScaling) =>
-        (double)AppInternals.Call("Lupe.UI.OverlayWindow", "PixelScale", macOS, monitor, renderScaling)!;
+        Lupe.UI.OverlayWindow.PixelScale(macOS, fullScreen: false, monitor, renderScaling);
 
     private static (int X, int Y) WindowPosition(bool macOS, MonitorArea monitor) =>
-        ((int, int))AppInternals.Call("Lupe.UI.OverlayWindow", "WindowPosition", macOS, monitor)!;
+        Lupe.UI.OverlayWindow.WindowPosition(macOS, fullScreen: false, monitor);
 
     [AppFact]
     public void Overlay_auf_dem_Mac_mit_gemischter_Skalierung()

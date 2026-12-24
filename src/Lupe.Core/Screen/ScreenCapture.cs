@@ -50,6 +50,21 @@ public static class ScreenCapture
         return LupePlatform.Current.Screen.TryCapture(area, out image, out error);
     }
 
+    /// <summary>Foto des ganzen Desktops samt Fläche und Monitoren (siehe <see cref="IScreenCapture.TryCaptureAll"/>).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Kein Monitor oder das Bild wäre größer als 2 GB.</exception>
+    public static bool TryCaptureAll([NotNullWhen(true)] out PixelImage? image, out PixelRect area, out IReadOnlyList<MonitorArea> monitors, out string? error)
+        => LupePlatform.Current.Screen.TryCaptureAll(out image, out area, out monitors, out error);
+
+    /// <summary>Der gewöhnliche Weg: Fläche und Monitore erfragen, dann genau diese Fläche fotografieren.</summary>
+    internal static bool TryCaptureAll(IScreenCapture screen, [NotNullWhen(true)] out PixelImage? image, out PixelRect area,
+        out IReadOnlyList<MonitorArea> monitors, out string? error)
+    {
+        area = screen.VirtualScreen;
+        monitors = screen.Monitors();
+        Validate(area);
+        return screen.TryCapture(area, out image, out error);
+    }
+
     /// <summary>Anzeigename eines Monitors: „Bildschirm 2“ oder „Bildschirm 2 (DELL U2720Q)“.</summary>
     public static string MonitorName(int number, string? friendlyName)
         => string.IsNullOrWhiteSpace(friendlyName)

@@ -11,6 +11,7 @@ using Lupe.Platform.Linux.Imaging;
 using Lupe.Platform.Linux.Input;
 using Lupe.Platform.Linux.Native;
 using Lupe.Platform.Linux.Screen;
+using Lupe.Tests.TestSupport;
 using SkiaSharp;
 
 namespace Lupe.Tests.Platform;
@@ -369,6 +370,40 @@ public sealed class LinuxLogicTests
         Assert.Equal((20, 10), (image.Width, image.Height));
         Assert.Equal((0, 0, 255, 255), Pixel(image, 2, 5));
         Assert.Equal((0, 255, 0, 255), Pixel(image, 17, 5));
+    }
+
+    [Theory]
+    [InlineData(BarcodeFormat.QR_CODE, "https://example.org/lieferung/4711?pos=12&lot=2610A")]
+    [InlineData(BarcodeFormat.DATA_MATRIX, "SN:LUP-000815;LOT:2610A")]
+    public void Portal_Foto_bleibt_bei_skaliertem_Bildschirm_in_voller_Groesse(BarcodeFormat format, string text)
+    {
+        // 4K-Bildschirm mit 200 %: XWayland nennt 1920×1080, das Portal liefert 3840×2160. Code mit 2 Pixel je Modul bei 1000,700
+        var (modules, mw, mh) = TestCodes.Modules(text, format);
+        using var shot = new SKBitmap(new SKImageInfo(3840, 2160, SKColorType.Bgra8888, SKAlphaType.Premul));
+        shot.Erase(SKColors.White);
+        using (var canvas = new SKCanvas(shot))
+        using (var black = new SKPaint { Color = SKColors.Black, IsAntialias = false })
+            for (int i = 0; i < modules.Length; i++)
+                if (modules[i]) canvas.DrawRect(1001 + i % mw * 2, 701 + i / mw * 2, 2, 2, black);
+
+        var (image, area, monitors) = LinuxScreenCapture.FromPortal(shot,
+            [new MonitorArea(new PixelRect(0, 0, 1920, 1080), new PixelRect(0, 32, 1920, 1048), 1, true, "A")]);
+
+        Assert.Equal((3840, 2160), (image.Width, image.Height));
+        Assert.Equal(new PixelRect(0, 0, 3840, 2160), area);
+        var monitor = Assert.Single(monitors);
+        Assert.Equal((area, new PixelRect(0, 64, 3840, 2096), 2.0), (monitor.Bounds, monitor.WorkArea, monitor.Scale));
+
+        var crop = Lupe.Services.Images.Crop(image, 960, 660, mw * 2 + 82, mh * 2 + 82)!;
+        Assert.Equal(text, Assert.Single(new BarcodeDecoder().Decode(crop)).Text);
+    }
+
+    [Fact]
+    public void Portal_Foto_ohne_Monitorliste_ist_ein_Monitor()
+    {
+        using var shot = new SKBitmap(new SKImageInfo(64, 48, SKColorType.Bgra8888, SKAlphaType.Premul));
+        var (_, area, monitors) = LinuxScreenCapture.FromPortal(shot, []);
+        Assert.Equal((area, 1.0, true), (Assert.Single(monitors).Bounds, monitors[0].Scale, monitors[0].IsPrimary));
     }
 
     // ---------- Bilddateien ----------

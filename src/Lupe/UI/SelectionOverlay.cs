@@ -224,28 +224,39 @@ internal sealed class OverlayWindow : Window
     // ================= Lage und Maßstab =================
 
     /// <summary>
-    /// Pixel des Monitors je Punkt des Fensters. Windows und Linux: die Skalierung des Monitors selbst (Bounds sind dort
+    /// Pixel des Monitors je Punkt des Fensters. Windows und X11: die Skalierung des Monitors selbst (Bounds sind dort
     /// echte Pixel je Monitor). macOS: der gemeinsame Faktor des Pixelraums (DisplayLayout, größter Faktor aller
     /// Bildschirme) – auf einem 1x-Monitor neben einem Retina-Bildschirm also 2, nicht die RenderScaling 1.
+    /// Wayland (<paramref name="fullScreen"/>): Bounds sind Pixel des Portal-Fotos, monitor.Scale davon je X11-Pixel, und
+    /// die RenderScaling X11-Pixel je Punkt – beide zusammen, sonst zeigte das Fenster nur einen Teil des Fotos.
     /// </summary>
-    internal static double PixelScale(bool macOS, MonitorArea monitor, double renderScaling) =>
-        macOS && monitor.Scale > 0 ? monitor.Scale : renderScaling > 0 ? renderScaling : 1;
+    internal static double PixelScale(bool macOS, bool fullScreen, MonitorArea monitor, double renderScaling)
+    {
+        double render = renderScaling > 0 ? renderScaling : 1;
+        if (monitor.Scale <= 0) return render;
+        return macOS ? monitor.Scale : fullScreen ? monitor.Scale * render : render;
+    }
 
-    /// <summary>Lage des Fensters: Avalonia.Native setzt sie in Punkten, die übrigen Plattformen in Pixeln.</summary>
-    internal static (int X, int Y) WindowPosition(bool macOS, MonitorArea monitor) =>
-        macOS && monitor.Scale > 0
+    /// <summary>
+    /// Lage des Fensters: Avalonia.Native setzt sie in Punkten, die übrigen Plattformen in Pixeln. Unter Wayland sind das die
+    /// von XWayland; dort bestimmt die Lage nur, auf welchem Monitor das Vollbild landet.
+    /// </summary>
+    internal static (int X, int Y) WindowPosition(bool macOS, bool fullScreen, MonitorArea monitor) =>
+        (macOS || fullScreen) && monitor.Scale > 0
             ? ((int)Math.Round(monitor.Bounds.X / monitor.Scale), (int)Math.Round(monitor.Bounds.Y / monitor.Scale))
             : (monitor.Bounds.X, monitor.Bounds.Y);
 
-    private static PixelPoint PositionOn(MonitorArea monitor)
+    private double PixelScale() => PixelScale(OperatingSystem.IsMacOS(), _fullScreen, _monitor, RenderScaling);
+
+    private PixelPoint PositionOn(MonitorArea monitor)
     {
-        var (x, y) = WindowPosition(OperatingSystem.IsMacOS(), monitor);
+        var (x, y) = WindowPosition(OperatingSystem.IsMacOS(), _fullScreen, monitor);
         return new PixelPoint(x, y);
     }
 
     private void FitToMonitor()
     {
-        double scale = PixelScale(OperatingSystem.IsMacOS(), _monitor, RenderScaling);
+        double scale = PixelScale();
         if (!_fullScreen)
         {
             Position = PositionOn(_monitor);
@@ -257,7 +268,7 @@ internal sealed class OverlayWindow : Window
 
     private void UpdateScale()
     {
-        double scale = _screenshot ? 1 : PixelScale(OperatingSystem.IsMacOS(), _monitor, RenderScaling);
+        double scale = _screenshot ? 1 : PixelScale();
         _scale.ScaleX = _scale.ScaleY = 1 / scale;
         // Hinweis, Größenangabe und Rahmen sollen in normaler Größe erscheinen, nicht in Bildpixeln
         _uiScale.ScaleX = _uiScale.ScaleY = scale;

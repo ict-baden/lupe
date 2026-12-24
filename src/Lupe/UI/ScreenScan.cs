@@ -112,13 +112,12 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
         PixelRect area;
         IReadOnlyList<MonitorArea> monitors;
         PixelImage? desktop;
-        string? refused = null;
+        string? refused;
         try
         {
-            area = ScreenCapture.VirtualScreen;
-            monitors = ScreenCapture.Monitors();
-            // TryCapture statt Capture: Lässt Windows kein Bildschirmfoto zu, wird das gemeldet – kein schwarzes Standbild
-            desktop = await Task.Run(() => ScreenCapture.TryCapture(area, out var image, out refused) ? image : null);
+            // Try…: Lässt Windows kein Bildschirmfoto zu, wird das gemeldet – kein schwarzes Standbild
+            (desktop, area, monitors, refused) = await Task.Run(() =>
+                (ScreenCapture.TryCaptureAll(out var image, out var all, out var list, out var error) ? image : null, all, list, error));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -148,7 +147,9 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
         }
 
         int centerX = chosenArea.X + chosenArea.Width / 2, centerY = chosenArea.Y + chosenArea.Height / 2;
-        var monitor = MonitorAt(monitors, centerX, centerY);
+        // Auswahlfenster und Hinweis brauchen ihre Lage in den Koordinaten der Fenster
+        var (anchor, monitor) = Placement.ToWindows((centerX, centerY), MonitorAt(monitors, centerX, centerY),
+            scaledPhoto: LupePlatform.Current.Screen.OverlayFullScreen);
         var crop = Images.Crop(desktop, chosenArea.X - area.X, chosenArea.Y - area.Y, chosenArea.Width, chosenArea.Height);
         IReadOnlyList<DecodedCode> codes = [];
         string? failure = null;
@@ -198,7 +199,7 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
         if (report.NeedsChoice)
         {
             var items = codes.Select((c, i) => new CodeItem(c, ScanSource.Bildschirm, report.Time, state.LinkFor(c.Text), i + 1)).ToList();
-            var window = new CodeChoiceWindow(items, ActionsText(typeTarget != 0), (centerX, centerY), monitor);
+            var window = new CodeChoiceWindow(items, ActionsText(typeTarget != 0), anchor, monitor);
             var (result, code) = await window.ChooseAsync();
             if (result == CodeChoiceWindow.Outcome.Cancelled || code is null)
             {

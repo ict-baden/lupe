@@ -64,6 +64,26 @@ public sealed class LinuxScreenCapture : IScreenCapture
         }
     }
 
+    /// <summary>
+    /// Wayland: das Foto des Portals in voller Größe, die Monitore darauf umgerechnet. XWayland meldet bei skaliertem
+    /// Bildschirm weniger Pixel (200 %: ein Viertel), und erst das Foto verrät das Verhältnis. Nach der Fläche von XWayland
+    /// zugeschnitten, gingen beim ersten Scan kleine Codes verloren.
+    /// </summary>
+    public bool TryCaptureAll([NotNullWhen(true)] out PixelImage? image, out PixelRect area, out IReadOnlyList<MonitorArea> monitors, out string? error)
+    {
+        if (LinuxSession.Kind != SessionKind.Wayland) return ScreenCapture.TryCaptureAll(this, out image, out area, out monitors, out error);
+        image = null;
+        area = default;
+        monitors = [];
+        if (TakePortalShot(out error) is not { } shot) return false;
+        using (shot)
+        {
+            lock (_gate) monitors = Display() is { } d ? X11Monitors(d) : [];
+            (image, area, monitors) = FromPortal(shot, monitors);
+            return true;
+        }
+    }
+
     /// <summary>Dieselbe Erkennung wie überall: sway aus der Textkonsole hat XDG_SESSION_TYPE=tty, setzt aber WAYLAND_DISPLAY.</summary>
     public bool OverlayFullScreen => LinuxSession.Kind == SessionKind.Wayland;
 
@@ -223,25 +243,43 @@ public sealed class LinuxScreenCapture : IScreenCapture
     {
         image = null;
         PixelRect assumed = VirtualScreen;
-        SKBitmap shot;
+        if (TakePortalShot(out error) is not { } shot) return false;
+        using (shot)
+        {
+            if (assumed.Width <= 0 || assumed.Height <= 0) assumed = new PixelRect(0, 0, shot.Width, shot.Height);
+            image = Crop(shot, assumed, area);
+            return true;
+        }
+    }
+
+    /// <summary>Foto des Portals holen und seine Größe merken; null und der Grund, wenn das Portal keins liefert.</summary>
+    private SKBitmap? TakePortalShot(out string? error)
+    {
         try
         {
-            shot = Task.Run(() => PortalScreenshot.TakeAsync()).GetAwaiter().GetResult();
+            var shot = Task.Run(() => PortalScreenshot.TakeAsync()).GetAwaiter().GetResult();
+            lock (_gate) _lastPortalSize = new PixelRect(0, 0, shot.Width, shot.Height);
+            error = null;
+            return shot;
         }
         catch (PortalException ex)
         {
             error = ex.Message;
-            return false;
+            return null;
         }
-        using (shot)
-        {
-            var size = new PixelRect(0, 0, shot.Width, shot.Height);
-            lock (_gate) _lastPortalSize = size;
-            if (assumed.Width <= 0 || assumed.Height <= 0) assumed = size;
-            image = Crop(shot, assumed, area);
-            error = null;
-            return true;
-        }
+    }
+
+    /// <summary>
+    /// Das ganze Foto unverkleinert, seine Fläche (ab 0,0) und die Monitore aus XWayland in Pixeln des Fotos. Ihre Skalierung
+    /// ist dann das Verhältnis von Foto- zu X11-Pixeln.
+    /// </summary>
+    internal static (PixelImage Image, PixelRect Area, IReadOnlyList<MonitorArea> Monitors) FromPortal(SKBitmap shot, IReadOnlyList<MonitorArea> x11)
+    {
+        var area = new PixelRect(0, 0, shot.Width, shot.Height);
+        IReadOnlyList<MonitorArea> monitors = x11.Count == 0
+            ? [new MonitorArea(area, area, 1.0, true, Strings.Linux_Screen_Monitor)]
+            : ScaleTo(x11, Union(x11), area);
+        return (Camera.FrameConversion.FromBitmap(shot), area, monitors);
     }
 
     /// <summary>

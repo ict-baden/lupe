@@ -23,7 +23,7 @@ messages come from the language files (`Strings*.resx`) in the UI language (Engl
 | Feature | X11 | Wayland |
 | --- | --- | --- |
 | Camera | FlashCap 1.14.0 (V4L2, `/dev/video*`), same on both | same |
-| Screenshot | `XGetImage` on the root window, monitors from XRandR (`XRRGetMonitors`), work area from `_NET_WORKAREA` | `org.freedesktop.portal.Screenshot` with `interactive=false`; the PNG the portal writes is read with SkiaSharp and deleted |
+| Screenshot | `XGetImage` on the root window, monitors from XRandR (`XRRGetMonitors`), work area from `_NET_WORKAREA` | `org.freedesktop.portal.Screenshot` with `interactive=false`; the PNG the portal writes is read with SkiaSharp and deleted. It keeps its full size; the monitors from XWayland, which has fewer pixels on a scaled display, are converted to it |
 | Typing | XTest (`libXtst`), layout-independent | `org.freedesktop.portal.RemoteDesktop`, `NotifyKeyboardKeysym` |
 | Global hotkey | `XGrabKey` on the root window, also with Caps Lock / Num Lock | `org.freedesktop.portal.GlobalShortcuts` (KDE Plasma, GNOME 48+, Hyprland …); the desktop decides the final keys |
 | Foreground window | `_NET_ACTIVE_WINDOW` (without a window manager: the input focus), activation via the EWMH message | not available (`IsSupported = false`); Lupe types into whatever has the focus after the selection closes |
@@ -78,7 +78,7 @@ Package versions match Avalonia 12.2.2 (SkiaSharp 3.119.4, Tmds.DBus.Protocol 0.
 ## Tested
 
 - `tests/Lupe.Tests/Platform/LinuxPlatformTests.cs`: frame conversion, keysym tables, XDG paths, `.desktop` content,
-  cropping of portal screenshots, image decoding, behaviour without a session – on every OS.
+  cropping of portal screenshots, their full size on a scaled display, image decoding, behaviour without a session – on every OS.
 - `LinuxX11Tests.cs` under Xvfb: `XGetImage` of a coloured test window, black fill outside the screen, XTest typing of
   umlauts, `€`, `Ł`, arrows, Greek and an emoji into a test X client (with and without per-character delay), held-key
   detection, `XGrabKey` with Num Lock and the "already taken" error, foreground window and activation, US layout keys.

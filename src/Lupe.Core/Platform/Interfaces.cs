@@ -43,6 +43,15 @@ public interface IScreenCapture
     bool TryCapture(PixelRect area, [NotNullWhen(true)] out PixelImage? image, out string? error);
 
     /// <summary>
+    /// Foto des ganzen Desktops samt seiner Fläche und den Monitoren, alle drei in denselben Pixeln – für die Auswahl beim
+    /// Bildschirm-Scan. Unter Wayland steht die Größe des Fotos erst fest, wenn es da ist; wer Fläche und Monitore vorher
+    /// einzeln abfragt, bekommt es womöglich verkleinert. Gründe und Blockieren wie bei <see cref="TryCapture"/>.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Kein Monitor oder das Bild wäre größer als 2 GB.</exception>
+    bool TryCaptureAll([NotNullWhen(true)] out PixelImage? image, out PixelRect area, out IReadOnlyList<MonitorArea> monitors, out string? error) =>
+        ScreenCapture.TryCaptureAll(this, out image, out area, out monitors, out error);
+
+    /// <summary>
     /// Die Auswahl deckt ihren Monitor nur als Vollbild-Fenster (Wayland: Ein Programm kann dort die Lage seiner Fenster nicht
     /// bestimmen). Sonst genügt ein randloses Fenster in der Größe des Monitors.
     /// </summary>
