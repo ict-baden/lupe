@@ -54,7 +54,7 @@ public partial class App : Application
         var state = _options.Mode == AppMode.Demo ? AppState.OpenDemo(strict: false, DateTimeOffset.Now) : AppState.Open();
         _state = state;
         _scan = new ScreenScan(state, () => _window);
-        state.ScreenScanRequested += StartScreenScan;
+        state.ScreenScanRequested += () => StartScreenScan(ScanOrigin.Lupe);
         state.WindowRequested += slug =>
         {
             ShowMainWindow();
@@ -69,7 +69,7 @@ public partial class App : Application
         if (_options.Mode != AppMode.Demo)
         {
             _tray = new AppTray(this, "Lupe");
-            _tray.ScanRequested += StartScreenScan;
+            _tray.ScanRequested += () => StartScreenScan(ScanOrigin.Lupe);
             _tray.OpenRequested += ShowMainWindow;
             _tray.ExitRequested += () => _ = ExitAsync();
         }
@@ -147,15 +147,13 @@ public partial class App : Application
 
     // ================= Tastenkürzel und Bildschirm-Scan =================
 
-    private void StartScreenScan() => StartScreenScan(external: false);
-
     /// <summary><c>--bildschirm</c> (Tastenkürzel des Desktops): Der Scan kommt sicher aus einem anderen Programm.</summary>
-    private void StartExternalScan() => StartScreenScan(external: true);
+    private void StartExternalScan() => StartScreenScan(ScanOrigin.External);
 
-    private void StartScreenScan(bool external)
+    private void StartScreenScan(ScanOrigin origin)
     {
         if (_state is null || _scan is null || _exiting) return;
-        Ui.Run(_state, () => _scan.RunAsync(external), Strings.App_ScreenScan_Name);
+        Ui.Run(_state, () => _scan.RunAsync(origin), Strings.App_ScreenScan_Name);
     }
 
     private void RegisterHotkey(Hotkey hotkey)
@@ -169,7 +167,7 @@ public partial class App : Application
             var registered = LupePlatform.Current.Hotkeys.Register(hotkey);
             if (registered.IsRegistered)
             {
-                registered.Pressed += (_, _) => Dispatcher.UIThread.Post(StartScreenScan);
+                registered.Pressed += (_, _) => Dispatcher.UIThread.Post(() => StartScreenScan(ScanOrigin.Hotkey));
                 _hotkey = registered;
                 _state.SetHotkeyStatus(true, null);
             }

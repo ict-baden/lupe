@@ -18,6 +18,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - Link rules: a pattern with catastrophic backtracking (`^([A-Z0-9]+-?)+$` on GS1 codes) took up to 0.1 s for every entry each time the page *History* was built – with 1,000 entries, the window froze for well over a minute. Lupe now evaluates such a pattern without backtracking as soon as it runs into the time limit. Codes that did not match only because of the limit now do.
 - Choice of several codes: <kbd>Enter</kbd> on *Cancel* or *Copy all* ran the actions for the selected code – with *Type* on, it was typed into the other program. It now presses the button that has the focus; in the list it still takes the selected code.
 - Camera: when a second code came into view next to one already reported, its actions ran – with *Type* on, it was typed. With several codes in the picture, no action runs now, as documented; the page says so and the code goes to the history.
+- Screen scan from the notification-area menu: with *Type* on, Lupe could type into the window the system brought to the front after the menu had closed. A scan started there no longer types, as documented; afterwards the window from before gets the focus back.
 - Linux: an image file with huge dimensions (a PNG of 76 KB can have 400 million pixels) took more than 2 GB of memory before it was reduced, or failed with a technical message. JPEG and WebP are now loaded reduced right away; the other formats are refused above 200 megapixels, before any memory is reserved.
 
 ### Security

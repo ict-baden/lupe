@@ -10,10 +10,45 @@ using Lupe.Services;
 
 namespace Lupe.UI;
 
+/// <summary>Was den Bildschirm-Scan ausgelöst hat.</summary>
+internal enum ScanOrigin
+{
+    /// <summary>Das globale Tastenkürzel – meist aus einem anderen Programm.</summary>
+    Hotkey,
+
+    /// <summary>
+    /// Von außen (<c>lupe --bildschirm</c> über ein Tastenkürzel des Desktops): sicher aus einem anderen Programm, auch wenn
+    /// das System nicht sagt, welches Fenster vorn ist (Wayland) – dort ist „Lupe-Fenster aktiv“ über XWayland nicht verlässlich.
+    /// </summary>
+    External,
+
+    /// <summary>Lupe selbst: der Knopf auf der Seite „Bildschirm“ oder das Menü im Infobereich.</summary>
+    Lupe,
+}
+
+/// <summary>Wohin ein Bildschirm-Scan sein Ergebnis bringt.</summary>
+/// <param name="FromLupe">Kam aus Lupe selbst: nicht tippen, Ergebnis wenn möglich im Lupe-Fenster.</param>
+/// <param name="TypeTarget">Das Fenster für „Eintippen“ (siehe <see cref="TypeTargets"/>), 0 = nicht tippen.</param>
+/// <param name="ReturnTo">Das fremde Fenster, das vorher vorn war und danach den Fokus zurückbekommt, 0 = keins.</param>
+internal readonly record struct ScanRoute(bool FromLupe, nint TypeTarget, nint ReturnTo)
+{
+    /// <param name="foreground">Das Fenster vorn beim Auslösen, 0 = unbekannt.</param>
+    /// <param name="lupeActive">Lupes Hauptfenster ist aktiv (zählt nur, wenn das System das Fenster vorn nicht nennt).</param>
+    public static ScanRoute From(ScanOrigin origin, IActiveWindow active, nint foreground, bool lupeActive)
+    {
+        bool own = foreground != 0 && active.IsOwnWindow(foreground);
+        // Beim Menü im Infobereich ist schon wieder ein fremdes Fenster vorn, wenn der Scan beginnt. Welches, bestimmt das
+        // System und nicht der Benutzer, deshalb zählt dort die Herkunft und nicht das Fenster.
+        bool fromLupe = origin == ScanOrigin.Lupe || own || (foreground == 0 && origin == ScanOrigin.Hotkey && lupeActive);
+        // Wayland: kein Fenster bekannt – getippt wird dann in das Fenster, das nach der Auswahl den Fokus hat
+        return new ScanRoute(fromLupe, fromLupe ? 0 : TypeTargets.From(active, foreground, lupeActive: false), own ? 0 : foreground);
+    }
+}
+
 /// <summary>
 /// Der Bildschirm-Scan: Lupe-Fenster ausblenden → Standbild aller Monitore → Auswahl-Overlay → Erkennung im
 /// Ausschnitt → Treffer-Pipeline. „Eintippen“ geht in das Fenster, das vor dem Scan vorn war; kam der Scan aus Lupe
-/// selbst (Knopf), wird nicht getippt – das Ziel wäre sonst irgendein Fenster.
+/// selbst (Knopf, Infobereich), wird nicht getippt – das Ziel wäre sonst irgendein Fenster.
 /// </summary>
 internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
 {
@@ -22,19 +57,14 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
 
     public bool IsBusy => _busy;
 
-    /// <param name="external">
-    /// Ausgelöst von außen (<c>lupe --bildschirm</c> über ein Tastenkürzel des Desktops): Getippt wird in das Fenster mit dem
-    /// Fokus, auch wenn das System nicht sagt, welches vorn ist (Wayland) – dort ist „Lupe-Fenster aktiv“ über XWayland
-    /// nicht verlässlich.
-    /// </param>
-    public async Task RunAsync(bool external = false)
+    public async Task RunAsync(ScanOrigin origin)
     {
         // Tastenkürzel während eines laufenden Scans (Overlay offen) nicht doppelt auslösen
         if (_busy) return;
         _busy = true;
         // macOS: Auswahl und Code-Auswahl auch über einer App im Vollbild zeigen
         Native.BeginOverOtherApps();
-        try { await RunCoreAsync(external); }
+        try { await RunCoreAsync(origin); }
         finally
         {
             Native.EndOverOtherApps();
@@ -42,15 +72,12 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
         }
     }
 
-    private async Task RunCoreAsync(bool external)
+    private async Task RunCoreAsync(ScanOrigin origin)
     {
         var main = mainWindow();
         var active = LupePlatform.Current.ActiveWindow;
-        var foreground = active.Foreground();
-        // Weiß das System nicht, welches Fenster vorn ist (Wayland): Kam der Scan aus Lupe, ist ihr Fenster aktiv
-        bool fromLupe = foreground == 0 ? !external && main is { IsActive: true } : active.IsOwnWindow(foreground);
-        // Wayland: kein Fenster bekannt – getippt wird dann in das Fenster, das nach der Auswahl den Fokus hat
-        nint typeTarget = fromLupe ? 0 : TypeTargets.From(active, foreground, lupeActive: false);
+        var route = ScanRoute.From(origin, active, active.Foreground(), lupeActive: main is { IsActive: true });
+        bool fromLupe = route.FromLupe;
         bool hidden = false;
         try
         {
@@ -66,7 +93,7 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
                 // Ausblenden ohne Animation (MainWindow), trotzdem ein Bild abwarten, bis es wirklich weg ist
                 await Native.WaitForHiddenAsync();
             }
-            await ScanAsync(main, hidden, fromLupe, typeTarget);
+            await ScanAsync(main, hidden, route);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException && !state.Strict)
         {
@@ -79,8 +106,9 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
         }
     }
 
-    private async Task ScanAsync(MainWindow? main, bool hidden, bool fromLupe, nint typeTarget)
+    private async Task ScanAsync(MainWindow? main, bool hidden, ScanRoute route)
     {
+        var (fromLupe, typeTarget, returnTo) = route;
         PixelRect area;
         IReadOnlyList<MonitorArea> monitors;
         PixelImage? desktop;
@@ -113,8 +141,9 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
         var selection = await new SelectionOverlay(desktop, area, monitors).SelectAsync();
         if (selection is not { } chosenArea)
         {
-            Restore(main, hidden, activate: fromLupe);
-            ReturnFocus(typeTarget);
+            // Abgebrochen: Das Fenster von vorher kommt wieder nach vorn, auch nach dem Menü im Infobereich
+            Restore(main, hidden, activate: fromLupe && returnTo == 0);
+            ReturnFocus(returnTo);
             return;
         }
 
@@ -144,7 +173,7 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
             if (inWindow) state.Report(NoticeKind.Error, unavailable);
             else
             {
-                ReturnFocus(typeTarget);
+                ReturnFocus(returnTo);
                 new ResultToast(state, null, Strings.App_Scan_NotPossible, "", unavailable, monitor).Present();
             }
             return;
@@ -157,7 +186,7 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
             if (inWindow) state.Report(NoticeKind.Warning, string.Format(Strings.App_Scan_NoCodeTip, detail));
             else
             {
-                ReturnFocus(typeTarget);
+                ReturnFocus(returnTo);
                 new ResultToast(state, null, title, "", failure is null ? "" : detail, monitor, content: Strings.App_Toast_NoCodeTip).Present();
             }
             return;
@@ -177,12 +206,12 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
                 {
                     var error = await state.Hits.CopyAllAsync(report);
                     AddRecent(report);
-                    Finish(inWindow, typeTarget, monitor, null, string.Format(Strings.App_Scan_CopiedAll, codes.Count), error is null ? ResultActions.Kopieren : ResultActions.Keine, error ?? "");
+                    Finish(inWindow, returnTo, monitor, null, string.Format(Strings.App_Scan_CopiedAll, codes.Count), error is null ? ResultActions.Kopieren : ResultActions.Keine, error ?? "");
                 }
                 else
                 {
                     AddRecent(report);
-                    ReturnFocus(typeTarget);
+                    if (!inWindow) ReturnFocus(returnTo);
                 }
                 return;
             }
@@ -197,11 +226,11 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
             ? state.ScreenResults[index]
             : new CodeItem(chosen, ScanSource.Bildschirm, report.Time, state.LinkFor(chosen.Text), entry: report.EntryAt(index));
         var titleText = codes.Count > 1 ? string.Format(Strings.App_Scan_Chosen, item.FormatLabel, codes.Count) : string.Format(Strings.App_Scan_Recognized, item.FormatLabel);
-        Finish(inWindow, typeTarget, monitor, item, titleText, outcome.Done, string.Join(" ", outcome.Problems));
+        Finish(inWindow, returnTo, monitor, item, titleText, outcome.Done, string.Join(" ", outcome.Problems));
     }
 
     /// <summary>Ergebnis zeigen: in Lupe als Meldung, sonst als Hinweis unten rechts (ohne Fokus).</summary>
-    private void Finish(bool inWindow, nint typeTarget, MonitorArea? monitor, CodeItem? item, string title, ResultActions actions, string problems)
+    private void Finish(bool inWindow, nint returnTo, MonitorArea? monitor, CodeItem? item, string title, ResultActions actions, string problems)
     {
         var done = Labels.Actions(actions);
         if (inWindow)
@@ -213,7 +242,7 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
             return;
         }
         // Wurde nicht getippt, dem vorherigen Fenster den Fokus zurückgeben (das Overlay hatte ihn)
-        if (!actions.HasFlag(ResultActions.Eintippen) && !actions.HasFlag(ResultActions.LinkOeffnen)) ReturnFocus(typeTarget);
+        if (!actions.HasFlag(ResultActions.Eintippen) && !actions.HasFlag(ResultActions.LinkOeffnen)) ReturnFocus(returnTo);
         new ResultToast(state, item, title, done, problems, monitor).Present();
     }
 
