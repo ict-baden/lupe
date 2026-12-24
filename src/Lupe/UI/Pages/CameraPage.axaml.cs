@@ -52,10 +52,21 @@ public partial class CameraPage : UserControl, IPage
     private int _markersQueued;
     private DateTime _markersUntil;
 
+    /// <summary>
+    /// Das Fenster für „Eintippen“: wie ein Handscanner das Programm, das gerade vorn ist – Lupe selbst zählt nicht (0).
+    /// Tests setzen hier eine Attrappe ein.
+    /// </summary>
+    internal Func<nint> TypeTarget { get; init; }
+
     internal CameraPage(AppState state)
     {
         InitializeComponent();
         _state = state;
+        TypeTarget = () =>
+        {
+            var active = LupePlatform.Current.ActiveWindow;
+            return TypeTargets.From(active, active.Foreground(), lupeActive: TopLevel.GetTopLevel(this) is Window { IsActive: true });
+        };
         ResultList.ItemsSource = _results;
         AimToggle.IsChecked = state.Settings.AimHelp;
         View.ShowAim = state.Settings.AimHelp;
@@ -217,9 +228,7 @@ public partial class CameraPage : UserControl, IPage
                 throw;
             }
             _decoder = decoder;
-            loop.Frame += (_, image) => OnFrame(generation, image);
-            loop.Detected += (_, hit) => Dispatcher.UIThread.Post(() => Ui.Run(_state, () => OnDetectedAsync(generation, hit.Codes, hit.InPicture), Strings.Page_Camera_ProcessHit));
-            loop.Failed += (_, message) => Dispatcher.UIThread.Post(() => OnFailed(generation, message));
+            Attach(loop, generation);
             _source = source;
             _loop = loop;
             try
@@ -242,6 +251,15 @@ public partial class CameraPage : UserControl, IPage
             _gate.Release();
             UpdateButtons();
         }
+    }
+
+    /// <summary>Bilder, Treffer und Ausfälle der Schleife auf die Seite bringen (für Tests auch mit einer Schleife ohne Kamera).</summary>
+    internal void Attach(ScanLoop loop, int generation)
+    {
+        loop.Frame += (_, image) => OnFrame(generation, image);
+        loop.Detected += (_, hit) => Dispatcher.UIThread.Post(() => Ui.Run(_state, () => OnDetectedAsync(generation, hit.Codes, hit.InPicture), Strings.Page_Camera_ProcessHit));
+        loop.LeftAlone += (_, code) => Dispatcher.UIThread.Post(() => Ui.Run(_state, () => OnLeftAloneAsync(generation, code), Strings.Page_Camera_ProcessHit));
+        loop.Failed += (_, message) => Dispatcher.UIThread.Post(() => OnFailed(generation, message));
     }
 
     /// <summary>Kamera aus (Seite verlassen, Fenster zu, Programmende).</summary>
@@ -352,12 +370,16 @@ public partial class CameraPage : UserControl, IPage
     internal async Task OnDetectedAsync(int generation, IReadOnlyList<DecodedCode> codes, int inPicture)
     {
         if (generation != _generation || codes.Count == 0) return;
-        // Wie ein Handscanner: „Eintippen“ schreibt in das Programm, das gerade vorn ist – Lupe selbst zählt nicht
-        var active = LupePlatform.Current.ActiveWindow;
-        var foreground = active.Foreground();
-        nint typeTarget = TypeTargets.From(active, foreground, lupeActive: TopLevel.GetTopLevel(this) is Window { IsActive: true });
-        var report = await _state.Hits.ReportAsync(codes, ScanSource.Kamera, typeTarget, inPicture);
+        var report = await _state.Hits.ReportAsync(codes, ScanSource.Kamera, TypeTarget(), inPicture);
         ShowResults(report.Codes, report.Entries, report.Time, report.NeedsChoice ? null : report.Outcome, report.NeedsChoice);
+    }
+
+    /// <summary>Von mehreren Codes ist einer allein im Bild geblieben: die Aktionen für ihn nachholen, wenn ein anderes Programm vorn ist.</summary>
+    private async Task OnLeftAloneAsync(int generation, DecodedCode code)
+    {
+        if (generation != _generation) return;
+        if (await _state.Hits.ReportLeftAloneAsync(code, TypeTarget()) is { } report)
+            ShowResults(report.Codes, report.Entries, report.Time, report.Outcome);
     }
 
     /// <param name="entries">Die Verlaufseinträge der Codes (gleiche Reihenfolge) – Kopieren und Link öffnen aus der Zeile werden darin vermerkt.</param>

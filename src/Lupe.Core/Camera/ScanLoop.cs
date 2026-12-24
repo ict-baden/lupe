@@ -82,6 +82,12 @@ public sealed class ScanLoop : IAsyncDisposable
     /// zweite gemeldet, im Bild sind aber zwei.
     /// </summary>
     public event EventHandler<(IReadOnlyList<DecodedCode> Codes, PixelImage Frame, int InPicture)>? Detected;
+    /// <summary>
+    /// Ein Code, den <see cref="Detected"/> mit anderen zusammen gemeldet hat (<c>InPicture</c> über 1), ist jetzt seit einer
+    /// Sekunde der einzige im Bild. Damit ist klar, welcher gemeint ist: Die aufgeschobenen Aktionen können laufen. Kommt
+    /// höchstens einmal je Meldung; ist die Wiederholungssperre schon abgelaufen, kommt stattdessen wieder <see cref="Detected"/>.
+    /// </summary>
+    public event EventHandler<DecodedCode>? LeftAlone;
     public event EventHandler<string>? Failed;
 
     /// <summary>Läuft die Schleife gerade (gestartet und nicht ausgefallen)?</summary>
@@ -376,13 +382,17 @@ public sealed class ScanLoop : IAsyncDisposable
             if (codes is null || codes.Count == 0) return;
 
             IReadOnlyList<DecodedCode> fresh;
+            DecodedCode? leftAlone;
             lock (_sync)
             {
                 if (!_accepting || generation != _generation) return;
                 fresh = _filter.Filter(codes, seen);
+                leftAlone = _filter.TakeLeftAlone(codes, seen);
             }
             // Doppelte (gleicher Text, gleiches Format) zählen einmal, wie in der Sperre
             if (fresh.Count > 0) Raise(Detected, (fresh, frame, codes.OfType<DecodedCode>().Select(c => (c.Text, c.Format)).Distinct().Count()), nameof(Detected));
+            // Nie beides: Ein aufgeschobener Code ist gesperrt, und allein im Bild ist sonst keiner
+            if (leftAlone is not null) Raise(LeftAlone, leftAlone, nameof(LeftAlone));
         }
         finally
         {

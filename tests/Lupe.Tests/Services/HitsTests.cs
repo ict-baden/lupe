@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
+using Lupe.Core.Camera;
 using Lupe.Core.Input;
 using Lupe.Core.Model;
 using Lupe.Services;
+using Lupe.Tests.Camera;
 using Lupe.Tests.Ui;
 
 namespace Lupe.Tests.Services;
@@ -89,6 +91,93 @@ public sealed class HitsTests
             Assert.Equal(ResultActions.Kopieren | ResultActions.Eintippen, outcome.Done);
             Assert.Equal(Gs1, await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(Shell.Clipboard()!));
         });
+
+    /// <summary>
+    /// Etiketten durchreichen: Das zweite kommt ins Bild, solange das erste noch zu sehen ist. Mit der echten Sperre, sonst fiele
+    /// nicht auf, dass sie den zweiten Code nach seiner ersten Meldung für sich behält.
+    /// </summary>
+    [Theory]
+    [InlineData(42, new[] { "A", "B" }, new[] { HitSound.Hit, HitSound.Several, HitSound.Hit }, ResultActions.Eintippen)]
+    // Lupe selbst vorn: Die Codes stehen auf der Kamera-Seite zur Auswahl, nichts läuft von allein
+    [InlineData(0, new string[0], new[] { HitSound.Hit, HitSound.Several }, ResultActions.Keine)]
+    internal void Kamera_holt_die_Aktionen_nach_wenn_ein_Code_allein_uebrig_bleibt(int target, string[] typed, HitSound[] sounds, ResultActions done) =>
+        UiSession.Run(async () =>
+        {
+            using var state = Demo(s => s with { Sound = true });
+            var (texts, played) = (new List<string>(), new List<HitSound>());
+            var hits = new Hits(state) { TypeInto = (_, text, _, _) => { texts.Add(text); return Task.FromResult<string?>(null); }, PlaySound = played.Add };
+            int before = state.History.Entries.Count;
+            var time = new ManualTimeProvider();
+            var filter = new RepeatFilter(TimeSpan.FromSeconds(3), time);
+
+            for (int ms = 0; ms < 10_000; ms += 200)
+            {
+                time.Set(ms);
+                DecodedCode[] picture = ms == 0 ? [Qr("A")] : ms == 200 ? [Qr("A"), Qr("B")] : [Qr("B")];
+                var fresh = filter.Filter(picture, time.GetTimestamp());
+                if (fresh.Count > 0) await hits.ReportAsync(fresh, ScanSource.Kamera, target, picture.Length);
+                if (filter.TakeLeftAlone(picture, time.GetTimestamp()) is { } code) await hits.ReportLeftAloneAsync(code, target);
+            }
+
+            Assert.Equal(typed, texts);
+            Assert.Equal(sounds, played);
+            // Kein zweiter Eintrag für B, dafür der Vermerk im ersten
+            Assert.Equal(["B", "A"], state.History.Entries.Take(state.History.Entries.Count - before).Select(e => e.Text));
+            Assert.Equal(done, state.History.Entries[0].ActionsDone);
+        });
+
+    [Fact]
+    public void Nachgeholte_Aktionen_ergaenzen_was_schon_vermerkt_ist() =>
+        UiSession.Run(async () =>
+        {
+            using var state = Demo(s => s);
+            var hits = new Hits(state) { TypeInto = (_, _, _, _) => Task.FromResult<string?>(null) };
+            var report = await hits.ReportAsync([Qr("A"), Qr("B")], ScanSource.Kamera, typeTarget: 0, inPicture: 2);
+            // Inzwischen in der Liste „Kopieren“ gedrückt: Der Eintrag im Verlauf ist ein anderer als der aus der Meldung
+            hits.Record(new CodeItem(report.Codes[1], ScanSource.Kamera, report.Time, null, entry: report.Entries[1]), ResultActions.Kopieren);
+
+            var later = await hits.ReportLeftAloneAsync(Qr("B"), typeTarget: 42);
+
+            var entry = Assert.Single(state.History.Entries, e => e.Time == report.Time && e.Text == "B");
+            Assert.Equal(ResultActions.Kopieren | ResultActions.Eintippen, entry.ActionsDone);
+            Assert.Same(entry, Assert.Single(later!.Entries));
+            Assert.Equal((report.Time, ResultActions.Eintippen, false), (later.Time, later.Outcome.Done, later.NeedsChoice));
+        });
+
+    [Fact]
+    public void Nichts_nachzuholen_ohne_Aktionen_und_nach_dem_Loeschen_kein_neuer_Eintrag() =>
+        UiSession.Run(async () =>
+        {
+            using var state = Demo(s => s with { Sound = true });
+            var (typed, played) = (0, new List<HitSound>());
+            var hits = new Hits(state) { TypeInto = (_, _, _, _) => { typed++; return Task.FromResult<string?>(null); }, PlaySound = played.Add };
+            var report = await hits.ReportAsync([Qr("A"), Qr("B")], ScanSource.Kamera, typeTarget: 42);
+            state.History.Remove(report.Entries[1]!);
+            int count = state.History.Entries.Count;
+            played.Clear();
+
+            state.UpdateSettings(s => s with { Actions = ResultActions.Keine });
+            Assert.Null(await hits.ReportLeftAloneAsync(Qr("B"), typeTarget: 42));
+            Assert.Empty(played);
+
+            state.UpdateSettings(s => s with { Actions = ResultActions.Eintippen });
+            Assert.Null(Assert.Single((await hits.ReportLeftAloneAsync(Qr("B"), typeTarget: 42))!.Entries));
+            Assert.Equal((1, count), (typed, state.History.Entries.Count));
+        });
+
+    [Fact]
+    public void Mehrere_Codes_vom_Bildschirm_und_aus_Dateien_klingen_wie_bisher() =>
+        UiSession.Run(async () =>
+        {
+            using var state = Demo(s => s with { Sound = true });
+            var played = new List<HitSound>();
+            var hits = new Hits(state) { TypeInto = (_, _, _, _) => Task.FromResult<string?>(null), PlaySound = played.Add };
+            foreach (var source in new[] { ScanSource.Bildschirm, ScanSource.Datei, ScanSource.Zwischenablage })
+                await hits.ReportAsync([Qr("A"), Qr("B")], source, typeTarget: 42);
+            Assert.Equal([HitSound.Hit, HitSound.Hit, HitSound.Hit], played);
+        });
+
+    private static DecodedCode Qr(string text) => new() { Text = text, Format = "QR_CODE" };
 
     private static AppState Demo(Func<LupeSettings, LupeSettings> change)
     {

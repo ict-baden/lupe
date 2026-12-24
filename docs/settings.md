@@ -81,7 +81,7 @@ Fewer formats mean a faster search and fewer chances for a false hit in pictures
 
 | Setting | Default | Meaning |
 |---|---|---|
-| ***Sound on detection*** | on | A short beep when a code is recognised. Although listed under *Camera*, it applies to every source. The play button next to it (*Play sound*) plays it. |
+| ***Sound on detection*** | on | A short beep when a code is recognised. Although listed under *Camera*, it applies to every source. With several codes in the camera picture, for which no action runs yet, it is two lower beeps ([Camera](usage.md#camera)). The play button next to it (*Play sound*) plays it. |
 | ***Aim guide*** | on | Corners in the middle of the camera picture showing where to hold the code. Also switchable directly on the page *Camera*. |
 | ***Repeat lock*** | 3 seconds | How long the camera does not report the same code (same content and format) again – counted from the **last** time it was seen. A code that stays in view is therefore reported once. Choices: 1, 2, 3, 5, 10 or 30 seconds, or 1 minute. |
 | camera | the first camera | The camera chosen in the list on the page *Camera* is remembered. |

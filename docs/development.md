@@ -75,7 +75,7 @@ Tests that occupy threads for a long time (a barrier, a loop until the test ends
 | Tests | Check |
 |---|---|
 | `Decoding/*` | Round trip of all 22 formats (codes written with zxing-cpp); small, rotated, slanted, inverted, noisy and blurred codes, several per picture, hard codes next to easy ones, small codes in 4K screenshots; the new formats; GS1 group separator, ECI, Shift_JIS, binary content; contradicting reads and barcode fragments; phantom codes in busy pictures; native objects in long runs; image files in every format, truncated files, size limit |
-| `Camera/*` | Scan loop with a simulated frame source – throttling, repeat suppression, start/stop from its own events, real-time behaviour; format choice, frame conversion, error classification, camera list |
+| `Camera/*` | Scan loop with a simulated frame source – throttling, repeat suppression, several codes of which one stays in view, start/stop from its own events, real-time behaviour; format choice, frame conversion, error classification, camera list |
 | `Screen/*` | Monitors and virtual desktop in physical pixels, copying from an in-memory drawing surface, real screenshots of a test window (desktop only) |
 | `Input/*` | Typing sequence against a simulated keyboard (batches, held keys, partial input), real typing into a Win32 text box (desktop only), shortcut registration against a simulated Windows API, AltGr protection, shortcut text in German and English, elevation check |
 | `History/*`, `Settings/*` | Concurrency, broken and locked files, atomic writes, CSV format and injection protection, structure and contents of the Excel workbook, link-rule safety, tolerant loading and backups, [settings.md](settings.md) against the code (every key, the example file) |

@@ -17,35 +17,45 @@ using Lupe.Interop;
 
 namespace Lupe.Services;
 
+/// <summary>Die Töne zu einem Treffer.</summary>
+internal enum HitSound
+{
+    /// <summary>Code erkannt: ein heller „Piep“.</summary>
+    Hit,
+
+    /// <summary>Mehrere Codes vor der Kamera, noch lief keine Aktion: zwei tiefere, damit man es hört, ohne hinzusehen.</summary>
+    Several,
+}
+
 /// <summary>
 /// Kurzer Ton bei einem Treffer – ein eigener heller „Piep“ wie an der Kasse. Windows: aus dem Speicher (winmm);
 /// Linux: paplay/pw-play/aplay; macOS: afplay. Fehlt ein Abspieler oder ein Audiogerät, eben ohne Ton.
 /// </summary>
 internal static class Beep
 {
-    private static readonly Lazy<byte[]> Wave = new(CreateWave);
-    private static GCHandle _pinned;
-    private static string? _file;
+    private static readonly GCHandle[] Pinned = new GCHandle[2];
+    private static readonly string?[] Files = new string[2];
 
-    public static void Play()
+    public static void Play(HitSound sound)
     {
+        int index = (int)sound;
         try
         {
             if (OperatingSystem.IsWindows())
             {
                 // SND_ASYNC liest aus dem Speicher, während Lupe weiterläuft – der Puffer bleibt deshalb fest angeheftet
-                if (!_pinned.IsAllocated) _pinned = GCHandle.Alloc(Wave.Value, GCHandleType.Pinned);
-                Native.PlaySound(_pinned.AddrOfPinnedObject(), 0, Native.SND_MEMORY | Native.SND_ASYNC | Native.SND_NODEFAULT);
+                if (!Pinned[index].IsAllocated) Pinned[index] = GCHandle.Alloc(CreateWave(sound), GCHandleType.Pinned);
+                Native.PlaySound(Pinned[index].AddrOfPinnedObject(), 0, Native.SND_MEMORY | Native.SND_ASYNC | Native.SND_NODEFAULT);
                 return;
             }
-            _file ??= WriteTempWave();
+            var file = Files[index] ??= WriteTempWave(sound);
             string[] players = OperatingSystem.IsMacOS() ? ["/usr/bin/afplay"] : ["paplay", "pw-play", "aplay"];
             foreach (var player in players)
             {
                 if (!OperatingSystem.IsMacOS() && FindOnPath(player) is null) continue;
                 var info = new ProcessStartInfo(OperatingSystem.IsMacOS() ? player : FindOnPath(player)!) { UseShellExecute = false, RedirectStandardError = true, RedirectStandardOutput = true };
                 if (player == "aplay") info.ArgumentList.Add("-q");
-                info.ArgumentList.Add(_file);
+                info.ArgumentList.Add(file);
                 Process.Start(info)?.Dispose();
                 return;
             }
@@ -61,11 +71,11 @@ internal static class Beep
     /// Benutzer, 0700), nicht unter einem festen Namen im gemeinsamen /tmp: Dort könnte ein anderer Benutzer vorher einen
     /// Symlink anlegen, und Lupe überschriebe dessen Ziel mit dem Ton. Der Ordner wird beim Beenden entfernt.
     /// </summary>
-    internal static string WriteTempWave()
+    internal static string WriteTempWave(HitSound sound)
     {
         var folder = Directory.CreateTempSubdirectory("lupe-");
-        var path = Path.Combine(folder.FullName, "treffer.wav");
-        using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)) stream.Write(Wave.Value);
+        var path = Path.Combine(folder.FullName, sound == HitSound.Several ? "mehrere.wav" : "treffer.wav");
+        using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)) stream.Write(CreateWave(sound));
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
             try { folder.Delete(recursive: true); }
@@ -84,12 +94,17 @@ internal static class Beep
         return null;
     }
 
-    /// <summary>WAV im Speicher: 90 ms bei 1900 Hz, weich ein- und ausgeblendet, 16 Bit mono.</summary>
-    internal static byte[] CreateWave()
+    /// <summary>
+    /// WAV im Speicher, 16 Bit mono: 90 ms bei 1900 Hz, weich ein- und ausgeblendet; <see cref="HitSound.Several"/> zweimal
+    /// 90 ms bei 950 Hz mit 60 ms Pause.
+    /// </summary>
+    internal static byte[] CreateWave(HitSound sound)
     {
         const int rate = 44100;
-        const double seconds = 0.09, frequency = 1900, volume = 0.22;
-        int samples = (int)(rate * seconds);
+        const double seconds = 0.09, pause = 0.06, volume = 0.22;
+        double frequency = sound == HitSound.Several ? 950 : 1900;
+        int tone = (int)(rate * seconds), silence = (int)(rate * pause);
+        int samples = sound == HitSound.Several ? 2 * tone + silence : tone;
         using var ms = new MemoryStream();
         using var w = new BinaryWriter(ms);
         w.Write(Encoding.ASCII.GetBytes("RIFF"));
@@ -107,8 +122,9 @@ internal static class Beep
         int fade = rate / 200; // 5 ms
         for (int i = 0; i < samples; i++)
         {
-            double envelope = Math.Min(1, Math.Min(i, samples - 1 - i) / (double)fade);
-            w.Write((short)(Math.Sin(2 * Math.PI * frequency * i / rate) * volume * envelope * short.MaxValue));
+            int at = i % (tone + silence); // Stelle im Ton; danach die Pause
+            double envelope = Math.Clamp(Math.Min(at, tone - 1 - at) / (double)fade, 0, 1);
+            w.Write((short)(Math.Sin(2 * Math.PI * frequency * at / rate) * volume * envelope * short.MaxValue));
         }
         w.Flush();
         return ms.ToArray();

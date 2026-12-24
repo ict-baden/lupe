@@ -6,8 +6,10 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Lupe.Core.Camera;
 using Lupe.Core.Model;
 using Lupe.Services;
+using Lupe.Tests.Camera;
 using Lupe.UI;
 using Lupe.UI.Pages;
 using Lupe.UI.Theme;
@@ -256,6 +258,56 @@ public sealed class UiTests
                 Assert.Equal(("B", ResultActions.Keine), (state.History.Entries[0].Text, state.History.Entries[0].ActionsDone));
                 Assert.StartsWith("Mehrere Codes im Bild", page.ResultDone.Text);
                 Assert.Equal("B", Assert.Single(page.ResultList.ItemsSource!.Cast<CodeItem>()).Text);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Kamera_fuehrt_die_Aktionen_aus_sobald_ein_Code_allein_im_Bild_bleibt()
+    {
+        UiSession.Run(async () =>
+        {
+            using var state = Demo();
+            state.UpdateSettings(s => s with { Sound = false, Actions = ResultActions.Kopieren });
+            nint target = 0;
+            var page = new CameraPage(state) { TypeTarget = () => target };
+            var window = new Window { Content = page, Width = 1000, Height = 700 };
+            window.Show();
+            var (camera, time) = (new ManualFrameSource(), new ManualTimeProvider());
+            IReadOnlyList<DecodedCode> picture = [];
+            await using var loop = new ScanLoop(camera, _ => picture, 3000, time);
+            page.Attach(loop, generation: 0);
+            await loop.StartAsync();
+            async Task Frame(int ms, params string[] codes)
+            {
+                time.Set(ms);
+                picture = [.. codes.Select(c => new DecodedCode { Text = c, Format = "QR_CODE" })];
+                camera.Push(CameraTestSupport.Marker(1));
+                await CameraTestSupport.WithTimeout(loop.CurrentDecode, what: "Erkennung");
+                await global::Lupe.UI.Ui.IdleAsync();
+            }
+            try
+            {
+                await Frame(0, "A", "B");
+                Assert.Equal(["A", "B"], page.ResultList.ItemsSource!.Cast<CodeItem>().Select(i => i.Text));
+
+                // Lupe vorn: Die Auswahl bleibt stehen
+                for (int t = 200; t <= 2000; t += 200) await Frame(t, "A");
+                Assert.Equal(2, page.ResultList.ItemsSource!.Cast<CodeItem>().Count());
+                Assert.StartsWith("Mehrere Codes im Bild", page.ResultDone.Text);
+
+                // Ein anderes Programm vorn: Der übrig gebliebene Code ist der gemeinte
+                target = 42;
+                for (int t = 2200; t <= 4000; t += 200) await Frame(t, "B");
+                var row = Assert.Single(page.ResultList.ItemsSource!.Cast<CodeItem>());
+                Assert.Equal(("B", "Kopiert"), (row.Text, page.ResultDone.Text));
+                Assert.Same(state.History.Entries.First(e => e.Text == "B"), row.Entry);
+                Assert.Equal(ResultActions.Kopieren, row.Entry!.ActionsDone);
+                Assert.Equal(ResultActions.Keine, state.History.Entries.First(e => e.Text == "A").ActionsDone);
             }
             finally
             {

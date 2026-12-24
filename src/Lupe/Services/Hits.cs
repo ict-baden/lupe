@@ -51,6 +51,17 @@ internal sealed class Hits(AppState state)
     /// <summary>Tippt in ein Fenster (Ziel, Text, Taste danach, Zeichenpause); Fehlermeldung oder null. Tests setzen hier eine Attrappe ein.</summary>
     internal Func<nint, string, string, int, Task<string?>> TypeInto { get; init; } = Typing.TypeIntoAsync;
 
+    /// <summary>Spielt den Ton zu einem Treffer; Tests setzen hier eine Attrappe ein.</summary>
+    internal Action<HitSound> PlaySound { get; init; } = Beep.Play;
+
+    private const int MaxPostponed = 50;
+
+    /// <summary>
+    /// Codes der Kamera, für die noch keine Aktion lief, weil mehrere im Bild waren (neueste zuerst), mit der Zeit ihres
+    /// Verlaufseintrags – unter ihr findet <see cref="ReportLeftAloneAsync"/> ihn wieder, auch wenn er inzwischen ergänzt wurde.
+    /// </summary>
+    private readonly List<(string Text, string Format, DateTimeOffset Time)> _postponed = [];
+
     /// <summary>
     /// Aktionen, die für eine Quelle gelten. Eintippen beim Bildschirm-Scan (in das Fenster von vorher) und bei der Kamera
     /// (wie ein Handscanner in das Programm vorn); bei Datei und Zwischenablage nicht – dort ist Lupe selbst vorn.
@@ -75,7 +86,10 @@ internal sealed class Hits(AppState state)
     {
         var time = DateTimeOffset.Now;
         if (codes.Count == 0) return new HitReport(codes, ActionOutcome.None, time);
-        if (state.Settings.Sound && !state.Strict) Beep.Play();
+        // Mehrere Codes vor der Kamera: Es passiert noch nichts. Mit „Eintippen“ schaut man auf das andere Programm und nicht auf
+        // Lupe – der gewohnte Piep hieße dort „getippt“
+        bool postponed = source == ScanSource.Kamera && Math.Max(codes.Count, inPicture) > 1;
+        Sound(postponed ? HitSound.Several : HitSound.Hit);
 
         if (codes.Count == 1 && inPicture <= 1)
         {
@@ -85,7 +99,42 @@ internal sealed class Hits(AppState state)
         }
 
         var entries = codes.Select(code => AddHistory(code, source, time, ResultActions.Keine)).ToArray();
+        if (postponed)
+        {
+            foreach (var code in codes)
+            {
+                _postponed.RemoveAll(p => p.Text == code.Text && p.Format == code.Format);
+                _postponed.Insert(0, (code.Text, code.Format, time));
+            }
+            if (_postponed.Count > MaxPostponed) _postponed.RemoveRange(MaxPostponed, _postponed.Count - MaxPostponed);
+        }
         return new HitReport(codes, ActionOutcome.None, time) { Entries = entries, InPicture = inPicture };
+    }
+
+    /// <summary>
+    /// Kamera: Von mehreren Codes ist dieser allein im Bild geblieben – Ton und Aktionen nachholen und im Verlaufseintrag von
+    /// vorhin vermerken, ohne einen zweiten anzulegen. null, wenn es nichts zu tun gibt: keine Aktion eingestellt, oder Lupe ist
+    /// selbst vorn (<paramref name="typeTarget"/> 0) – dort stehen die Codes zur Auswahl, und die soll bleiben.
+    /// </summary>
+    public async Task<HitReport?> ReportLeftAloneAsync(DecodedCode code, nint typeTarget)
+    {
+        if (typeTarget == 0 || state.Strict || ActionsFor(ScanSource.Kamera) == ResultActions.Keine) return null;
+        int index = _postponed.FindIndex(p => p.Text == code.Text && p.Format == code.Format);
+        if (index < 0) return null;
+        var time = _postponed[index].Time;
+        _postponed.RemoveAt(index);
+
+        Sound(HitSound.Hit);
+        var outcome = await RunActionsAsync(code, ScanSource.Kamera, typeTarget);
+        // Nicht mehr im Verlauf (gelöscht): dann gibt es nichts nachzutragen
+        var entry = state.History.Entries.FirstOrDefault(e => e.Time == time && e.Source == ScanSource.Kamera && e.Text == code.Text && e.Format == code.Format);
+        if (entry is not null) entry = Record(entry, outcome.Done) ?? entry;
+        return new HitReport([code], outcome, time) { Entries = [entry] };
+    }
+
+    private void Sound(HitSound sound)
+    {
+        if (state.Settings.Sound && !state.Strict) PlaySound(sound);
     }
 
     /// <summary>Aus den Codes einer Meldung gewählt: Aktionen ausführen und den Verlaufseintrag des gewählten ergänzen.</summary>

@@ -112,6 +112,108 @@ public sealed class RepeatFilterTests
         Assert.Equal(["A"], Texts(f.Filter([null!, Code("A")], At(0))));
     }
 
+    // ---------- Mehrere Codes im Bild, dann einer allein ----------
+
+    /// <summary>Ein Bild durch den Filter schicken: „+“ und die neuen Codes, oder „!“ und der allein gebliebene.</summary>
+    private string Frame(RepeatFilter f, long ms, params string[] codes)
+    {
+        var picture = codes.Select(c => Code(c)).ToArray();
+        long at = At(ms);
+        var fresh = f.Filter(picture, at);
+        var alone = f.TakeLeftAlone(picture, at);
+        return (fresh.Count > 0 ? "+" + string.Join("+", Texts(fresh)) : "") + (alone is null ? "" : "!" + alone.Text);
+    }
+
+    [Fact]
+    public void Kommt_ein_Code_neben_einem_anderen_dazu_wird_er_allein_noch_einmal_geliefert()
+    {
+        var f = Filter(3000);
+        Assert.Equal("+A", Frame(f, 0, "A"));
+        Assert.Equal("+B", Frame(f, 200, "A", "B"));
+        Assert.Equal("", Frame(f, 400, "B"));
+        Assert.Equal("", Frame(f, 1399, "B"));
+        Assert.Equal("!B", Frame(f, 1400, "B"));
+        // Genau einmal, danach gilt wieder nur die Sperre
+        for (int t = 1500; t <= 9000; t += 500) Assert.Equal("", Frame(f, t, "B"));
+        Assert.Equal("+B", Frame(f, 12_000, "B"));
+        Assert.Equal("", Frame(f, 13_500, "B"));
+    }
+
+    [Fact]
+    public void Ein_Code_der_schon_allein_gemeldet_war_kommt_nicht_noch_einmal()
+    {
+        var f = Filter(3000);
+        Assert.Equal("+A", Frame(f, 0, "A"));
+        Assert.Equal("+B", Frame(f, 200, "A", "B"));
+        for (int t = 400; t <= 5000; t += 200) Assert.Equal("", Frame(f, t, "A"));
+    }
+
+    [Fact]
+    public void Findet_die_Erkennung_nur_manchmal_beide_Codes_eines_Etiketts_ist_keiner_allein()
+    {
+        var f = Filter(3000);
+        Assert.Equal("+A+B", Frame(f, 0, "A", "B"));
+        for (int t = 100; t <= 6000; t += 100)
+            Assert.Equal("", t % 800 == 0 ? Frame(f, t, "A", "B") : Frame(f, t, "A"));
+        // Auch nicht, wenn sie abwechselnd gefunden werden
+        for (int t = 6100; t <= 9000; t += 100)
+            Assert.Equal("", Frame(f, t, t % 900 == 0 ? "B" : "A"));
+    }
+
+    [Fact]
+    public void Von_beiden_kommt_jeder_der_allein_uebrig_bleibt()
+    {
+        var f = Filter(3000);
+        Assert.Equal("+A+B", Frame(f, 0, "A", "B"));
+        Assert.Equal("", Frame(f, 100, "A"));
+        Assert.Equal("", Frame(f, 600, "A"));
+        Assert.Equal("!A", Frame(f, 1100, "A"));
+        Assert.Equal("", Frame(f, 1200, "B"));
+        Assert.Equal("", Frame(f, 1800, "B"));
+        Assert.Equal("!B", Frame(f, 2200, "B"));
+    }
+
+    [Fact]
+    public void Nach_einer_Pause_zaehlt_die_Zeit_allein_von_vorn()
+    {
+        var f = Filter(10_000);
+        Assert.Equal("+A+B", Frame(f, 0, "A", "B"));
+        Assert.Equal("", Frame(f, 100, "A"));
+        // Weggelegt, wieder gezeigt: Im ersten Bild findet die Erkennung nur einen der beiden
+        Assert.Equal("", Frame(f, 5000, "A"));
+        Assert.Equal("", Frame(f, 5100, "A", "B"));
+        Assert.Equal("", Frame(f, 5200, "A"));
+        Assert.Equal("", Frame(f, 5700, "A"));
+        Assert.Equal("!A", Frame(f, 6200, "A"));
+    }
+
+    [Fact]
+    public void Abgelaufene_Sperre_meldet_wieder_ganz_normal()
+    {
+        var f = Filter(1000);
+        Assert.Equal("+A+B", Frame(f, 0, "A", "B"));
+        Assert.Equal("+B", Frame(f, 1000, "B"));
+        for (int t = 1200; t <= 4000; t += 200) Assert.Equal("", Frame(f, t, "B"));
+    }
+
+    [Fact]
+    public void Ohne_Sperre_kommt_nichts_doppelt()
+    {
+        var f = Filter(0);
+        Assert.Equal("+A+B", Frame(f, 0, "A", "B"));
+        for (int t = 100; t <= 2000; t += 100) Assert.Equal("+B", Frame(f, t, "B"));
+    }
+
+    [Fact]
+    public void Clear_vergisst_auch_aufgeschobene_Codes()
+    {
+        var f = Filter(3000);
+        Assert.Equal("+A+B", Frame(f, 0, "A", "B"));
+        f.Clear();
+        Assert.Equal("+B", Frame(f, 100, "B"));
+        for (int t = 200; t <= 2000; t += 200) Assert.Equal("", Frame(f, t, "B"));
+    }
+
     [Fact]
     public void Negative_Sperre_ist_ein_Programmierfehler()
     {

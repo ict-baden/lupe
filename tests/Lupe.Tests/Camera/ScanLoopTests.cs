@@ -117,6 +117,26 @@ public sealed class ScanLoopTests
     }
 
     [Fact]
+    public async Task Bleibt_ein_Code_allein_im_Bild_kommt_LeftAlone_einmal()
+    {
+        await using var loop = CreateLoop(3000);
+        var alone = new ConcurrentQueue<string>();
+        loop.LeftAlone += (_, code) => alone.Enqueue(code.Text);
+        await loop.StartAsync();
+        _time.Set(0);
+        await PushAndWait(loop, Marker(1), Code("A"));
+        _time.Set(200);
+        await PushAndWait(loop, Marker(1), Code("A"), Code("B"));
+        for (int t = 400; t < 10_000; t += 200)
+        {
+            _time.Set(t);
+            await PushAndWait(loop, Marker(1), Code("B"));
+            Assert.Equal(t < 1400 ? [] : ["B"], alone);
+        }
+        Assert.Equal([["A"], ["B"]], DetectedTexts());
+    }
+
+    [Fact]
     public async Task Sperre_null_meldet_jede_Sichtung()
     {
         await using var loop = CreateLoop(0);

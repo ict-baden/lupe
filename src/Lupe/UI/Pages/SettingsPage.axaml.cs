@@ -530,7 +530,7 @@ public partial class SettingsPage : UserControl, IPage
         return await Dialogs.ConfirmAsync(this, Strings.Page_Settings_HistoryOffTitle, message, warning: true);
     }
 
-    private void SoundTest_Click(object? sender, RoutedEventArgs e) => Beep.Play();
+    private void SoundTest_Click(object? sender, RoutedEventArgs e) => Beep.Play(HitSound.Hit);
 
     private void FillRepeat(int current)
     {
