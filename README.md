@@ -262,7 +262,7 @@ Lupe is a rewrite of the earlier internal Barcode-Reader (.NET Framework 4.5.2, 
   </tr>
   <tr>
     <td valign="top"><a href="docs/error-codes.md"><b>Error codes</b></a><br><sub>Messages with a code such as <code>LUP-0001</code>: what they mean and what to do</sub></td>
-    <td valign="top"><a href="docs/development.md"><b>Development</b></a><br><sub>Building with .NET 10, about 1,300 tests and which ones skip themselves, architecture, CI and releases, the self-built zxing-cpp library, MSI, regenerating the screenshots</sub></td>
+    <td valign="top"><a href="docs/development.md"><b>Development</b></a><br><sub>Building with .NET 10, about 1,700 tests and which ones skip themselves, architecture, CI and releases, the self-built zxing-cpp library, MSI, regenerating the screenshots</sub></td>
   </tr>
 </table>
 

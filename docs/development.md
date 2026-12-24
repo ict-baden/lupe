@@ -40,7 +40,7 @@ The version comes from `<Version>` in `src/Lupe/Lupe.csproj`; the CI overrides i
 dotnet test Lupe.sln
 ```
 
-The xUnit project `tests/Lupe.Tests` has about 1,300 test cases. Tests that need something the machine may not have **skip themselves** with a reason instead of failing – check the skipped count before you trust a green run:
+The xUnit project `tests/Lupe.Tests` has about 1,700 test cases on Windows and 1,400 for the `net10.0` target. Tests that need something the machine may not have **skip themselves** with a reason instead of failing – check the skipped count before you trust a green run:
 
 | Attribute | Runs only … | Skipped … |
 |---|---|---|
