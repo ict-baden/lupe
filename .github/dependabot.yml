@@ -5,9 +5,13 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Getrennte Gruppen: Bei ausgelieferten Paketen sind Lizenzhinweise und Doku von Hand nachzuziehen (docs/development.md,
+    # „Updating a package“), bis dahin ist der Pull Request rot – die Testpakete sollen darauf nicht warten
     groups:
-      nuget:
-        patterns: ["*"]
+      app:
+        patterns: ["Avalonia*", "FlashCap*"]
+      test:
+        patterns: ["Microsoft.NET.Test.Sdk", "xunit*"]
     ignore:
       # Avalonia 12 bindet SkiaSharp 3.119.x und HarfBuzzSharp 8.x; eine neue Hauptversion nur zusammen mit Avalonia
       # (sonst passen verwaltete und native Teile nicht zusammen, siehe PR #5)
@@ -18,8 +22,9 @@ updates:
       # Tmds.DBus.Protocol (0.x, jede Stufe zählt als Minor): nur von Hand heben, und zwar auf die Version, die
       # Avalonia.FreeDesktop verlangt (siehe project.assets.json), damit die App nur eine Fassung lädt
       - dependency-name: "Tmds.DBus.Protocol"
-      # ZXingCpp: Ein Update braucht auch packaging/zxing/versions.env (Tag und Commit der nativen Bibliothek) –
-      # die CI-Prüfung packaging/zxing/check.sh schlägt sonst fehl
+      # ZXingCpp: nur von Hand, siehe docs/development.md („Updating a package“). Zum Paket gehört die selbst gebaute
+      # native Bibliothek (packaging/zxing/versions.env); ein Update nur des Pakets legte nach dem Merge alle Pakete lahm
+      - dependency-name: "ZXingCpp"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

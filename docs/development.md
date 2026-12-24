@@ -4,7 +4,7 @@
 
 Building, testing and releasing Lupe, how the code is organised, and how the images in this documentation are made.
 
-**Contents:** [Requirements](#requirements) · [Build](#build) · [Tests](#tests) · [Architecture](#architecture) · [MSI](#msi) · [CI and releases](#ci-and-releases) · [Screenshots and images](#screenshots-and-images) · [Demo and screenshot switches](#demo-and-screenshot-switches)
+**Contents:** [Requirements](#requirements) · [Build](#build) · [Tests](#tests) · [Architecture](#architecture) · [Updating a package](#updating-a-package) · [MSI](#msi) · [CI and releases](#ci-and-releases) · [Screenshots and images](#screenshots-and-images) · [Demo and screenshot switches](#demo-and-screenshot-switches)
 
 ## Requirements
 
@@ -129,7 +129,7 @@ flowchart TB
 | `tools/screenshots` | Generator for the documentation images |
 | `tools/icons` | `make-lupe-icons.py` builds `src/Lupe/Assets/LupeIcons.ttf` (fontTools): the Fluent UI System Icons Lupe uses, scaled to fill the em square and mapped to the Segoe Fluent Icons code points, so XAML keeps one set of glyph codes on every OS |
 
-The only NuGet dependency of the core is `ZXingCpp` 0.5.6 (Apache-2.0): the .NET wrapper of zxing-cpp 3.2.2 with the native `ZXing.dll` / `libZXing.so` / `libZXing.dylib`, which also contains libzint and libzueci (BSD-3-Clause). **The packages do not ship the native libraries from the NuGet package**: those need glibc 2.38, macOS 26 (arm64) and the VC++ runtime. `packaging/zxing/build.sh <rid> <folder>` builds the same zxing-cpp version (tag and commit in `packaging/zxing/versions.env`, taken from the package's `.nuspec`) on old baselines – Linux in the `manylinux_2_28` container (glibc 2.28), macOS with deployment target 12.0, Windows with the static runtime (`/MT`) – and `dotnet publish … -p:LupeZXingDir=<folder>` puts them in place of the package's ones. Local builds and the tests keep the NuGet libraries. When you update `ZXingCpp`, update `versions.env` too; `packaging/zxing/check.sh` fails otherwise. If the native library does not load, Lupe reports error `LUP-0001` ([error codes](error-codes.md)) instead of finding nothing. A publish for `win-x64` puts `ZXing.dll` next to `Lupe.exe`; the single-file `Lupe.exe` carries it inside and extracts it on first start (`IncludeNativeLibrariesForSelfExtract`). Licence texts of all third-party components: [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) – copied next to `Lupe.exe` and embedded for the *About* page; update it together with the package. Code comments and some identifiers are in German; user-facing text is in the resource files (next section).
+The only NuGet dependency of the core is `ZXingCpp` 0.5.6 (Apache-2.0): the .NET wrapper of zxing-cpp 3.2.2 with the native `ZXing.dll` / `libZXing.so` / `libZXing.dylib`, which also contains libzint and libzueci (BSD-3-Clause). **The packages do not ship the native libraries from the NuGet package**: those need glibc 2.38, macOS 26 (arm64) and the VC++ runtime. `packaging/zxing/build.sh <rid> <folder>` builds the same zxing-cpp version (tag and commit in `packaging/zxing/versions.env`, taken from the package's `.nuspec`) on old baselines – Linux in the `manylinux_2_28` container (glibc 2.28), macOS with deployment target 12.0, Windows with the static runtime (`/MT`) – and `dotnet publish … -p:LupeZXingDir=<folder>` puts them in place of the package's ones. Local builds and the tests keep the NuGet libraries. An update of `ZXingCpp` needs more than a new version number, see [Updating a package](#updating-a-package). If the native library does not load, Lupe reports error `LUP-0001` ([error codes](error-codes.md)) instead of finding nothing. A publish for `win-x64` puts `ZXing.dll` next to `Lupe.exe`; the single-file `Lupe.exe` carries it inside and extracts it on first start (`IncludeNativeLibrariesForSelfExtract`). Licence texts of all third-party components: [`THIRD-PARTY-NOTICES.txt`](../THIRD-PARTY-NOTICES.txt) – copied next to `Lupe.exe` and embedded for the *About* page. Code comments and some identifiers are in German; user-facing text is in the resource files (next section).
 
 ## Languages
 
@@ -143,6 +143,23 @@ No user-visible text is hard-coded:
 - The tests run in German (`tests/Lupe.Tests/TestCulture.cs`, also sets `LUPE_LANGUAGE=de` for child processes). `LocalizationTests` checks that every language has the same keys and placeholders as English and no empty texts.
 - Technical terms are translated the same way everywhere: `docs/glossary.csv` lists them for every language (shared by all programs of ICT Baden GmbH). A term missing there: keep the wording already used in the language file.
 - Adding a language: add `Strings.<code>.resx`, the code to `UiLanguage.Supported` and to `SatelliteResourceLanguages` in `Directory.Build.props`. `LocalizationTests` checks that every language file has the same keys and placeholders as `Strings.resx` and no empty texts. es, fr and zh-Hans are machine-translated and not yet reviewed by native speakers (see the comment at the top of each file).
+
+## Updating a package
+
+Dependabot opens pull requests for NuGet packages every week: *app* (Avalonia, FlashCap), *test* (the test SDK and xUnit) and single ones for the rest. Those for shipped packages stay red until the places below are updated in the same change – the versions also appear in the notices and in the documentation. `Packaging/PackageVersionsTests` compares all of them in every test run, and the full build checks the finished packages with `packaging/zxing/check.sh` and `packaging/check-notices.py`. Dependabot leaves out `ZXingCpp` and `Tmds.DBus.Protocol`; update them by hand.
+
+| Update | Also change |
+|---|---|
+| Every shipped package | `THIRD-PARTY-NOTICES.txt`: version, licence and copyright – also of the packages it brings along (`MicroCom.Runtime` comes with Avalonia). Only permissive licences, see [CONTRIBUTING.md](../CONTRIBUTING.md). |
+| Avalonia | All `Avalonia*` packages in `src/Lupe/Lupe.csproj` and `tests/Lupe.Tests/Lupe.Tests.csproj` to the same version. `SkiaSharp`, `SkiaSharp.NativeAssets.Linux` and `Tmds.DBus.Protocol` in `src/Lupe.Platform.Linux/Lupe.Platform.Linux.csproj` to the versions that Avalonia needs (dependencies of `Avalonia.Skia` and `Avalonia.FreeDesktop`), so that the app loads only one copy. The comment there and [platform-linux.md](platform-linux.md). |
+| FlashCap | [platform-linux.md](platform-linux.md) |
+| ZXingCpp | `packaging/zxing/versions.env`: version, tag and the commit from the `.nuspec` of the package (`<repository commit="…">`). In the notices also the commit of the submodule `zint`. The text `Page_Info_ComponentsText` in all `Strings*.resx`, `README.md`, [how-it-works.md](how-it-works.md) and [Architecture](#architecture) above. If `core/src/HRI.cpp` has changed, the table in `Gs1Text.cs`. |
+| .NET runtime | Nothing in the project files: the packages contain the runtime of the newest .NET 10 SDK at build time. In the notices the version (two places) and, if it has changed, appendix 2 – the `THIRD-PARTY-NOTICES.TXT` of the runtime pack `Microsoft.NETCore.App.Runtime.linux-x64`. |
+
+Two things nobody reports:
+
+- **New releases of [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp/releases).** Lupe ships a library it built itself, which no vulnerability alert covers. Watch the releases on GitHub (*Watch › Custom › Releases*) and look for fixes of memory errors: the library reads pictures from anyone.
+- **Security updates of .NET 10**, usually on the second Tuesday of a month. The nightly build picks them up, but it only renews the pre-release `latest`. Who uses a version gets them with the next one, so decide each time whether they affect Lupe enough for a patch release.
 
 ## MSI
 
