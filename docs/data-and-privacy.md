@@ -56,7 +56,7 @@ Each Windows user has their own settings and history. The demo (`--demo`) saves 
 It does **not** contain pictures, file names, window titles or the name of the program you typed into.
 
 > [!WARNING]
-> **Some codes contain secrets.** The QR code for setting up two-factor authentication (`otpauth://…`) contains the secret key, the one for a Wi-Fi network (`WIFI:…`) the password, both in plain text. Lupe keeps them like any other content: they are then in `verlauf.json`, in every export and in backups of either file, and with *Copy* on also on the clipboard. After scanning such a code, delete its entry on the page *History*, or switch *Save history* off beforehand.
+> **Some codes contain secrets.** The QR code for setting up two-factor authentication (`otpauth://…`) contains the secret key, the one for a Wi-Fi network (`WIFI:…`) the password, both in plain text. Lupe keeps them like any other content: they are then in `verlauf.json`, in every export and in backups of either file, and with *Copy* on also on the clipboard. After scanning such a code, delete its entry on the page *History*. Switching *Save history* off beforehand also keeps it off the disk, but deletes the whole history file.
 
 - **Size:** as set under *At most … entries* (default 1,000, up to 10,000); older ones drop out.
 - **Writing:** after every change the whole file is written anew – to a temporary file, flushed to disk, then swapped in. A crash or a full disk never leaves half a file.
