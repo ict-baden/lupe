@@ -52,6 +52,26 @@ public sealed class WindowTests
         }
     }
 
+    [AppFact]
+    public void Abmelden_wird_nicht_abgelehnt_und_beendet_Lupe()
+    {
+        using var process = StartDemo();
+        try
+        {
+            WaitForWindow(process, "Lupe – Demo");
+            // Beim Abmelden fragt Windows jedes Programm; Avalonia antwortet über sein unsichtbares Nachrichtenfenster
+            var messages = Native.FindWindowByClass(process.Id, "AvaloniaMessageWindow");
+            Assert.NotEqual(0, messages);
+            Assert.Equal(1, Native.Ask(messages, Native.WM_QUERYENDSESSION)); // 0 hielte das Abmelden auf
+            Assert.True(process.WaitForExit(TimeSpan.FromSeconds(15)), "Lupe lief nach dem Abmelden weiter.");
+            Assert.Equal(0, process.ExitCode);
+        }
+        finally
+        {
+            Kill(process);
+        }
+    }
+
     [AppInteractiveFact]
     public void Demo_meldet_kein_globales_Tastenkuerzel_an()
     {

@@ -19,6 +19,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - Choice of several codes: <kbd>Enter</kbd> on *Cancel* or *Copy all* ran the actions for the selected code – with *Type* on, it was typed into the other program. It now presses the button that has the focus; in the list it still takes the selected code.
 - Camera: when a second code came into view next to one already reported, its actions ran – with *Type* on, it was typed. With several codes in the picture, no action runs now, as documented; the page says so and the code goes to the history.
 - Screen scan from the notification-area menu: with *Type* on, Lupe could type into the window the system brought to the front after the menu had closed. A scan started there no longer types, as documented; afterwards the window from before gets the focus back.
+- Signing out and shutting down: with its window open, Lupe answered no when Windows asked whether it may end, which holds up the sign-out. It now ends. The same applies to ⌘Q and signing out on macOS, not yet tried on a real Mac.
 - Linux: an image file with huge dimensions (a PNG of 76 KB can have 400 million pixels) took more than 2 GB of memory before it was reduced, or failed with a technical message. JPEG and WebP are now loaded reduced right away; the other formats are refused above 200 megapixels, before any memory is reserved.
 
 ### Security

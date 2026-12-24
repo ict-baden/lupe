@@ -62,7 +62,7 @@ public partial class App : Application
         };
         state.SettingsChanged += OnSettingsChanged;
         state.HotkeySuspendChanged += OnHotkeySuspendChanged;
-        desktop.ShutdownRequested += (_, _) => Cleanup();
+        // Erst beim wirklichen Ende: ShutdownRequested kommt auch, wenn das Beenden danach noch abgelehnt wird
         desktop.Exit += (_, _) => Cleanup();
 
         // Infobereich nur für die echte Lupe – die Demo endet mit ihrem Fenster
@@ -106,6 +106,9 @@ public partial class App : Application
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
         if (_exiting || _state is null) return;
+        // Abmelden, Herunterfahren oder „Beenden“ des Systems (macOS: ⌘Q): nicht ablehnen und nicht im Infobereich
+        // weiterlaufen – Windows hielte sonst das Abmelden an und meldete, dass Lupe es verhindert
+        if (e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
         if (_state.Settings.KeepRunningInTray && _tray?.IsVisible == true)
         {
             e.Cancel = true;
