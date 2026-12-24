@@ -67,6 +67,7 @@ The MSI installs per machine:
 ```powershell
 # As administrator. msiexec returns at once when started directly from PowerShell –
 # Start-Process -Wait waits for it, .ExitCode is 0 on success (3010: restart required).
+# The MSI never restarts the computer by itself (since 1.1.0; older versions: add /norestart).
 Start-Process msiexec.exe '/i Lupe-x64.msi' -Wait                              # interactive
 (Start-Process msiexec.exe '/i Lupe-x64.msi /qn' -Wait -PassThru).ExitCode     # silent, e.g. for software distribution
 ```

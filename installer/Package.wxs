@@ -27,6 +27,9 @@
          Bytes bei gleicher Version (z. B. 3.2.2.0) und bliebe sonst alt stehen. Alles liegt nur in Program Files\Lupe, nichts
          wird mit anderen Programmen geteilt. CI prüft nach jedem Update die Prüfsumme jeder Datei. -->
     <Property Id="REINSTALLMODE" Value="emus" />
+    <!-- Nie ungefragt neu starten: Ist beim stillen Installieren (/qn) eine Datei gesperrt, startet Windows Installer den
+         Rechner sonst sofort neu. Stattdessen meldet er den Exitcode 3010 (erfolgreich, Neustart nötig). -->
+    <Property Id="REBOOT" Value="ReallySuppress" />
     <Property Id="ARPURLINFOABOUT" Value="https://ict-baden.de/produkte/lupe/" />
 
     <!-- Laufende Instanzen beenden, sonst sind die Dateien gesperrt -->

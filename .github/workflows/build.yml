@@ -532,8 +532,12 @@ jobs:
             $p.ExitCode
           }
           function Invoke-Msi([string] $action, [string] $item, [string] $what, [string] $log) {
-            $code = Start-Bounded msiexec.exe @($action, "`"$item`"", '/qn', '/l*v', $log) 600 $what $log
-            if ($code -ne 0) { Get-Content $log -Tail 40 | Write-Host; throw "${what}: Exitcode $code" }
+            # Hält etwas eine Datei offen, beendet der Restart Manager mit /qn dieses Programm (hier den Runner, der Lauf hing
+            # dann ohne Meldung) oder startet den Rechner neu: MSIRMSHUTDOWN=2 und /norestart verhindern beides.
+            $code = Start-Bounded msiexec.exe @($action, "`"$item`"", '/qn', '/norestart', 'MSIRMSHUTDOWN=2', '/l*v', $log) 300 $what $log
+            # 3010 = erfolgreich, Neustart nötig: Ob alle Dateien da sind, prüft Test-Installed
+            if ($code -notin 0, 3010) { Get-Content $log -Tail 40 | Write-Host; throw "${what}: Exitcode $code" }
+            if ($code -eq 3010) { Write-Host "::warning::${what} verlangt einen Neustart (3010)" }
           }
           function Remove-All {
             foreach ($product in @(Related)) { Invoke-Msi '/x' $product "Deinstallation $product" 'msi-uninstall.log' }
