@@ -170,7 +170,7 @@ These are the files of version 1.0.0; later versions carry their own number. The
 
 ## macOS
 
-Lupe runs on macOS 12 or later. On macOS, Lupe 1.0.0 is only partly tested: the start with the window, the demo camera and the command line work on a real Mac; the screen scan, typing, the shortcut and a real camera have not been tried there yet ([Limitations](limitations.md#linux-and-macos)).
+Lupe runs on macOS 12 or later. There it is only partly tested: on a real Mac (Apple Silicon), the start with the window, the demo camera, the command line, the screen scan and the shortcut have been tried; typing, a real camera, several monitors and Intel Macs have not ([Limitations](limitations.md#linux-and-macos)).
 
 Download [`Lupe-1.0.0-macos-arm64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-macos-arm64.zip) for Apple Silicon (M1 and later) or [`Lupe-1.0.0-macos-x64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-macos-x64.zip) for Intel Macs (in the pre-release `latest`: [`Lupe-macos-arm64.zip`](https://github.com/ict-baden/lupe/releases/download/latest/Lupe-macos-arm64.zip), [`Lupe-macos-x64.zip`](https://github.com/ict-baden/lupe/releases/download/latest/Lupe-macos-x64.zip)), unzip it and move `Lupe.app` to *Applications*. .NET is included. Unzip with the Finder (double-click) or `ditto -x -k Lupe-1.0.0-macos-arm64.zip .` – the command-line tool `unzip` drops the extended attributes that carry the signatures of the bundled .NET files, and macOS then refuses the app as damaged.
 

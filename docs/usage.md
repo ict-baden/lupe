@@ -52,7 +52,7 @@ The screen scan reads a code that is already on your screen – in a PDF, an e-m
    The order is fixed: copy, type, then open the link (the browser takes the focus).
 
 > [!IMPORTANT]
-> **Typing only happens when the scan was started with the shortcut from another program.** Started from the Lupe window or from the notification-area menu, the window in front is Lupe itself, so nothing is typed (*Not typed: the scan came from Lupe itself …*). If the window from before no longer exists or cannot be activated, nothing is typed either – the content never lands in a random window.
+> **Typing only happens when the scan was started with the shortcut from another program.** Started from the Lupe window or from the notification-area menu, the scan has no such program to go back to, so nothing is typed (*Not typed: the scan came from Lupe itself …*). If the window from before no longer exists or cannot be activated, nothing is typed either – the content never lands in a random window.
 
 ### The result notification
 

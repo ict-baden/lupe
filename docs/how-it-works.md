@@ -91,7 +91,7 @@ Files and clipboard images are loaded through `Windows.Graphics.Imaging`:
 
 1. **Get out of the way.** Lupe hides its own window – without the fade animation, which would otherwise end up half-transparent in the still image – and closes an open result notification. It waits until Windows has really removed them from the screen.
 2. **Capture.** One still image of the whole virtual desktop – all monitors – is copied with GDI (`BitBlt` with `CAPTUREBLT`). All coordinates are **physical pixels**: the capturing thread switches to per-monitor DPI awareness (v2), regardless of scaling, so nothing is blurred or shifted on monitors with 125 %, 150 % or mixed scaling. Areas outside all monitors stay black. If Windows refuses the capture – locked desktop, sign-in screen, no visible session – Lupe stops here and says why (*Screen scan not possible*).
-3. **Select.** The overlay is a single window across the virtual desktop, placed in physical pixels; its content is scaled so that every pixel of the still image lies exactly on its screen pixel, also with different scaling per monitor. A click without dragging (less than 4 pixels of movement) selects the monitor under the pointer.
+3. **Select.** The overlay is one borderless window per monitor, each showing its part of the still image; the content is scaled so that every pixel of the still image lies exactly on its screen pixel, also with different scaling per monitor. A click without dragging (less than 4 pixels of movement) selects the monitor under the pointer, and so do <kbd>Enter</kbd> and <kbd>Space</kbd>.
 4. **Search** the selected part of the still image – not the live screen – with the thorough search.
 5. **Report** in the result notification at the bottom right of the monitor where the rectangle was – or in the message bar of the Lupe window, if a Lupe window was in front when the scan started (the button, the notification-area menu, or the shortcut pressed inside Lupe) and the main window is open and not minimised.
 
@@ -123,7 +123,7 @@ The shortcut is registered with `RegisterHotKey` on a separate thread with its o
 - **Format:** Lupe prefers about 1280 × 720 at 24 to 30 frames per second, uncompressed (NV12, YUY2) before MJPG, and avoids H.264 and similar. Larger formats cost time without helping the search; much smaller ones lose small codes. Frames are delivered as BGRA and reduced to at most 1280 × 720.
 - **Frames:** a frame that arrives while the previous one is still being converted is dropped. The preview shows every converted frame; the search takes one at a time (see [Live vs. thorough](#live-vs-thorough)).
 - **Repeat suppression:** per content and format, counted from the **last** sighting – a code in view keeps its suppression alive. It starts afresh every time the camera starts.
-- **Failures:** unplugged, taken over by another program, blocked by the privacy settings, missing media features, or 30 frames in a row that cannot be converted – each is reported once with a German message that says what to do; the camera then stops. The privacy switches are read from the registry to name the exact one ([list](installation.md#camera-access-in-windows)).
+- **Failures:** unplugged, taken over by another program, blocked by the privacy settings, missing media features, or 30 frames in a row that cannot be converted – each is reported once with a message in the interface language that says what to do; the camera then stops. The privacy switches are read from the registry to name the exact one ([list](installation.md#camera-access-in-windows)).
 
 ---
 

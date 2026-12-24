@@ -201,9 +201,9 @@ Lupe reads 22 formats with [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) 3
 | Aztec | `AZTEC` | 2D | Aztec runes are not read |
 | PDF417 | `PDF_417` | 2D (stacked) | also Compact PDF417 |
 | MaxiCode | `MAXICODE` | 2D | only from clean, upright images – see [Limitations](docs/limitations.md#decoding) |
-| Micro QR Code | `MICRO_QR_CODE` | 2D | new in this version |
-| rMQR Code | `RMQR_CODE` | 2D | rectangular Micro QR, new |
-| MicroPDF417 | `MICRO_PDF_417` | 2D (stacked) | new |
+| Micro QR Code | `MICRO_QR_CODE` | 2D |  |
+| rMQR Code | `RMQR_CODE` | 2D | rectangular Micro QR |
+| MicroPDF417 | `MICRO_PDF_417` | 2D (stacked) |  |
 | Code 128 | `CODE_128` | 1D | GS1-128 with the group separator (`\x1D`) after variable-length fields |
 | Code 39 | `CODE_39` | 1D | read as printed: a check digit is not verified, Full ASCII is not expanded |
 | Code 93 | `CODE_93` | 1D |  |
@@ -213,9 +213,9 @@ Lupe reads 22 formats with [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) 3
 | UPC-A, UPC-E | `UPC_A`, `UPC_E` | 1D | 12 and 8 digits, without the add-on |
 | GS1 DataBar | `RSS_14` | 1D | also the stacked variants; the 14-digit GTIN |
 | GS1 DataBar Expanded | `RSS_EXPANDED` | 1D | single row and stacked; text in brackets, `(01)…(3103)…` |
-| GS1 DataBar Limited | `RSS_LIMITED` | 1D | new; the 14-digit GTIN |
-| Telepen | `TELEPEN` | 1D | new |
-| DX film edge | `DX_FILM_EDGE` | 1D | new; the code on the edge of 35 mm film |
+| GS1 DataBar Limited | `RSS_LIMITED` | 1D | the 14-digit GTIN |
+| Telepen | `TELEPEN` | 1D |  |
+| DX film edge | `DX_FILM_EDGE` | 1D | the code on the edge of 35 mm film |
 
 Light codes on dark backgrounds – dark mode, displays – are read in every format by the screen scan, files, the clipboard and the command line, also next to dark-on-light codes. The camera reads light 2D codes (QR, Data Matrix, Aztec, PDF417, MaxiCode), not light barcodes.
 
@@ -268,7 +268,7 @@ Lupe is a rewrite of the earlier internal Barcode-Reader (.NET Framework 4.5.2, 
 
 ## Limits, honestly
 
-- **Tested on Windows and Linux, on macOS only partly.** On a real Mac, Lupe 1.0.0 has been started with its window, the demo camera and the command line; the screen scan, typing, the shortcut and a real camera are untested there. Details: [Limitations › Status](docs/limitations.md#status).
+- **Tested on Windows and Linux, on macOS only partly.** On a real Mac (Apple Silicon), the start with the window, the demo camera, the command line, the screen scan and the shortcut have been tried; typing, a real camera, several monitors and Intel Macs are untested. Details: [Limitations › Status](docs/limitations.md#status).
 - **Automated tests without webcam and desktop.** On CI the camera path runs against a simulated frame source; screen capture, the global shortcut and typing have tests that need a visible desktop and skip themselves there.
 - **Windows protects elevated windows.** Lupe cannot type into a program that runs as administrator unless Lupe runs as administrator too. It detects this, types nothing and says so in the result notification.
 - **Control characters are not typed.** For the group separator in GS1 codes, *Settings › GS1 separator* can type another character in its place, e.g. `|`; without that, Lupe says that it is missing. The command line shows it as `\x1D`.

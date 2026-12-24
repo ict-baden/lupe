@@ -10,7 +10,7 @@ This note describes the split between the platform-neutral core and the per-OS b
 | Project | Target framework | Contents |
 | --- | --- | --- |
 | `src/Lupe.Core` | `net10.0` | Decoding (zxing-cpp), model, settings, history, link rules, scan loop, repeat filter, hotkey text, typing logic (`KeyboardTyper`) and the **platform interfaces** (`Lupe.Core.Platform`). No P/Invoke, no WinRT. |
-| `src/Lupe.Platform.Windows` | `net10.0-windows10.0.19041.0` | Today's Windows code, behaviour unchanged: MediaCapture camera, camera privacy, GDI capture with per-monitor DPI, SendInput + high-resolution waitable timer, UIPI/elevation check, RegisterHotKey + AltGr guard, WIC image decoding, HKCU `Run` autostart. |
+| `src/Lupe.Platform.Windows` | `net10.0-windows10.0.19041.0` | The Windows backend: MediaCapture camera, camera privacy, GDI capture with per-monitor DPI, SendInput + high-resolution waitable timer, UIPI/elevation check, RegisterHotKey + AltGr guard, WIC image decoding, HKCU `Run` autostart. |
 | `src/Lupe.Platform.Linux` | `net10.0` | X11 and Wayland: FlashCap/V4L2 camera, X11 `XGetImage` / Screenshot portal, XTest / RemoteDesktop portal, `XGrabKey` / GlobalShortcuts portal, SkiaSharp image files, `~/.config/autostart/lupe.desktop`. Details in [platform-linux.md](platform-linux.md). |
 | `src/Lupe.Platform.MacOS` | `net10.0` | AVFoundation camera through the Swift helper `libLupeCamera.dylib`, `screencapture -x` + ImageIO, CGEvent Unicode typing, Carbon `RegisterEventHotKey`, NSWorkspace foreground app, LaunchAgent autostart, ImageIO image files, permission hints. See [macOS backend](#macos-backend). |
 | `src/Lupe` | `net10.0;net10.0-windows10.0.19041.0` | The Avalonia 12 app. The Windows target references `Lupe.Platform.Windows`, the `net10.0` target `Lupe.Platform.Linux` and `Lupe.Platform.MacOS`; `Program.CreatePlatform()` picks one with `OperatingSystem.IsXxx()` and calls `LupePlatform.Use(...)`. A runtime identifier selects the target (`-r win-x64` → Windows, anything else → `net10.0`). |
@@ -88,8 +88,8 @@ on every OS. The one exception is the camera: `Native/LupeCamera.swift` is compi
 x86_64, macOS 12+) when building on a Mac (needs Xcode or the Command Line Tools); built elsewhere, the library is missing
 and macOS reports no camera. Created on another OS (tests), every part reports "not available" without calling native code. The
 signatures in `Native/Native.cs` follow the macOS 14 SDK headers (each C declaration is quoted above its import). On a
-real Mac (Apple Silicon) Lupe has started with its window, the demo camera and the command line; the screen capture,
-typing, the shortcut and a real camera have not run there yet.
+real Mac (Apple Silicon) the window, the demo camera, the command line, the screen capture and the shortcut have run;
+typing, a real camera and several monitors have not, and no Intel Mac has been tried.
 
 | Part | Implementation | Notes |
 | --- | --- | --- |
@@ -97,7 +97,8 @@ typing, the shortcut and a real camera have not run there yet.
 | Screen | `CGGetActiveDisplayList` / `CGDisplayBounds` / `CGDisplayModeGetPixelWidth`; one `screencapture -x -t png -D n` per touched display, decoded with ImageIO | Pixel space = points × the largest display scale, so mixed Retina/non-Retina layouts don't overlap; captures from a lower-scale display are upscaled (nearest). `WorkArea` = `Bounds` (menu bar/Dock not subtracted). `CGDisplayCreateImage` is obsolete from macOS 15. |
 | Typing | `CGEventCreateKeyboardEvent(key 0)` + `CGEventKeyboardSetUnicodeString`, posted at `kCGHIDEventTap`, flags cleared | Layout-independent. Surrogate pairs are joined into one event. Needs the Accessibility permission (`AXIsProcessTrusted`), otherwise macOS drops the events silently – `ForegroundProblem` reports it and shows the system prompt once. |
 | Layout | `TISCopyCurrentKeyboardLayoutInputSource` + `UCKeyTranslate` | TIS is only called on the main thread (`pthread_main_np`), the table is cached. Letters/digits keep their VK; OEM keys map by US position (`MacKeyCodes`). |
-| Hotkey | Carbon `RegisterEventHotKey` + `InstallEventHandler` on the application target | Win → ⌘, Alt → ⌥. Events need the app's Cocoa run loop (Avalonia). No permission needed. Note: the default Win+Shift+Q becomes ⌘⇧Q, which is "Log Out" in the Apple menu – the UI should offer a different default on macOS. |
+| Hotkey | Carbon `RegisterEventHotKey` + `InstallEventHandler` on the application target | Win → ⌘, Alt → ⌥. Events need the app's Cocoa run loop (Avalonia). No permission needed. The Windows default Win+Shift+Q would be ⇧⌘Q here, "Log Out" in the Apple menu; the default on macOS is therefore ⌥⌘Q (`Hotkey.MacDefault`). |
+| Windows over other apps | `MacOSWindows`: `setCollectionBehavior:` (all desktops, full-screen auxiliary) for the selection, the choice of several codes and the notification; `setActivationPolicy:` accessory while they are shown | Without both, macOS puts them on the desktop of the Lupe window and never over an app in full screen. While they are shown, Lupe has no Dock icon. |
 | Active window | `NSWorkspace.frontmostApplication.processIdentifier`, `NSRunningApplication.activateWithOptions:` | The handle is a PID. |
 | Autostart | `~/Library/LaunchAgents/de.ict-baden.lupe.plist` (`RunAtLoad`, `--hintergrund`) | Not loaded with `launchctl` (it would start a second instance now). Refused when running through `dotnet`. |
 | Image files | ImageIO (`CGImageSourceCreateThumbnailAtIndex` with transform for EXIF), drawn onto white in a BGRA bitmap context | PNG, JPEG, GIF, BMP, TIFF, HEIC/HEIF, WebP, ICO (largest frame). |
@@ -107,14 +108,9 @@ typing, the shortcut and a real camera have not run there yet.
 Packaging notes for the app bundle: `Info.plist` needs `NSCameraUsageDescription` (without it macOS kills the
 process on camera access). Permissions are granted per bundle; an unsigned app loses them when its binary changes.
 
-## Working in parallel
+## Changing the interfaces
 
-- **Avalonia UI agent**: owns `src/Lupe` (and new UI test files). Consume only `Lupe.Core` APIs and `IPlatform`; do not
-  add OS calls to Core. Choose the platform in `Program.Main` and call `LupePlatform.Use(...)`. Window-level native
-  bits (Mica, no-activate toast, topmost) belong to the app, not to `IPlatform`.
-- **Linux backend agent**: owns `src/Lupe.Platform.Linux` and `tests/Lupe.Tests/Platform/Linux*` (run on Linux only,
-  e.g. with `[Fact(Skip = ...)]` guards or `OperatingSystem.IsLinux()`, under `xvfb-run` in CI). Replace the stub
-  classes file by file; keep class names so `LinuxPlatform` keeps compiling.
-- **macOS backend agent**: same for `src/Lupe.Platform.MacOS` and `tests/Lupe.Tests/Platform/MacOS*`.
-- Changes to the interfaces in `src/Lupe.Core/Platform` affect everyone: keep them additive (new members with a default
-  implementation, or a new interface on `IPlatform` plus stubs in all three backends and `UnsupportedPlatform`).
+Changes to the interfaces in `src/Lupe.Core/Platform` affect every backend: keep them additive (new members with a
+default implementation, or a new interface on `IPlatform` plus stubs in all three backends and `UnsupportedPlatform`).
+System calls belong in the backends, not in `Lupe.Core`. Details of a single window (Mica, a notification that does not
+take the focus, always on top) belong to the app, not to `IPlatform`.
