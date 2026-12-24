@@ -20,7 +20,8 @@ namespace Lupe.UI;
 
 /// <summary>
 /// Auswahl-Overlay über alle Monitore: je Monitor ein randloses Fenster mit seinem Teil des abgedunkelten Standbilds,
-/// Rechteck aufziehen, Esc oder Rechtsklick bricht ab, Klick ohne Ziehen nimmt den ganzen Monitor unter dem Mauszeiger.
+/// Rechteck aufziehen, Esc oder Rechtsklick bricht ab, Klick ohne Ziehen, Eingabe oder Leertaste nimmt den ganzen Monitor
+/// unter dem Mauszeiger.
 /// </summary>
 /// <remarks>
 /// Ein Fenster je Monitor statt eines über den ganzen virtuellen Desktop: macOS und Wayland erlauben keine Fenster über
@@ -33,10 +34,22 @@ internal sealed class SelectionOverlay
     private readonly CorePixelRect _virtual;
     private readonly IReadOnlyList<MonitorArea> _monitors;
     private readonly List<OverlayWindow> _windows = [];
+    private readonly Func<bool> _confirmKeyDown;
     private TaskCompletionSource<CorePixelRect?>? _result;
+    private OverlayWindow? _underPointer;
+    /// <summary>
+    /// Eingabe- oder Leertaste war beim Öffnen noch gedrückt, etwa vom Knopf „Ausschnitt scannen“: Ihre Wiederholungen sind
+    /// keine Auswahl, erst ein neuer Druck.
+    /// </summary>
+    private bool _confirmKeyHeld;
 
-    public SelectionOverlay(PixelImage desktop, CorePixelRect virtualScreen, IReadOnlyList<MonitorArea> monitors)
+    /// <summary>Die offenen Fenster, eins je Monitor (für Tests).</summary>
+    internal IReadOnlyList<OverlayWindow> Windows => _windows;
+
+    /// <param name="confirmKeyDown">Ist Eingabe oder Leertaste gerade gedrückt? null: die Plattform fragen.</param>
+    public SelectionOverlay(PixelImage desktop, CorePixelRect virtualScreen, IReadOnlyList<MonitorArea> monitors, Func<bool>? confirmKeyDown = null)
     {
+        _confirmKeyDown = confirmKeyDown ?? ConfirmKeyDown;
         _desktop = desktop;
         _virtual = virtualScreen;
         _monitors = monitors;
@@ -46,6 +59,7 @@ internal sealed class SelectionOverlay
     public Task<CorePixelRect?> SelectAsync()
     {
         _result = new TaskCompletionSource<CorePixelRect?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _confirmKeyHeld = _confirmKeyDown();
         // Ohne Monitorliste (System nennt keine): ein Fenster über das ganze Bild
         IEnumerable<MonitorArea> areas = _monitors.Count > 0
             ? _monitors
@@ -58,6 +72,15 @@ internal sealed class SelectionOverlay
             first = false;
             var window = new OverlayWindow(_desktop, _virtual, monitor, primary, screenshot: false);
             window.Finished += Finish;
+            window.PointerEntered += (_, _) => _underPointer = window;
+            window.PointerMoved += (_, _) => _underPointer = window;
+            window.KeyDown += (_, e) =>
+            {
+                if (!IsConfirmKey(e.Key)) return;
+                e.Handled = true;
+                if (!_confirmKeyHeld) TakeMonitor(window);
+            };
+            window.KeyUp += (_, e) => { if (IsConfirmKey(e.Key)) _confirmKeyHeld = false; };
             // macOS: auf dem gerade sichtbaren Schreibtisch, auch über einer App im Vollbild (sonst wartet die Auswahl
             // unsichtbar auf dem Schreibtisch des Lupe-Fensters)
             Native.ShowOnEverySpace(window);
@@ -67,6 +90,24 @@ internal sealed class SelectionOverlay
         // Der Hauptmonitor zuletzt: Er bekommt den Fokus (Esc, Tasten)
         foreach (var window in _windows.OrderBy(w => w.IsPrimary)) window.Show();
         return _result.Task;
+    }
+
+    private static bool IsConfirmKey(Key key) => key is Key.Enter or Key.Space;
+
+    private static bool ConfirmKeyDown()
+    {
+        var keyboard = LupePlatform.Current.Keyboard;
+        return keyboard.IsDown(0x0D) || keyboard.IsDown(0x20);
+    }
+
+    /// <summary>
+    /// Eingabe oder Leertaste: der ganze Monitor, wie ein Klick ohne Ziehen. Der mit dem Mauszeiger, denn den Fokus hat immer
+    /// der Hauptmonitor; ohne Maus der mit dem Fokus.
+    /// </summary>
+    private void TakeMonitor(OverlayWindow focused)
+    {
+        if (_windows.Any(w => w.IsDragging)) return;
+        Finish((_underPointer ?? focused).MonitorBounds);
     }
 
     /// <summary>Wer wegklickt oder mit Alt+Tab wechselt, will nicht mehr wählen (Wechsel zwischen den Overlays zählt nicht).</summary>
@@ -112,6 +153,10 @@ internal sealed class OverlayWindow : Window
     public event Action<CorePixelRect?>? Finished;
 
     public bool IsPrimary { get; }
+
+    /// <summary>Der ganze Monitor im virtuellen Desktop.</summary>
+    public CorePixelRect MonitorBounds => _monitor.Bounds;
+
     public bool IsDragging => _start is not null;
 
     public OverlayWindow(PixelImage desktop, CorePixelRect virtualScreen, MonitorArea monitor, bool primary, bool screenshot)

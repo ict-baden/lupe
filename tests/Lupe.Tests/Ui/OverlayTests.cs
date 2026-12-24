@@ -1,13 +1,87 @@
 // SPDX-License-Identifier: MIT
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Lupe.Core.Model;
 using Lupe.Core.Screen;
 using Lupe.Services;
 using Lupe.UI;
+using PixelRect = Lupe.Core.Screen.PixelRect;
 
 namespace Lupe.Tests.Ui;
 
-/// <summary>Auswahl-Overlay des Bildschirm-Scans: Maßstab und Lage der Fenster, wenn Foto und Fenster verschiedene Pixel haben.</summary>
+/// <summary>Auswahl-Overlay des Bildschirm-Scans: Bedienung per Tastatur, Maßstab und Lage der Fenster, wenn Foto und Fenster verschiedene Pixel haben.</summary>
 public sealed class OverlayTests
 {
+    private static readonly MonitorArea Left = new(new PixelRect(0, 0, 400, 300), new PixelRect(0, 0, 400, 300), 1, true, "links");
+    private static readonly MonitorArea Right = new(new PixelRect(400, 0, 320, 200), new PixelRect(400, 0, 320, 200), 1, false, "rechts");
+
+    /// <summary>Overlay über zwei Monitore öffnen, <paramref name="act"/> bedient die Fenster (links = Hauptmonitor, rechts).</summary>
+    private static PixelRect? Select(Action<OverlayWindow, OverlayWindow> act, bool keyHeld = false)
+    {
+        PixelRect? result = null;
+        UiSession.Run(async () =>
+        {
+            var desktop = new PixelImage(720, 300, new byte[720 * 300 * 4]);
+            var overlay = new SelectionOverlay(desktop, new PixelRect(0, 0, 720, 300), [Left, Right], () => keyHeld);
+            var selection = overlay.SelectAsync();
+            act(overlay.Windows[0], overlay.Windows[1]);
+            Assert.True(selection.IsCompleted, "Die Auswahl ist noch offen.");
+            result = await selection;
+        });
+        return result;
+    }
+
+    [Theory]
+    [InlineData(PhysicalKey.Enter)]
+    [InlineData(PhysicalKey.NumPadEnter)]
+    [InlineData(PhysicalKey.Space)]
+    public void Eingabe_und_Leertaste_nehmen_den_Hauptmonitor(PhysicalKey key)
+    {
+        Assert.Equal(Left.Bounds, Select((left, _) => left.KeyPressQwerty(key, RawInputModifiers.None)));
+    }
+
+    [Fact]
+    public void Eingabetaste_nimmt_den_Monitor_unter_dem_Mauszeiger_wie_ein_Klick()
+    {
+        Assert.Equal(Right.Bounds, Select((left, right) =>
+        {
+            left.MouseMove(new Point(20, 20));
+            right.MouseMove(new Point(20, 20));
+            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None); // den Fokus hat weiter der Hauptmonitor
+        }));
+    }
+
+    [Fact]
+    public void Noch_vom_Knopf_gedrueckte_Eingabetaste_waehlt_erst_beim_naechsten_Druck()
+    {
+        Assert.Equal(Left.Bounds, Select((left, _) =>
+        {
+            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None); // Tastenwiederholung
+            Assert.True(left.IsVisible, "Die Wiederholung hat schon gewählt.");
+            left.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        }, keyHeld: true));
+    }
+
+    [Fact]
+    public void Eingabetaste_waehrend_des_Ziehens_zaehlt_nicht()
+    {
+        Assert.Equal(new PixelRect(20, 30, 100, 50), Select((left, _) =>
+        {
+            left.MouseDown(new Point(20, 30), MouseButton.Left);
+            left.MouseMove(new Point(120, 80), RawInputModifiers.LeftMouseButton);
+            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            left.MouseUp(new Point(120, 80), MouseButton.Left);
+        }));
+    }
+
+    [Fact]
+    public void Esc_bricht_ab()
+    {
+        Assert.Null(Select((left, _) => left.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None)));
+    }
+
     // Wayland mit 200 %: Das Portal-Foto hat 3840×2160 je Bildschirm, XWayland 1920×1080
     private static readonly MonitorArea Second =
         new(new PixelRect(3840, 0, 3840, 2160), new PixelRect(3840, 0, 3840, 2080), 2, false, "2");

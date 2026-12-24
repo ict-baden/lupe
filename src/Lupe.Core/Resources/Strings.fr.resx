@@ -332,7 +332,7 @@ Redirigée vers un fichier depuis cmd, la sortie est en UTF-8 avec BOM.</value>
     <value>Impossible d’ouvrir les textes de licence : {0}</value>
   </data>
   <data name="App_Overlay_Hint" xml:space="preserve">
-    <value>Tracez un rectangle autour du code  ·  Clic : tout l’écran  ·  Échap : annuler</value>
+    <value>Tracez un rectangle autour du code  ·  Clic ou Entrée : tout l’écran  ·  Échap : annuler</value>
   </data>
   <data name="App_Overlay_Title" xml:space="preserve">
     <value>Lupe – Sélectionner une zone</value>
@@ -1947,7 +1947,7 @@ Redirigée vers un fichier depuis cmd, la sortie est en UTF-8 avec BOM.</value>
     <value>2  Tracez un rectangle</value>
   </data>
   <data name="Page_Screen_Step2Text" xml:space="preserve">
-    <value>Avec la souris, autour du code. Un clic sans glisser prend tout l’écran, Échap annule.</value>
+    <value>Avec la souris, autour du code. Un clic sans glisser ou la touche Entrée prend tout l’écran, Échap annule.</value>
   </data>
   <data name="Page_Screen_Step3" xml:space="preserve">
     <value>3  Utilisez le résultat</value>

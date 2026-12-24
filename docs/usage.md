@@ -39,7 +39,7 @@ The screen scan reads a code that is already on your screen – in a PDF, an e-m
 
 1. **Start it** – press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> in any program, choose *Scan region* in the notification-area menu, or click *Scan region* on the page *Screen*. The Lupe window hides itself first.
 2. **Select** – Lupe freezes all monitors in one still image and darkens it. Drag a rectangle around the code; the size is shown in pixels next to it.
-   - A **click without dragging** takes the whole monitor under the mouse pointer.
+   - A **click without dragging** takes the whole monitor under the mouse pointer. So does <kbd>Enter</kbd> or <kbd>Space</kbd>: with the shortcut, the scan works without a mouse. If the mouse has not been moved over the selection, they take the main monitor.
    - <kbd>Esc</kbd> or a **right-click** cancels; the window you came from gets the focus back.
 3. **Result** – Lupe searches the rectangle with the thorough search and then does what is set under *Settings › Screen region*:
 
