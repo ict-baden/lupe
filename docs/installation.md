@@ -129,6 +129,7 @@ Other camera problems get their own message as well, for example when another pr
 
 - It is **per user**: Lupe writes the value `Lupe` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` with the content `"<path>\Lupe.exe" --hintergrund`. No administrator rights are needed, and the MSI never sets it.
 - The entry points to the `Lupe.exe` that was running when you switched it on. If you move or rename `Lupe.exe`, switch the setting off and on again – the same applies if a copy in another folder should be the one that starts.
+- If you switch the entry off in Task Manager (*Startup apps*) or in the Windows settings, Lupe's setting shows off as well. Switching it on in Lupe lifts that block.
 - With `--hintergrund` Lupe shows no window. If the notification area is not available, it opens the window anyway so that it is not running invisibly and unreachable.
 - A Lupe started as `dotnet Lupe.dll` cannot register itself and says so (*The path of Lupe.exe is unknown – autostart was not set up.*).
 

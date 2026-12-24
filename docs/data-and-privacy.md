@@ -95,6 +95,7 @@ Lupe reads and writes very little:
 | Key | Access | Why |
 |---|---|---|
 | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `Lupe` | read on the settings page; written only when you switch *Start with Windows* on or off | autostart for your user |
+| `HKCU\…\CurrentVersion\Explorer\StartupApproved\Run`, value `Lupe` | read on the settings page; deleted when you switch *Start with Windows* on | Windows notes here when an autostart entry has been switched off in Task Manager or in the Windows settings |
 | `HKCU\…\CurrentVersion\Themes\Personalize`, value `AppsUseLightTheme` | read | to follow the Windows light/dark setting |
 | `…\CapabilityAccessManager\ConsentStore\webcam` (HKLM and HKCU) and the camera policies under `HKLM\SOFTWARE\Policies\Microsoft` | read, only when the camera is refused | to name the Windows switch that blocks the camera |
 | `HKLM\SOFTWARE\ICT-Baden\Lupe` | written by the MSI | marker for the Start menu shortcut |
@@ -105,7 +106,7 @@ Lupe reads and writes very little:
 
 ## Removing everything
 
-1. Switch off *Settings › Start with Windows* (removes the autostart entry).
+1. Switch off *Settings › Start with Windows* (removes the autostart entry; if it was switched off in Task Manager instead, switch it on and off once).
 2. Quit Lupe: notification-area icon › *Quit*.
 3. Delete `%LocalAppData%\Lupe` – settings and history.
 4. Uninstall the MSI, or delete `Lupe.exe`.

@@ -64,6 +64,7 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <Compile Remove="App\**" />
     <Compile Remove="Screen\**" />
+    <Compile Remove="Platform\WindowsAutostartTests.cs" />
     <Compile Remove="Camera\CameraFactAttribute.cs;Camera\CameraProblemsTests.cs;Camera\FrameConverterTests.cs;Camera\RealCameraReentrancyTests.cs;Camera\RealCameraTests.cs;Camera\CamerasTests.cs" />
     <Compile Remove="Decoding\ImageIntegrityTests.cs;Decoding\CodecFactAttribute.cs;Decoding\ImageFileTests.cs;Decoding\TestImageFiles.cs;Decoding\ForeignCodeImages.cs;Decoding\ForeignFormatTests.cs" />
     <Compile Remove="Input\ElevationTests.cs;Input\GlobalHotkeyTests.cs;Input\KeyboardTyperDesktopTests.cs;Input\InteractiveFactAttribute.cs" />
