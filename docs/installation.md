@@ -85,7 +85,7 @@ The installer closes a running Lupe before it replaces the files. It installs no
 
 ## Single exe and ZIP
 
-**`Lupe.exe`** is the whole program in one file – runtime and native libraries are embedded. Copy it anywhere and start it. Because it is not signed, SmartScreen may show *Windows protected your PC*; *More info* › *Run anyway* starts it.
+**`Lupe.exe`** is the whole program in one file – runtime and native libraries are embedded. Copy it anywhere and start it. Because it is not signed, SmartScreen may show *Windows protected your PC*; *More info* › *Run anyway* starts it. On the first start, it unpacks its native libraries into `%TEMP%\.net\Lupe` ([details](data-and-privacy.md#what-is-stored-where)).
 
 **The ZIP** contains a smaller, framework-dependent build and a copy of the project's `README.md` (its images and links point into the repository and only work on GitHub). Extract it and start `Lupe.exe`; Windows asks for the .NET 10 Runtime if it is missing.
 
@@ -139,10 +139,12 @@ Lupe does not request administrator rights (manifest level `asInvoker`) and does
 
 If you regularly type into an elevated program, start Lupe with *Run as administrator* as well – but quit a running Lupe first (notification-area icon › *Quit*). Only one Lupe runs per session: as long as the normal one is there, starting it as administrator only brings that one to the front. The other way round, while Lupe runs as administrator, a normal start does not bring its window to the front; use the icon in the notification area. Note that the autostart entry starts Lupe without elevation.
 
+**For permanent use as administrator, install the MSI** instead of using the single `Lupe.exe`. That one loads its libraries from `%TEMP%\.net\Lupe`, a folder that every program of the same user can write to, also without administrator rights: a program that exchanges a file there would run with administrator rights the next time. The files of the MSI are in `C:\Program Files\Lupe`, which only administrators can change.
+
 ## Updates and uninstalling
 
-- **MSI:** install the newer MSI over the old one. Builds from `main` replace each other – in either direction: Windows Installer compares only the first three parts of the version (`1.0.0`), and the package allows the same version to be installed again, so an older build from `main` also installs over a newer one. A release with a higher version replaces them as well. Only an MSI whose first three parts are *lower* than those of the installed version is refused (*A newer version of Lupe is already installed.*). The language of the installed package does not matter (version 0.1.0 was a German package, later ones are English). The way back is the exception: the 0.1.0 MSI only recognises German packages, so uninstall a later version before installing 0.1.0 again – otherwise both end up installed.
-- **Exe and ZIP:** replace the files. Keep the path if *Start with Windows* is on.
+- **MSI:** install the newer MSI over the old one. Builds from `main` replace each other – in either direction: Windows Installer compares only the first three parts of the version (`1.1.0`), and the package allows the same version to be installed again, so an older build from `main` also installs over a newer one. A release with a higher version replaces them as well. Only an MSI whose first three parts are *lower* than those of the installed version is refused (*A newer version of Lupe is already installed.*). The language of the installed package does not matter (version 0.1.0 was a German package, later ones are English). The way back is the exception: the 0.1.0 MSI only recognises German packages, so uninstall a later version before installing 0.1.0 again – otherwise both end up installed.
+- **Exe and ZIP:** replace the files. Keep the path if *Start with Windows* is on. The libraries that an older `Lupe.exe` unpacked stay in `%TEMP%\.net\Lupe`; you can delete that folder while Lupe is not running.
 - **Settings and history** stay where they are and are read by the new version.
 - **Uninstalling** (*Settings › Apps › Installed apps › Lupe* – on Windows 10 *Apps & features* –, or silently as shown under [MSI installer](#msi-installer)) removes the program files and the Start menu entry. It does **not** remove:
   - `%LocalAppData%\Lupe` of each user (settings and history) – delete that folder to remove them;

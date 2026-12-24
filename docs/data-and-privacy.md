@@ -28,9 +28,11 @@ Everything lives **per user** in `%LocalAppData%\Lupe` – usually `C:\Users\<na
 | `einstellungen.json.defekt-YYYYMMDD-hhmmss` | only if a broken settings file had to be replaced – the unchanged old file |
 | `*.tmp` | for a moment while a file is written atomically; removed afterwards |
 
+The single `Lupe.exe` also unpacks its four native libraries (`ZXing.dll` and those of the interface, about 21 MB) into `%TEMP%\.net\Lupe\<id>` the first time it runs, because Windows can only load them from files. The folder contains program files only, no data. It stays after Lupe quits, and every version adds one of its own; a copy with another name gets its own, e.g. `.net\Lupe (1)`. The MSI and the ZIP unpack nothing.
+
 Earlier pre-release versions kept two options in `oberflaeche.json`; Lupe moves them into the settings and deletes that file.
 
-Each Windows user has their own settings and history. The demo (`--demo`) saves nothing at all; the command line reads no settings and writes no history.
+Each Windows user has their own settings and history. The demo (`--demo`) saves nothing at all. The command line reads only the interface language from the settings; it changes nothing and writes no history. For scripts, the environment variable `LUPE_LANGUAGE` (e.g. `en`) fixes the language; it has priority over the setting.
 
 ## The history file
 
@@ -52,6 +54,9 @@ Each Windows user has their own settings and history. The demo (`--demo`) saves 
 ```
 
 It does **not** contain pictures, file names, window titles or the name of the program you typed into.
+
+> [!WARNING]
+> **Some codes contain secrets.** The QR code for setting up two-factor authentication (`otpauth://…`) contains the secret key, the one for a Wi-Fi network (`WIFI:…`) the password, both in plain text. Lupe keeps them like any other content: they are then in `verlauf.json`, in every export and in backups of either file, and with *Copy* on also on the clipboard. After scanning such a code, delete its entry on the page *History*, or switch *Save history* off beforehand.
 
 - **Size:** as set under *At most … entries* (default 1,000, up to 10,000); older ones drop out.
 - **Writing:** after every change the whole file is written anew – to a temporary file, flushed to disk, then swapped in. A crash or a full disk never leaves half a file.
@@ -130,7 +135,7 @@ Lupe reads and writes very little:
 1. Switch off *Settings › Start with Windows* (removes the autostart entry; if it was switched off in Task Manager instead, switch it on and off once).
 2. Quit Lupe: notification-area icon › *Quit*.
 3. Delete `%LocalAppData%\Lupe` – settings and history.
-4. Uninstall the MSI, or delete `Lupe.exe`.
+4. Uninstall the MSI, or delete `Lupe.exe` and the folder `%TEMP%\.net\Lupe`.
 
 Uninstalling alone leaves steps 1 and 3 undone – see [Installation › Updates and uninstalling](installation.md#updates-and-uninstalling).
 

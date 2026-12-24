@@ -2,7 +2,7 @@
 
 # Command line
 
-The same `Lupe.exe` that opens the window also reads image files without one: given the command `read`, it prints one line per code – or, with `--json`, one per image – and ends with an exit code, for scripts, scheduled tasks and folders full of scans. Messages follow the interface language (English, German, Spanish, French or Chinese – the system language or `LUPE_LANGUAGE`); the output lines (`FORMAT<Tab>content`, the JSON field names) are the same in every language. On Linux the command is `lupe` (the `.deb` and `install.sh` create it), on macOS `/Applications/Lupe.app/Contents/MacOS/Lupe` – see [Linux and macOS](#linux-and-macos).
+The same `Lupe.exe` that opens the window also reads image files without one: given the command `read`, it prints one line per code – or, with `--json`, one per image – and ends with an exit code, for scripts, scheduled tasks and folders full of scans. Messages follow the interface language (English, German, Spanish, French or Chinese – the one set under *Settings › Language*, otherwise that of the system; `LUPE_LANGUAGE` overrides both); the output lines (`FORMAT<Tab>content`, the JSON field names) are the same in every language. On Linux the command is `lupe` (the `.deb` and `install.sh` create it), on macOS `/Applications/Lupe.app/Contents/MacOS/Lupe` – see [Linux and macOS](#linux-and-macos).
 
 **Contents:** [Overview](#overview) · [read](#read) · [Output](#output) · [JSON](#json) · [Messages and exit codes](#messages-and-exit-codes) · [Waiting for the end](#waiting-for-the-end) · [Examples](#examples) · [Encoding](#encoding) · [Linux and macOS](#linux-and-macos) · [Start switches](#start-switches)
 
@@ -25,7 +25,7 @@ Error: Unknown command “frobnicate”.
 Help: Lupe.exe --help
 ```
 
-The command line works on its own: it does not need a running Lupe, does not touch the settings or the history, and runs no actions – nothing is copied, typed or opened.
+The command line works on its own: it does not need a running Lupe and runs no actions – nothing is copied, typed or opened. From the settings it reads only the language of the interface (`LUPE_LANGUAGE` has priority, e.g. `set LUPE_LANGUAGE=en` in a script); it changes no settings and does not touch the history.
 
 ## read
 
