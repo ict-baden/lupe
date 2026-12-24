@@ -153,7 +153,7 @@ If saving is switched off (*Save history*), the page says *The history is not be
   <img alt="Settings page: “On a detected code” with Copy, Type and Open link for “Camera, file and clipboard” (Copy ticked) and for “Screen region” (Copy and Type ticked), “After typing: Nothing”, “GS1 separator: Leave out”, “Typing speed: Normal (20 ms)”; “Screen scan” with the shortcut field Win+Shift+Q, a button Default and the status “is ready”; below it begins the section “Link rules”." src="assets/screenshots/settings-light.png" width="900">
 </picture>
 
-Changes apply and are saved immediately – there is no *Save* button. The page has these sections: *On a detected code*, *Screen scan*, *Link rules*, *Formats*, *Camera*, *History* and *Startup and notification area*; at the bottom, the location of the settings file with *Open folder*. Every setting with its default: **[Settings](settings.md)**. Link rules in detail: **[Link rules](link-rules.md)**.
+Changes apply and are saved immediately – there is no *Save* button. The page has these sections: *On a detected code*, *Screen scan*, *Link rules*, *Formats*, *Camera*, *History* and *Startup and notification area* (there also the *Language* of the interface); at the bottom, the location of the settings file with *Open folder*. Every setting with its default: **[Settings](settings.md)**. Link rules in detail: **[Link rules](link-rules.md)**.
 
 ## About
 

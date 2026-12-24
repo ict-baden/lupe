@@ -17,7 +17,7 @@ Changes apply and are saved **immediately**; there is no *Save* button. Settings
 | | *After typing* | *Nothing* | `TypeSuffix` |
 | | *GS1 separator* | *Leave out* | `TypeGroupSeparator` |
 | | *Typing speed* | *Normal (20 ms)* | `TypeDelayMs` |
-| *Screen scan* | *Keyboard shortcut* | *Win+Shift+Q* | `ScreenHotkey` |
+| *Screen scan* | *Keyboard shortcut* | *Win+Shift+Q*, on macOS *⌥⌘Q* | `ScreenHotkey` |
 | *Link rules* | rule table | one rule: `(?i)^https://\S+$`, no prefix | `LinkRules` |
 | *Formats* | *Recognize all formats* | on | `Formats` |
 | *Camera* | *Sound on detection* | on | `Sound` |
@@ -28,6 +28,7 @@ Changes apply and are saved **immediately**; there is no *Save* button. Settings
 | | *At most … entries* | 1,000 | `HistoryLimit` |
 | *Startup and notification area* | *Start with Windows* | off | – (Windows registry, see below) |
 | | *Keep running in the notification area when closed* | on | `KeepRunningInTray` |
+| | *Language* | *System language* | `Language` |
 
 ## On a detected code
 
@@ -53,9 +54,9 @@ The actions run for **one** code. When a picture contains several, the camera an
 
 ## Screen scan
 
-***Keyboard shortcut*** – the global shortcut for the screen scan. Default: *Win+Shift+Q* (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>), built like Windows' own <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
+***Keyboard shortcut*** – the global shortcut for the screen scan. Default: *Win+Shift+Q* (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>), built like Windows' own <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. On macOS it is *⌥⌘Q* (<kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>Q</kbd>), because <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>Q</kbd> is *Log Out* there.
 
-- **Change it:** click into the field (*Press the combination …*) and press the new combination. While you record, the current shortcut is switched off so that pressing it lands in the field instead of starting a scan. <kbd>Esc</kbd> cancels, <kbd>Tab</kbd> leaves the field. *Default* restores *Win+Shift+Q*.
+- **Change it:** click into the field (*Press the combination …*) and press the new combination. While you record, the current shortcut is switched off so that pressing it lands in the field instead of starting a scan. <kbd>Esc</kbd> cancels, <kbd>Tab</kbd> leaves the field. *Default* restores the default shortcut.
 - **Allowed:** a key together with <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Win</kbd> (<kbd>Shift</kbd> may be added). Alone, only <kbd>F1</kbd>–<kbd>F24</kbd>, <kbd>Print Screen</kbd> and <kbd>Pause</kbd> are accepted – a shortcut on a normal letter would stop you from typing that letter anywhere (*Please use Ctrl, Alt or Win*).
 - **Status:** below the field, *… is ready – even when the window is closed.*, or the reason why it could not be registered, typically *… is already in use by another program.* Then choose another combination.
 
@@ -100,6 +101,7 @@ Fewer formats mean a faster search and fewer chances for a false hit in pictures
 |---|---|---|
 | ***Start with Windows*** | off | Lupe starts at sign-in, invisible in the notification area, with the shortcut ready. Stored as a per-user autostart entry in the Windows registry, not in the settings file – see [Installation › Start with Windows](installation.md#start-with-windows). Not available in the demo. |
 | ***Keep running in the notification area when closed*** | on | Closing the window only hides it; Lupe and the shortcut stay available. Quit with *Quit* in the notification-area menu. Switched off, closing the window quits Lupe – and the shortcut is gone. |
+| ***Language*** | *System language* | The language of the interface: that of the operating system (English if Lupe does not have it) or a fixed one – English, German, Spanish, French or Chinese (simplified); the last three are machine translations. It takes effect after a restart: quit Lupe with *Quit* in the notification-area menu, then start it again. The messages of the command line follow this setting too. The environment variable `LUPE_LANGUAGE` (`en`, `de`, `es`, `fr`, `zh-Hans`) overrides it, e.g. in a script. |
 
 ## The settings file
 
@@ -134,21 +136,25 @@ Path: `%LocalAppData%\Lupe\einstellungen.json` – shown at the bottom of the pa
   "KeepHistory": true,
   "HistoryLimit": 1000,
   "KeepRunningInTray": true,
+  "Language": "",
   "TrayHintShown": false
 }
 ```
 
 | Key | Values |
 |---|---|
-| `Actions`, `ScreenActions` | `Keine`, or a comma-separated combination of `Kopieren`, `Eintippen`, `LinkOeffnen`, e.g. `"Kopieren, Eintippen"`. `Eintippen` in `Actions` has no effect. |
+| `Actions`, `ScreenActions` | `Keine`, or a comma-separated combination of `Kopieren`, `Eintippen`, `LinkOeffnen`, e.g. `"Kopieren, Eintippen"`. `Eintippen` in `Actions` applies to the camera only, which types into the program in front; for files and the clipboard it is ignored. |
 | `TypeSuffix` | `""`, `"Enter"` or `"Tab"` |
 | `TypeGroupSeparator` | `""` = leave out, otherwise exactly one printable character, e.g. `"|"` or `" "` |
+| `TypeDelayMs` | milliseconds per typed character, 0 to 500 |
 | `LinkRules` | list of `Pattern` (.NET regular expression), `Prefix`, `Enabled` |
 | `Formats` | `[]` = all, otherwise names such as `"QR_CODE"`, `"EAN_13"` – see [Supported formats](../README.md#supported-formats). Names Lupe does not know (or no longer reads, such as `IMB`) are dropped when the file is loaded |
-| `ScreenHotkey` | `Ctrl`, `Alt`, `Shift`, `Win` and `Key` – a Windows virtual-key code (`81` = Q) |
+| `ScreenHotkey` | `Ctrl`, `Alt`, `Shift`, `Win` and `Key` – a Windows virtual-key code (`81` = Q). On macOS, `Win` stands for ⌘ and `Alt` for ⌥; the default there has `Alt` and `Win` instead of `Shift` and `Win` |
+| `Sound`, `AimHelp`, `KeepHistory`, `KeepRunningInTray` | `true` or `false` |
 | `RepeatSuppressMs` | milliseconds, 0 to 3,600,000 |
 | `Camera` | the camera's identifier, `""` = the first camera |
 | `HistoryLimit` | 1 to 10,000 (the page accepts 10 to 10,000) |
+| `Language` | `""` = the language of the operating system, otherwise `"en"`, `"de"`, `"es"`, `"fr"` or `"zh-Hans"`; anything else counts as `""`. Read when Lupe starts |
 | `TrayHintShown` | internal: the note *Lupe is still running* has been shown once |
 
 Reading is tolerant: missing keys get their default, unknown keys are ignored, a single unusable value falls back to its default without losing the others, and in lists only the unusable elements are dropped. Out-of-range numbers are clamped, unknown format names removed, a shortcut without a usable key (or a plain letter without <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Win</kbd>) is replaced by the default. A link rule with an invalid regular expression stays in the table, marked with the error, but is not applied.
@@ -157,7 +163,7 @@ Lupe reads the file when it starts and writes the whole file on every change. **
 
 ## Rolling out settings
 
-There is no machine-wide or policy configuration: Lupe reads its settings only from `%LocalAppData%\Lupe\einstellungen.json` of the user who runs it, and the MSI installs none. To pre-configure users – link rules, actions, the shortcut – place an `einstellungen.json` there before Lupe starts, for example with a logon script, Group Policy preferences or an Intune script. The file may contain only the keys you want to set; the others get their defaults. Replacing an existing file overwrites the user's own changes. `%LocalAppData%` is not part of a roaming profile, so the file has to be on every PC the user signs in to.
+There is no machine-wide or policy configuration: Lupe reads its settings only from `%LocalAppData%\Lupe\einstellungen.json` of the user who runs it, and the MSI installs none. To pre-configure users – link rules, actions, the shortcut, the language – place an `einstellungen.json` there before Lupe starts, for example with a logon script, Group Policy preferences or an Intune script. The file may contain only the keys you want to set; the others get their defaults. Replacing an existing file overwrites the user's own changes. `%LocalAppData%` is not part of a roaming profile, so the file has to be on every PC the user signs in to.
 
 ## Broken or locked file
 

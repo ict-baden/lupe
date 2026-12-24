@@ -13,6 +13,27 @@ public sealed class HitsTests
     private const string SeparatorHint = "Trennzeichen im Code (GS1) nicht getippt – siehe Einstellungen › Bei einem Treffer.";
     private const string ControlHint = "Steuerzeichen im Code nicht getippt.";
 
+    /// <summary>
+    /// Welche Einstellung für welche Quelle gilt – so steht es in docs/settings.md („On a detected code“ und Tabelle der
+    /// Schlüssel): „Eintippen“ in Actions gilt nur für die Kamera, für Datei und Zwischenablage zählt es nicht.
+    /// </summary>
+    [Theory]
+    [InlineData(ScanSource.Kamera, ResultActions.Kopieren | ResultActions.Eintippen)]
+    [InlineData(ScanSource.Datei, ResultActions.Kopieren)]
+    [InlineData(ScanSource.Zwischenablage, ResultActions.Kopieren)]
+    [InlineData(ScanSource.Bildschirm, ResultActions.Eintippen | ResultActions.LinkOeffnen)]
+    public void Aktionen_je_Quelle_wie_in_der_Doku(ScanSource source, ResultActions expected) =>
+        UiSession.Run(() =>
+        {
+            using var state = Demo(s => s with
+            {
+                Actions = ResultActions.Kopieren | ResultActions.Eintippen,
+                ScreenActions = ResultActions.Eintippen | ResultActions.LinkOeffnen,
+            });
+
+            Assert.Equal(expected, new Hits(state).ActionsFor(source));
+        });
+
     [Theory]
     // Weglassen: Der Text bleibt, wie er ist (KeyboardTyper lässt das Zeichen aus), dafür mit Hinweis
     [InlineData(Gs1, "", Gs1, SeparatorHint)]
