@@ -15,6 +15,9 @@ public sealed class HotkeyRegistrationTests
     private static readonly Hotkey First = new(true, true, false, false, 0x4B);
     private static readonly Hotkey Second = new(true, true, false, false, 0x4C);
 
+    /// <summary>Nur Obergrenze für den Fehlerfall: Unter Last kommt der Thread-Pool der CI-Runner erst nach Sekunden dran.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
+
     private readonly BlockingCollection<Action> _posted = [];
     private readonly List<string> _status = [];
 
@@ -26,7 +29,7 @@ public sealed class HotkeyRegistrationTests
     /// <summary>Führt die nächste Rückmeldung aus dem Hintergrund aus.</summary>
     private void RunNextPosted()
     {
-        Assert.True(_posted.TryTake(out var action, TimeSpan.FromSeconds(10)), "Es kam keine Rückmeldung.");
+        Assert.True(_posted.TryTake(out var action, Patience), "Es kam keine Rückmeldung.");
         action();
     }
 
@@ -69,7 +72,7 @@ public sealed class HotkeyRegistrationTests
 
         Assert.True(registration.IsRegistered);
         Assert.Equal(["K:False:", "L:False:", "L:True:"], _status);
-        Assert.True(SpinWait.SpinUntil(() => provider.Hotkeys[First].Disposed, 5000), "Die überholte Anmeldung blieb bestehen.");
+        Assert.True(SpinWait.SpinUntil(() => provider.Hotkeys[First].Disposed, Patience), "Die überholte Anmeldung blieb bestehen.");
         Assert.False(provider.Hotkeys[Second].Disposed);
         provider.Hotkeys[First].Press();
         provider.Hotkeys[Second].Press();
@@ -87,7 +90,7 @@ public sealed class HotkeyRegistrationTests
         RunNextPosted();
         Assert.False(registration.IsRegistered);
         Assert.Equal(["K:False:"], _status);
-        Assert.True(SpinWait.SpinUntil(() => provider.Hotkeys[First].Disposed, 5000));
+        Assert.True(SpinWait.SpinUntil(() => provider.Hotkeys[First].Disposed, Patience));
     }
 
     [Fact]
@@ -132,7 +135,7 @@ public sealed class HotkeyRegistrationTests
         public void Press() => Pressed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Anbieter, der (langsam) erst mit <see cref="Answer"/> zurückkehrt, spätestens nach 10 s.</summary>
+    /// <summary>Anbieter, der (langsam) erst mit <see cref="Answer"/> zurückkehrt, spätestens nach <see cref="Patience"/>.</summary>
     private sealed class FakeProvider(bool slow) : IGlobalHotkeyProvider
     {
         private readonly ConcurrentDictionary<Hotkey, ManualResetEventSlim> _answers = new();
@@ -156,7 +159,7 @@ public sealed class HotkeyRegistrationTests
         {
             BeforeRegister?.Invoke();
             Threads.Enqueue(Environment.CurrentManagedThreadId);
-            if (slow) Gate(hotkey).Wait(TimeSpan.FromSeconds(10));
+            if (slow) Gate(hotkey).Wait(Patience);
             if (Throws) throw new InvalidOperationException(Error);
             var registered = new FakeHotkey(Error);
             Hotkeys[hotkey] = registered;
