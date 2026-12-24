@@ -76,8 +76,12 @@ public sealed class ScanLoop : IAsyncDisposable
 
     /// <summary>Jedes Bild der Quelle, für die Vorschau.</summary>
     public event EventHandler<PixelImage>? Frame;
-    /// <summary>Neue Treffer (ohne die gerade gesperrten Wiederholungen) samt dem Bild, in dem sie gefunden wurden.</summary>
-    public event EventHandler<(IReadOnlyList<DecodedCode> Codes, PixelImage Frame)>? Detected;
+    /// <summary>
+    /// Neue Treffer (ohne die gerade gesperrten Wiederholungen) samt dem Bild, in dem sie gefunden wurden. <c>InPicture</c>
+    /// zählt alle verschiedenen Codes in diesem Bild, auch die gesperrten: Kommt zu einem Code ein zweiter dazu, wird nur der
+    /// zweite gemeldet, im Bild sind aber zwei.
+    /// </summary>
+    public event EventHandler<(IReadOnlyList<DecodedCode> Codes, PixelImage Frame, int InPicture)>? Detected;
     public event EventHandler<string>? Failed;
 
     /// <summary>Läuft die Schleife gerade (gestartet und nicht ausgefallen)?</summary>
@@ -377,7 +381,8 @@ public sealed class ScanLoop : IAsyncDisposable
                 if (!_accepting || generation != _generation) return;
                 fresh = _filter.Filter(codes, seen);
             }
-            if (fresh.Count > 0) Raise(Detected, (fresh, frame), nameof(Detected));
+            // Doppelte (gleicher Text, gleiches Format) zählen einmal, wie in der Sperre
+            if (fresh.Count > 0) Raise(Detected, (fresh, frame, codes.OfType<DecodedCode>().Select(c => (c.Text, c.Format)).Distinct().Count()), nameof(Detected));
         }
         finally
         {

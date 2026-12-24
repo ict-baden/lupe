@@ -197,6 +197,35 @@ public sealed class UiTests
         texts.Select((t, i) => new CodeItem(new DecodedCode { Text = t, Format = "QR_CODE" }, ScanSource.Bildschirm, DateTimeOffset.Now, null, i + 1)).ToList();
 
     [Fact]
+    public void Kamera_mit_mehreren_Codes_im_Bild_fuehrt_keine_Aktion_aus_auch_wenn_nur_einer_neu_ist()
+    {
+        UiSession.Run(async () =>
+        {
+            using var state = Demo();
+            state.UpdateSettings(s => s with { Sound = false, Actions = ResultActions.Kopieren });
+            var page = new CameraPage(state);
+            var window = new Window { Content = page, Width = 1000, Height = 700 };
+            window.Show();
+            try
+            {
+                DecodedCode Code(string text) => new() { Text = text, Format = "QR_CODE" };
+                await page.OnDetectedAsync(0, [Code("A")], inPicture: 1);
+                Assert.Equal(("A", ResultActions.Kopieren), (state.History.Entries[0].Text, state.History.Entries[0].ActionsDone));
+                Assert.Equal("Kopiert", page.ResultDone.Text);
+
+                await page.OnDetectedAsync(0, [Code("B")], inPicture: 2);
+                Assert.Equal(("B", ResultActions.Keine), (state.History.Entries[0].Text, state.History.Entries[0].ActionsDone));
+                Assert.StartsWith("Mehrere Codes im Bild", page.ResultDone.Text);
+                Assert.Equal("B", Assert.Single(page.ResultList.ItemsSource!.Cast<CodeItem>()).Text);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
     public void Verlauf_zeigt_und_sortiert_die_Eintraege()
     {
         UiSession.Run(() =>

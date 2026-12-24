@@ -218,7 +218,7 @@ public partial class CameraPage : UserControl, IPage
             }
             _decoder = decoder;
             loop.Frame += (_, image) => OnFrame(generation, image);
-            loop.Detected += (_, hit) => Dispatcher.UIThread.Post(() => Ui.Run(_state, () => OnDetectedAsync(generation, hit.Codes), Strings.Page_Camera_ProcessHit));
+            loop.Detected += (_, hit) => Dispatcher.UIThread.Post(() => Ui.Run(_state, () => OnDetectedAsync(generation, hit.Codes, hit.InPicture), Strings.Page_Camera_ProcessHit));
             loop.Failed += (_, message) => Dispatcher.UIThread.Post(() => OnFailed(generation, message));
             _source = source;
             _loop = loop;
@@ -348,19 +348,21 @@ public partial class CameraPage : UserControl, IPage
         codes.Select((c, i) => CodeMarker.From(c, numbered && codes.Count > 1 ? $"{i + 1}  {Labels.Format(c.Format)}" : Labels.Format(c.Format), image))
              .OfType<CodeMarker>().ToList();
 
-    private async Task OnDetectedAsync(int generation, IReadOnlyList<DecodedCode> codes)
+    /// <param name="inPicture">Alle Codes im Bild, auch die schon gemeldeten – bei mehreren wählt der Benutzer selbst.</param>
+    internal async Task OnDetectedAsync(int generation, IReadOnlyList<DecodedCode> codes, int inPicture)
     {
         if (generation != _generation || codes.Count == 0) return;
         // Wie ein Handscanner: „Eintippen“ schreibt in das Programm, das gerade vorn ist – Lupe selbst zählt nicht
         var active = LupePlatform.Current.ActiveWindow;
         var foreground = active.Foreground();
         nint typeTarget = TypeTargets.From(active, foreground, lupeActive: TopLevel.GetTopLevel(this) is Window { IsActive: true });
-        var report = await _state.Hits.ReportAsync(codes, ScanSource.Kamera, typeTarget);
-        ShowResults(report.Codes, report.Entries, report.Time, report.NeedsChoice ? null : report.Outcome);
+        var report = await _state.Hits.ReportAsync(codes, ScanSource.Kamera, typeTarget, inPicture);
+        ShowResults(report.Codes, report.Entries, report.Time, report.NeedsChoice ? null : report.Outcome, report.NeedsChoice);
     }
 
     /// <param name="entries">Die Verlaufseinträge der Codes (gleiche Reihenfolge) – Kopieren und Link öffnen aus der Zeile werden darin vermerkt.</param>
-    private void ShowResults(IReadOnlyList<DecodedCode> codes, IReadOnlyList<HistoryEntry?> entries, DateTimeOffset time, ActionOutcome? outcome)
+    /// <param name="several">Mehrere Codes im Bild, auch wenn nur einer davon neu ist: Es lief keine Aktion.</param>
+    private void ShowResults(IReadOnlyList<DecodedCode> codes, IReadOnlyList<HistoryEntry?> entries, DateTimeOffset time, ActionOutcome? outcome, bool several = false)
     {
         _results.Clear();
         for (int i = 0; i < codes.Count; i++)
@@ -372,7 +374,7 @@ public partial class CameraPage : UserControl, IPage
             ? string.Format(Strings.Page_Camera_CodesDetectedAt, codes.Count, Labels.ShortTime(time, DateTimeOffset.Now))
             : string.Format(Strings.Page_Camera_LastDetectedAt, Labels.ShortTime(time, DateTimeOffset.Now));
 
-        string done = codes.Count > 1
+        string done = codes.Count > 1 || several
             ? Strings.Page_Camera_MultipleCodes
             : outcome is null ? "" : outcome.Summary;
         ResultDone.Text = done;

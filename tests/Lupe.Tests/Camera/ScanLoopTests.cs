@@ -18,7 +18,7 @@ public sealed class ScanLoopTests
     private readonly ManualFrameSource _source = new();
     private readonly ManualTimeProvider _time = new();
     private readonly ConcurrentQueue<PixelImage> _frames = new();
-    private readonly ConcurrentQueue<(IReadOnlyList<DecodedCode> Codes, PixelImage Frame)> _detected = new();
+    private readonly ConcurrentQueue<(IReadOnlyList<DecodedCode> Codes, PixelImage Frame, int InPicture)> _detected = new();
     private readonly ConcurrentQueue<string> _failed = new();
     private int _decodeCalls;
 
@@ -99,6 +99,21 @@ public sealed class ScanLoopTests
         await PushAndWait(loop, Marker(1), Code("A", "QR_CODE"), Code("A", "DATA_MATRIX"));
         Assert.Equal([["A", "B"], ["C"], ["A"]], DetectedTexts());
         Assert.Equal("DATA_MATRIX", _detected.Last().Codes[0].Format);
+    }
+
+    [Fact]
+    public async Task Kommt_ein_Code_dazu_zaehlt_InPicture_auch_den_gesperrten()
+    {
+        await using var loop = CreateLoop(3000);
+        await loop.StartAsync();
+        _time.Set(0);
+        await PushAndWait(loop, Marker(1), Code("A"));
+        _time.Set(500);
+        await PushAndWait(loop, Marker(1), Code("A"), Code("B"));
+        _time.Set(900);
+        await PushAndWait(loop, Marker(1), Code("C"), Code("C")); // derselbe Code zweimal im Bild ist einer
+        Assert.Equal([["A"], ["B"], ["C"]], DetectedTexts());
+        Assert.Equal([1, 2, 1], _detected.Select(d => d.InPicture));
     }
 
     [Fact]

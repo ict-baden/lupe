@@ -25,8 +25,11 @@ internal sealed record ActionOutcome(ResultActions Done, IReadOnlyList<string> P
 /// <summary>Ergebnis einer Meldung neuer Treffer.</summary>
 internal sealed record HitReport(IReadOnlyList<DecodedCode> Codes, ActionOutcome Outcome, DateTimeOffset Time)
 {
-    /// <summary>Mehrere Codes: Die Aktionen warten auf die Auswahl des Benutzers.</summary>
-    public bool NeedsChoice => Codes.Count > 1;
+    /// <summary>Alle Codes im Bild, auch die nicht (noch einmal) gemeldeten; 0 = so viele wie <see cref="Codes"/>.</summary>
+    public int InPicture { get; init; }
+
+    /// <summary>Mehrere Codes im Bild: Die Aktionen warten auf die Auswahl des Benutzers.</summary>
+    public bool NeedsChoice => Math.Max(Codes.Count, InPicture) > 1;
 
     /// <summary>
     /// Die Verlaufseinträge zu <see cref="Codes"/> (gleiche Reihenfolge, null = keiner). Sie gehören zu dieser Meldung – ein
@@ -62,13 +65,16 @@ internal sealed class Hits(AppState state)
     /// Neue Treffer: Ton, Verlauf und – bei genau einem Code – die Aktionen. <paramref name="typeTarget"/> ist das
     /// Fenster, in das „Eintippen“ schreibt (0 = keins).
     /// </summary>
-    public async Task<HitReport> ReportAsync(IReadOnlyList<DecodedCode> codes, ScanSource source, nint typeTarget = 0)
+    /// <param name="inPicture">
+    /// Kamera: alle Codes im Bild. Ist nur einer davon neu, laufen die Aktionen trotzdem nicht (0 = so viele wie gemeldet).
+    /// </param>
+    public async Task<HitReport> ReportAsync(IReadOnlyList<DecodedCode> codes, ScanSource source, nint typeTarget = 0, int inPicture = 0)
     {
         var time = DateTimeOffset.Now;
         if (codes.Count == 0) return new HitReport(codes, ActionOutcome.None, time);
         if (state.Settings.Sound && !state.Strict) Beep.Play();
 
-        if (codes.Count == 1)
+        if (codes.Count == 1 && inPicture <= 1)
         {
             var outcome = await RunActionsAsync(codes[0], source, typeTarget);
             var single = AddHistory(codes[0], source, time, outcome.Done);
@@ -76,7 +82,7 @@ internal sealed class Hits(AppState state)
         }
 
         var entries = codes.Select(code => AddHistory(code, source, time, ResultActions.Keine)).ToArray();
-        return new HitReport(codes, ActionOutcome.None, time) { Entries = entries };
+        return new HitReport(codes, ActionOutcome.None, time) { Entries = entries, InPicture = inPicture };
     }
 
     /// <summary>Aus den Codes einer Meldung gewählt: Aktionen ausführen und den Verlaufseintrag des gewählten ergänzen.</summary>
