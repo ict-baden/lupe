@@ -21,7 +21,7 @@ namespace Lupe.UI;
 /// <summary>
 /// Auswahl-Overlay über alle Monitore: je Monitor ein randloses Fenster mit seinem Teil des abgedunkelten Standbilds,
 /// Rechteck aufziehen, Esc oder Rechtsklick bricht ab, Klick ohne Ziehen, Eingabe oder Leertaste nimmt den ganzen Monitor
-/// unter dem Mauszeiger.
+/// unter dem Mauszeiger – die Taste wie die Maus erst beim Loslassen.
 /// </summary>
 /// <remarks>
 /// Ein Fenster je Monitor statt eines über den ganzen virtuellen Desktop: macOS und Wayland erlauben keine Fenster über
@@ -42,6 +42,12 @@ internal sealed class SelectionOverlay
     /// keine Auswahl, erst ein neuer Druck.
     /// </summary>
     private bool _confirmKeyHeld;
+    /// <summary>
+    /// In der Auswahl gedrückt, zählt beim Loslassen. Schlösse sich das Overlay schon beim Drücken, bekäme das nächste Fenster die
+    /// Wiederholungen einer länger gehaltenen Taste: Die Auswahl „Welcher Code?“ nähme so den ersten Code, und das Programm
+    /// von vorher bekäme Eingabetasten.
+    /// </summary>
+    private OverlayWindow? _confirmPressed;
 
     /// <summary>Die offenen Fenster, eins je Monitor (für Tests).</summary>
     internal IReadOnlyList<OverlayWindow> Windows => _windows;
@@ -78,9 +84,17 @@ internal sealed class SelectionOverlay
             {
                 if (!IsConfirmKey(e.Key)) return;
                 e.Handled = true;
-                if (!_confirmKeyHeld) TakeMonitor(window);
+                if (!_confirmKeyHeld) _confirmPressed = window;
             };
-            window.KeyUp += (_, e) => { if (IsConfirmKey(e.Key)) _confirmKeyHeld = false; };
+            window.KeyUp += (_, e) =>
+            {
+                if (!IsConfirmKey(e.Key)) return;
+                e.Handled = true;
+                _confirmKeyHeld = false;
+                if (_confirmPressed is not { } pressed) return;
+                _confirmPressed = null;
+                TakeMonitor(pressed);
+            };
             // macOS: auf dem gerade sichtbaren Schreibtisch, auch über einer App im Vollbild (sonst wartet die Auswahl
             // unsichtbar auf dem Schreibtisch des Lupe-Fensters)
             Native.ShowOnEverySpace(window);

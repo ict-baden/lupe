@@ -38,7 +38,30 @@ public sealed class OverlayTests
     [InlineData(PhysicalKey.Space)]
     public void Eingabe_und_Leertaste_nehmen_den_Hauptmonitor(PhysicalKey key)
     {
-        Assert.Equal(Left.Bounds, Select((left, _) => left.KeyPressQwerty(key, RawInputModifiers.None)));
+        Assert.Equal(Left.Bounds, Select((left, _) => Tap(left, key)));
+    }
+
+    private static void Tap(OverlayWindow window, PhysicalKey key)
+    {
+        window.KeyPressQwerty(key, RawInputModifiers.None);
+        window.KeyReleaseQwerty(key, RawInputModifiers.None);
+    }
+
+    /// <summary>
+    /// Schlösse sich die Auswahl schon beim Drücken, träfen die Wiederholungen einer länger gehaltenen Taste das nächste
+    /// Fenster – die Auswahl unter mehreren Codes nähme dann ungefragt den ersten.
+    /// </summary>
+    [Theory]
+    [InlineData(PhysicalKey.Enter)]
+    [InlineData(PhysicalKey.Space)]
+    public void Gehaltene_Taste_laesst_die_Auswahl_offen_bis_zum_Loslassen(PhysicalKey key)
+    {
+        Assert.Equal(Left.Bounds, Select((left, right) =>
+        {
+            for (int i = 0; i < 20; i++) left.KeyPressQwerty(key, RawInputModifiers.None); // Tastenwiederholung
+            Assert.True(left.IsVisible && right.IsVisible, "Die Auswahl schließt sich, solange die Taste gedrückt ist.");
+            left.KeyReleaseQwerty(key, RawInputModifiers.None);
+        }));
     }
 
     [Fact]
@@ -48,7 +71,7 @@ public sealed class OverlayTests
         {
             left.MouseMove(new Point(20, 20));
             right.MouseMove(new Point(20, 20));
-            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None); // den Fokus hat weiter der Hauptmonitor
+            Tap(left, PhysicalKey.Enter); // den Fokus hat weiter der Hauptmonitor
         }));
     }
 
@@ -60,7 +83,8 @@ public sealed class OverlayTests
             left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None); // Tastenwiederholung
             Assert.True(left.IsVisible, "Die Wiederholung hat schon gewählt.");
             left.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
-            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Assert.True(left.IsVisible, "Schon das Loslassen hat gewählt.");
+            Tap(left, PhysicalKey.Enter);
         }, keyHeld: true));
     }
 
@@ -71,7 +95,7 @@ public sealed class OverlayTests
         {
             left.MouseDown(new Point(20, 30), MouseButton.Left);
             left.MouseMove(new Point(120, 80), RawInputModifiers.LeftMouseButton);
-            left.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Tap(left, PhysicalKey.Enter);
             left.MouseUp(new Point(120, 80), MouseButton.Left);
         }));
     }
