@@ -16,7 +16,8 @@ on:
     - cron: '35 2 * * *' # Minute je Repo anders, damit nicht alle gleichzeitig starten
   workflow_dispatch:
 
-# Nur lesen; Schreibrechte bekommen die Jobs, die sie brauchen (release: Releases, windows: Anmeldung bei Azure)
+# Nur lesen; Schreibrechte bekommen die Jobs, die sie brauchen (release: Releases und Herkunftsnachweis, windows:
+# Anmeldung bei Azure)
 permissions:
   contents: read
 
@@ -945,6 +946,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write # für die Releases
+      id-token: write # Herkunftsnachweis: OIDC-Token für die Signatur (Sigstore)
+      attestations: write # Herkunftsnachweis: im Repository ablegen
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -965,6 +968,14 @@ jobs:
 
       - name: Dateien
         run: ls -l dist
+
+      - name: Herkunftsnachweis (GitHub Artifact Attestations)
+        # Für jede Datei aus SHA256SUMS.txt eine signierte Build-Provenance: gebaut von diesem Workflow aus diesem Commit.
+        # Prüfen: gh attestation verify <Datei> -R ict-baden/lupe (docs/installation.md). Vor den Releases, damit keine
+        # Datei ohne Nachweis herauskommt.
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
 
       - name: Release erstellen (nur bei Tag v*)
         if: github.ref_type == 'tag'

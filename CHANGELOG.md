@@ -4,6 +4,9 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Added
+- Every release file has a build attestation from GitHub: `gh attestation verify <file> -R ict-baden/lupe` checks that the workflow of this repository built it, and from which commit ([Installation › Checksum and origin](https://github.com/ict-baden/lupe/blob/main/docs/installation.md#checksum-and-origin)). The files are still not code-signed.
+
 ### Changed
 - `SECURITY.md` and the issue chooser: without a GitHub account, vulnerabilities are reported by email to security@ict-baden.de (policy: https://ict-baden.de/en/security/) instead of through the contact page. Customers with a support contract also receive security fixes for the previous major version until twelve months after its successor appears.
 - `CLAUDE.md` no longer refers to internal repositories; it points to `CONTRIBUTING.md` and `docs/development.md`.

@@ -141,7 +141,7 @@
 | [`Lupe-1.0.0-linux-x64.tar.gz`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-linux-x64.tar.gz), [`Lupe-1.0.0-linux-arm64.tar.gz`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-linux-arm64.tar.gz) | Linux, any distribution with glibc 2.31 or later (Ubuntu 20.04, Debian 11 and newer): unpack and run `lupe/install.sh` (per user, no root). |
 | [`Lupe-1.0.0-macos-arm64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-macos-arm64.zip), [`Lupe-1.0.0-macos-x64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-macos-x64.zip) | `Lupe.app` for Apple Silicon or Intel Macs, not yet notarised: the first time, allow it under *System Settings › Privacy & Security › Open Anyway* ([how](docs/installation.md#macos)). macOS is only partly tested, see [Limits](#limits-honestly). |
 
-Checksums of all files: [`SHA256SUMS.txt`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/SHA256SUMS.txt). What changed: [CHANGELOG](CHANGELOG.md).
+Checksums of all files: [`SHA256SUMS.txt`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/SHA256SUMS.txt). From version 1.1.0 on, the files also carry a GitHub build attestation: `gh attestation verify <file> -R ict-baden/lupe` ([what it proves](docs/installation.md#checksum-and-origin)). What changed: [CHANGELOG](CHANGELOG.md).
 
 <details>
 <summary><b>Newest build from <code>main</code></b> (pre-release <i>latest</i>, for trying out changes, not for distribution)</summary>
