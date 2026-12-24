@@ -48,7 +48,7 @@ Invoke-WebRequest https://github.com/ict-baden/lupe/releases/download/latest/Lup
 
 Check the file against `SHA256SUMS.txt` of the same release (`Get-FileHash Lupe-1.1.0-x64.msi`).
 
-The files are not code-signed yet. From version 1.1.0 on, each one has a build attestation instead: a statement signed through GitHub that this very file was built by the workflow of this repository, and from which commit. Check it with the GitHub CLI (signed in with `gh auth login`):
+The files are not code-signed yet. From version 1.1.0 on, every file listed in `SHA256SUMS.txt` has a build attestation instead (the list itself has none): a statement signed through GitHub that this very file was built by the workflow of this repository, and from which commit. Check it with the GitHub CLI (signed in with `gh auth login`):
 
 ```powershell
 gh attestation verify Lupe-x64.msi -R ict-baden/lupe
