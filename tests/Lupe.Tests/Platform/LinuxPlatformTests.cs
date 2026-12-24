@@ -514,6 +514,32 @@ public sealed class LinuxNoSessionTests
         }
     }
 
+    [Theory]
+    [InlineData("tty", "wayland-1", ":0", null, true)]          // sway aus der Textkonsole gestartet
+    [InlineData("wayland", "wayland-0", ":0", null, true)]
+    [InlineData("wayland", "wayland-0", ":0", "x11", false)]    // erzwungenes X11: Fensterlage wie unter X11
+    [InlineData("x11", null, ":0", null, false)]
+    public void Auswahl_als_Vollbild_genau_unter_Wayland(string type, string? wayland, string display, string? backend, bool expected)
+    {
+        var before = LinuxSession.Environment;
+        LinuxSession.Environment = name => name switch
+        {
+            "XDG_SESSION_TYPE" => type,
+            "WAYLAND_DISPLAY" => wayland,
+            "DISPLAY" => display,
+            "LUPE_BACKEND" => backend,
+            _ => null,
+        };
+        try
+        {
+            Assert.Equal(expected, new LinuxScreenCapture().OverlayFullScreen);
+        }
+        finally
+        {
+            LinuxSession.Environment = before;
+        }
+    }
+
     [Fact]
     public void Autostart_schreibt_und_entfernt_die_Desktop_Datei()
     {

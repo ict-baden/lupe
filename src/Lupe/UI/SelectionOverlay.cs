@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Path = Avalonia.Controls.Shapes.Path;
 using Lupe.Core.Model;
+using Lupe.Core.Platform;
 using Lupe.Core.Resources;
 using Lupe.Interop;
 using Lupe.Services;
@@ -93,6 +94,7 @@ internal sealed class OverlayWindow : Window
     private readonly CorePixelRect _virtual;
     private readonly MonitorArea _monitor;
     private readonly bool _screenshot;
+    private readonly bool _fullScreen;
     private readonly int _width, _height;
     private readonly Canvas _surface;
     private readonly ScaleTransform _scale = new(1, 1);
@@ -117,6 +119,7 @@ internal sealed class OverlayWindow : Window
         _virtual = virtualScreen;
         _monitor = monitor;
         _screenshot = screenshot;
+        _fullScreen = !screenshot && LupePlatform.Current.Screen.OverlayFullScreen;
         IsPrimary = primary;
 
         Title = Strings.App_Overlay_Title;
@@ -180,7 +183,7 @@ internal sealed class OverlayWindow : Window
             Height = monitor.Bounds.Height / guess;
             ShowActivated = primary;
             // Wayland setzt keine Fensterlage – dort deckt Vollbild den Monitor
-            if (IsWayland) WindowState = WindowState.FullScreen;
+            if (_fullScreen) WindowState = WindowState.FullScreen;
             Opened += (_, _) =>
             {
                 Native.DisableTransitions(this);
@@ -201,8 +204,6 @@ internal sealed class OverlayWindow : Window
         UpdateScale();
     }
 
-    private static bool IsWayland => OperatingSystem.IsLinux()
-        && string.Equals(Environment.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Für Screenshots: Inhalt in Bildpixeln (ohne Skalierung).</summary>
     public Control Surface => _surface;
@@ -245,7 +246,7 @@ internal sealed class OverlayWindow : Window
     private void FitToMonitor()
     {
         double scale = PixelScale(OperatingSystem.IsMacOS(), _monitor, RenderScaling);
-        if (!IsWayland)
+        if (!_fullScreen)
         {
             Position = PositionOn(_monitor);
             Width = _monitor.Bounds.Width / scale;

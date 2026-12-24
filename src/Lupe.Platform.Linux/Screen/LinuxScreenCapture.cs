@@ -64,6 +64,9 @@ public sealed class LinuxScreenCapture : IScreenCapture
         }
     }
 
+    /// <summary>Dieselbe Erkennung wie überall: sway aus der Textkonsole hat XDG_SESSION_TYPE=tty, setzt aber WAYLAND_DISPLAY.</summary>
+    public bool OverlayFullScreen => LinuxSession.Kind == SessionKind.Wayland;
+
     private nint? Display()
     {
         if (_display != 0) return _display;

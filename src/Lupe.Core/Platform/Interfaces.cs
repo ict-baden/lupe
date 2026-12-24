@@ -41,6 +41,12 @@ public interface IScreenCapture
     /// Die Fläche ist schon geprüft (Breite/Höhe &gt; 0, nicht zu groß).
     /// </summary>
     bool TryCapture(PixelRect area, [NotNullWhen(true)] out PixelImage? image, out string? error);
+
+    /// <summary>
+    /// Die Auswahl deckt ihren Monitor nur als Vollbild-Fenster (Wayland: Ein Programm kann dort die Lage seiner Fenster nicht
+    /// bestimmen). Sonst genügt ein randloses Fenster in der Größe des Monitors.
+    /// </summary>
+    bool OverlayFullScreen => false;
 }
 
 /// <summary>
