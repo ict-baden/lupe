@@ -97,15 +97,19 @@ jobs:
       suffix: ${{ steps.version.outputs.suffix }}
       file: ${{ steps.version.outputs.file }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: CI-Bausteine festgenagelt (Actions, Images)
+        run: python3 .github/scripts/check-pins.py
 
       - name: PowerShell-Syntax (alle Workflow-Schritte und Skripte)
         # Auch die Schritte, die nur bei Tags oder auf main laufen: Typografische Anführungszeichen in einem PowerShell-Text
         # beenden ihn (ParserError) – im PR fiel das nicht auf, erst im Release-Job. Hier zuerst: Die Jobs windows, linux
         # und macos warten auf diesen Job und starten bei einem Fehler gar nicht.
         run: |
-          python3 -m pip install --quiet pyyaml
-          python3 .github/scripts/ps-syntax.py > "$RUNNER_TEMP/ps-blocks.json"
+          # --target: unabhängig davon, was der Runner schon mitbringt
+          python3 -m pip install --quiet --only-binary=:all: --target "$RUNNER_TEMP/py" pyyaml==6.0.5
+          PYTHONPATH="$RUNNER_TEMP/py" python3 .github/scripts/ps-syntax.py > "$RUNNER_TEMP/ps-blocks.json"
           pwsh -NoProfile -File .github/scripts/ps-syntax.ps1 -Blocks "$RUNNER_TEMP/ps-blocks.json" -Root .github,tools
 
       - name: Version bestimmen
@@ -165,11 +169,11 @@ jobs:
     # Ohne Cache baut zxing-cpp neu
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Zwischenspeicher
         id: cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: zxing
           key: zxing-${{ matrix.name }}-${{ hashFiles('packaging/zxing/build.sh', 'packaging/zxing/versions.env') }}
@@ -199,7 +203,7 @@ jobs:
             packaging/zxing/check.sh "$rid" "$(ls zxing/$rid/*ZXing.*)"
           done
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zxing-${{ matrix.name }}
           path: zxing/
@@ -220,11 +224,11 @@ jobs:
     # Ohne Cache baut zxing-cpp neu (zwei Architekturen)
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Zwischenspeicher
         id: cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: zxing
           key: zxing-${{ matrix.name }}-${{ hashFiles('packaging/zxing/build.sh', 'packaging/zxing/versions.env') }}
@@ -254,7 +258,7 @@ jobs:
             packaging/zxing/check.sh "$rid" "$(ls zxing/$rid/*ZXing.*)"
           done
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zxing-${{ matrix.name }}
           path: zxing/
@@ -275,11 +279,11 @@ jobs:
     # Ohne Cache baut zxing-cpp neu
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Zwischenspeicher
         id: cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: zxing
           key: zxing-${{ matrix.name }}-${{ hashFiles('packaging/zxing/build.sh', 'packaging/zxing/versions.env') }}
@@ -309,7 +313,7 @@ jobs:
             packaging/zxing/check.sh "$rid" "$(ls zxing/$rid/*ZXing.*)"
           done
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zxing-${{ matrix.name }}
           path: zxing/
@@ -326,13 +330,13 @@ jobs:
       contents: read
       id-token: write # für die Anmeldung bei Azure Artifact Signing (OIDC)
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: zxing-windows
           path: zxing
@@ -352,7 +356,7 @@ jobs:
         if: always()
         # Ein Upload-Problem (z. B. voller Artifact-Speicher) soll Publish und Release nicht blockieren
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Testergebnisse-windows
           path: TestResults/*.trx
@@ -362,7 +366,7 @@ jobs:
       # ---- Signieren (vor dem Packen, damit ZIP und MSI signierte Dateien enthalten) ----
       - name: Bei Azure anmelden
         if: env.SIGN == 'true'
-        uses: azure/login@v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -370,7 +374,7 @@ jobs:
 
       - name: ZXing.dll signieren (selbst gebaut)
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -397,7 +401,7 @@ jobs:
 
       - name: Screenshots hochladen
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Screenshots
           path: screenshots/
@@ -419,7 +423,7 @@ jobs:
 
       - name: Exe signieren (framework)
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -432,7 +436,7 @@ jobs:
 
       - name: Exe signieren (self-contained, für die MSI)
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -445,7 +449,7 @@ jobs:
 
       - name: Exe signieren (Einzeldatei)
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -625,7 +629,7 @@ jobs:
 
       - name: MSI signieren
         if: env.SIGN == 'true'
-        uses: azure/artifact-signing-action@v2
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
           endpoint: ${{ vars.SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
@@ -636,7 +640,7 @@ jobs:
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Pakete-windows
           path: dist/*
@@ -653,13 +657,13 @@ jobs:
     # Ein hängender Schritt soll nicht bis zum GitHub-Limit von 6 Stunden laufen
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: zxing-linux-*
           path: zxing
@@ -690,7 +694,7 @@ jobs:
         if: always()
         # Ein Upload-Problem (z. B. voller Artifact-Speicher) soll Publish und Release nicht blockieren
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Testergebnisse-linux
           path: TestResults/*.trx
@@ -749,7 +753,7 @@ jobs:
               'export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 $(apt-cache search --names-only "^libicu[0-9]+$" | cut -d" " -f1 | head -n 1) >/dev/null && tar -xzf /dist/Lupe*-linux-x64.tar.gz -C /tmp && /p/smoke.sh /tmp/lupe/Lupe'
           done
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: needs.gate.outputs.full == 'true'
         with:
           name: Pakete-linux
@@ -765,9 +769,9 @@ jobs:
     # Ein hängender Schritt soll nicht bis zum GitHub-Limit von 6 Stunden laufen
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Pakete-linux
           path: dist
@@ -791,7 +795,7 @@ jobs:
     outputs:
       notarized: ${{ steps.signing.outputs.notarize }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Signieren und Notarisieren eingerichtet?
         id: signing
@@ -822,11 +826,11 @@ jobs:
           echo "MACOS_NOTARIZE=$notarize" >> "$GITHUB_ENV"
           echo "notarize=$notarize" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: zxing-macos
           path: zxing
@@ -843,7 +847,7 @@ jobs:
         if: always()
         # Ein Upload-Problem (z. B. voller Artifact-Speicher) soll Publish und Release nicht blockieren
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Testergebnisse-macos
           path: TestResults/*.trx
@@ -924,7 +928,7 @@ jobs:
             done
           fi
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Pakete-macos
           path: dist/*
@@ -942,9 +946,9 @@ jobs:
     permissions:
       contents: write # für die Releases
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: Pakete-*
           path: dist

@@ -8,6 +8,7 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - `SECURITY.md` and the issue chooser: without a GitHub account, vulnerabilities are reported by email to security@ict-baden.de (policy: https://ict-baden.de/en/security/) instead of through the contact page. Customers with a support contract also receive security fixes for the previous major version until twelve months after its successor appears.
 - `CLAUDE.md` no longer refers to internal repositories; it points to `CONTRIBUTING.md` and `docs/development.md`.
 - zxing-cpp 3.2.2 (1.0.0: 3.1.1) for reading codes, Avalonia 12.2.2 for the interface and FlashCap 1.14.0 for the camera on Linux; *About* and `THIRD-PARTY-NOTICES.txt` name the new versions.
+- CI: every action is pinned to a full commit and the container images of the zxing-cpp build to a digest, so a moved tag cannot bring foreign code into the packages; the run stops at one that is not. A test compares all places that name a package version, and Dependabot no longer mixes shipped packages with test packages.
 
 ### Fixed
 - macOS screen scan: on a second desktop with an app in full screen (e.g. Chrome), the shortcut ⌥⌘Q showed the selection on the desktop of the Lupe window instead of the current one. The selection, the choice of several codes and the notification now appear on the current desktop, also over an app in full screen. While they are shown, Lupe has no Dock icon; macOS only lets such windows over another app in full screen then. Tested on a real Mac (Apple Silicon, macOS 26).
