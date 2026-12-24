@@ -29,7 +29,7 @@ What Lupe cannot do, what was not tested the way it will be used, and the pitfal
 - **Misreads in very blurry product photos.** In a handful of zxing-cpp's own sample photos of strongly blurred UPC codes, a wrong but check-digit-valid EAN-13 is read. The earlier version had the same problem.
 - **Not supported at all:** Intelligent Mail (`IMB`, read by earlier versions of Lupe – zxing-cpp has no reader for it), MSI, Pharmacode, Plessey and Aztec runes – see [How it works › Phantom-code protection](how-it-works.md#phantom-code-protection). History entries with `IMB` stay visible; a settings file that lists only `IMB` means “all formats”.
 - **Two identical codes in one picture** are reported once (same format, same content).
-- **Very large pictures** are reduced to 40 megapixels while loading. Codes with very fine modules in huge photos can be lost by that.
+- **Very large pictures** are reduced to 40 megapixels while loading. Codes with very fine modules in huge photos can be lost by that. On Linux, pictures above 200 megapixels can only be opened as JPEG or WebP.
 
 ## Camera
 

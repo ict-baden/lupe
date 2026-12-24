@@ -84,7 +84,7 @@ Files and clipboard images are loaded through `Windows.Graphics.Imaging`:
 - **Transparency** is flattened onto white, so a black code on a transparent PNG stays readable.
 - **Several frames:** GIF and TIFF – the first; ICO – the largest.
 - **Incomplete files:** Windows reads a truncated PNG, JPEG or GIF without complaint and fills the rest grey or white – Lupe would then report “no code” for a broken file. Lupe checks the structure first (PNG up to its end block, JPEG up to its end marker across all scans, GIF up to the end of the first image) and reports *… is incomplete – the file ends in the middle of the image (interrupted download or copy?).*
-- **Size limit:** pictures above **40 megapixels** are reduced to 40 megapixels while loading (about 160 MB in memory) instead of failing.
+- **Size limit:** pictures above **40 megapixels** are reduced to 40 megapixels while loading (about 160 MB in memory) instead of failing. On Linux only JPEG and WebP can be loaded reduced; the other formats are unpacked in full size first, and above **200 megapixels** (800 MB) Lupe refuses them right away (*… is too large to open*).
 - **Clipboard:** an image file copied in Explorer is read as a file; otherwise the PNG data that browsers, Office and the Snipping Tool put on the clipboard (lossless, with transparency); otherwise the clipboard bitmap.
 
 ## Screen capture

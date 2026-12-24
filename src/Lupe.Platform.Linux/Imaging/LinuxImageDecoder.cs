@@ -10,11 +10,19 @@ namespace Lupe.Platform.Linux.Imaging;
 /// <summary>
 /// Bilddateien über SkiaSharp (PNG, JPEG, BMP, GIF, WebP, ICO, WBMP; HEIF/AVIF nur, wenn libskia sie kann): EXIF-Drehung,
 /// erstes Bild, ICO das größte, Verkleinern über <c>maxPixels</c>, Transparenz auf Weiß.
+/// <para>
+/// JPEG und WebP lädt Skia gleich verkleinert. Die anderen Formate gehen nur in voller Größe in den Speicher (4 Byte je
+/// Pixel) – über <see cref="MaxFullPixels"/> ist deshalb Schluss, bevor er angelegt wird: Ein PNG mit wenigen Kilobyte
+/// kann Milliarden Pixel haben.
+/// </para>
 /// </summary>
 public sealed class LinuxImageDecoder : IImageDecoder
 {
     public IReadOnlyList<string> Extensions { get; } =
         [".png", ".jpg", ".jpeg", ".jpe", ".jfif", ".bmp", ".dib", ".gif", ".webp", ".ico", ".wbmp"];
+
+    /// <summary>So viele Pixel werden höchstens entpackt (800 MB).</summary>
+    internal const long MaxFullPixels = 200_000_000;
 
     public Task<PixelImage> DecodeAsync(Stream stream, string name, int maxPixels, CancellationToken ct) =>
         Task.Run(() => Decode(stream, name, maxPixels), ct);
@@ -34,8 +42,10 @@ public sealed class LinuxImageDecoder : IImageDecoder
             ?? throw new InvalidDataException(string.Format(Strings.Linux_Image_Unsupported, name, result));
         var size = codec.Info;
         if (size.Width <= 0 || size.Height <= 0) throw new InvalidDataException(string.Format(Strings.Linux_Image_Empty, name));
+        var load = LoadSize(codec, maxPixels);
+        if ((long)load.Width * load.Height > MaxFullPixels) throw new InvalidDataException(string.Format(Strings.Linux_Image_TooLarge, name));
 
-        var info = new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
+        var info = new SKImageInfo(load.Width, load.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
         using var full = new SKBitmap(info);
         var options = new SKCodecOptions(0);
         var decoded = codec.GetPixels(info, full.GetPixels(), options);
@@ -51,6 +61,22 @@ public sealed class LinuxImageDecoder : IImageDecoder
         for (int row = 0; row < h; row++) span.Slice(row * source.RowBytes, stride).CopyTo(bytes.AsSpan(row * stride));
         ImageFile.FlattenOnWhite(bytes);
         return new PixelImage(w, h, bytes);
+    }
+
+    /// <summary>
+    /// Die kleinste Größe, in der das Format laden kann und die noch mindestens <paramref name="maxPixels"/> hat (den Rest
+    /// macht <see cref="Scale"/>). JPEG kann Achtel; Formate, die es nicht können, melden immer die volle Größe.
+    /// </summary>
+    internal static SKSizeI LoadSize(SKCodec codec, int maxPixels)
+    {
+        var full = codec.Info.Size;
+        if (maxPixels <= 0 || (long)full.Width * full.Height <= maxPixels) return full;
+        for (int eighths = 1; eighths < 8; eighths++)
+        {
+            var size = codec.GetScaledDimensions(eighths / 8f);
+            if ((long)size.Width * size.Height >= maxPixels) return size;
+        }
+        return full;
     }
 
     /// <summary>EXIF-Ausrichtung anwenden; null, wenn das Bild schon richtig liegt.</summary>

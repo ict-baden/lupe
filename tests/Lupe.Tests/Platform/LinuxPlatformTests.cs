@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+using Lupe.Core.Decoding;
 using Lupe.Core.Input;
 using Lupe.Core.Model;
 using Lupe.Core.Platform;
@@ -402,6 +403,70 @@ public sealed class LinuxLogicTests
         var ex = await Assert.ThrowsAsync<InvalidDataException>(() =>
             new LinuxImageDecoder().DecodeAsync(new MemoryStream([1, 2, 3, 4, 5]), "kaputt.png", 1000, default));
         Assert.Contains("kaputt.png", ex.Message);
+    }
+
+    /// <summary>PNG, das nur aus dem Kopf und einem leeren Datenblock besteht – die Größe steht im Kopf.</summary>
+    private static byte[] PngHeader(int width, int height)
+    {
+        using var file = new MemoryStream();
+        file.Write([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A]);
+        void Chunk(string type, byte[] data)
+        {
+            byte[] body = [.. System.Text.Encoding.ASCII.GetBytes(type), .. data];
+            uint crc = uint.MaxValue;
+            foreach (var b in body)
+            {
+                crc ^= b;
+                for (int i = 0; i < 8; i++) crc = (crc & 1) != 0 ? crc >> 1 ^ 0xEDB88320 : crc >> 1;
+            }
+            file.Write(BigEndian(data.Length));
+            file.Write(body);
+            file.Write(BigEndian((int)~crc));
+        }
+        Chunk("IHDR", [.. BigEndian(width), .. BigEndian(height), 8, 0, 0, 0, 0]);
+        Chunk("IDAT", [0x78, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]);
+        Chunk("IEND", []);
+        return file.ToArray();
+
+        static byte[] BigEndian(int value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
+    }
+
+    [Theory]
+    [InlineData(30_000)] // 900 Megapixel, entpackt 3,6 GB
+    [InlineData(15_000)] // 225 Megapixel
+    public async Task Riesiges_PNG_wird_abgelehnt_bevor_Speicher_angelegt_wird(int side)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var ex = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new LinuxImageDecoder().DecodeAsync(new MemoryStream(PngHeader(side, side)), "riesig.png", ImageFile.MaxPixels, default));
+
+        Assert.Equal("„riesig.png“ ist zu groß zum Öffnen.", ex.Message);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"dauerte {watch.ElapsedMilliseconds} ms");
+    }
+
+    [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg, 800, 600)] // vier Achtel – drei Achtel (600 × 450) hätten schon weniger als erlaubt
+    [InlineData(SKEncodedImageFormat.Webp, 800, 600)]
+    [InlineData(SKEncodedImageFormat.Png, 1600, 1200)] // geht nur ganz
+    public async Task Grosses_Foto_wird_schon_verkleinert_geladen(SKEncodedImageFormat format, int width, int height)
+    {
+        using var bitmap = new SKBitmap(new SKImageInfo(1600, 1200, SKColorType.Bgra8888, SKAlphaType.Opaque));
+        bitmap.Erase(SKColors.White);
+        using (var canvas = new SKCanvas(bitmap)) canvas.DrawRect(0, 0, 800, 1200, new SKPaint { Color = SKColors.Black });
+        using var encoded = bitmap.Encode(format, 90);
+        var file = encoded.ToArray();
+
+        using (var codec = SKCodec.Create(new MemoryStream(file)))
+        {
+            Assert.Equal(new SKSizeI(width, height), LinuxImageDecoder.LoadSize(codec, 300_000));
+            Assert.Equal(new SKSizeI(1600, 1200), LinuxImageDecoder.LoadSize(codec, 1600 * 1200)); // passt: nichts verkleinern
+        }
+
+        var image = await new LinuxImageDecoder().DecodeAsync(new MemoryStream(file), "foto", 300_000, default);
+        Assert.InRange(image.Width * image.Height, 290_000, 300_000);
+        Assert.Equal(4.0 / 3, (double)image.Width / image.Height, 1);
+        Near(0, Pixel(image, 10, image.Height / 2).G, 10);
+        Near(255, Pixel(image, image.Width - 10, image.Height / 2).G, 10);
     }
 }
 
