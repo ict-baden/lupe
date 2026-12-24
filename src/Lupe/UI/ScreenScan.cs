@@ -164,8 +164,9 @@ internal sealed class ScreenScan(AppState state, Func<MainWindow?> mainWindow)
 
         // Fenster wieder da – ohne Fokus, wenn gleich in ein anderes Fenster getippt wird
         Restore(main, hidden, activate: fromLupe);
-        // Ergebnis im Fenster melden, wenn der Scan von dort kam und es zu sehen ist – sonst (Tastenkürzel, Infobereich)
-        // als Hinweis unten rechts
+        // Ergebnis im Fenster melden, wenn der Scan aus Lupe kam (Knopf, Infobereich) und das Fenster offen ist; es ist dann
+        // auch vorn. Sonst – Tastenkürzel, oder Infobereich bei geschlossenem oder minimiertem Fenster – als Hinweis unten
+        // rechts, und das Fenster von vorher bekommt den Fokus zurück
         bool inWindow = fromLupe && main is { IsVisible: true } && main.WindowState != WindowState.Minimized;
 
         if (unavailable is not null)
