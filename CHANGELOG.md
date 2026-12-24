@@ -12,6 +12,10 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 ### Fixed
 - macOS screen scan: on a second desktop with an app in full screen (e.g. Chrome), the shortcut ⌥⌘Q showed the selection on the desktop of the Lupe window instead of the current one. The selection, the choice of several codes and the notification now appear on the current desktop, also over an app in full screen. While they are shown, Lupe has no Dock icon; macOS only lets such windows over another app in full screen then. Tested on a real Mac (Apple Silicon, macOS 26).
 
+### Security
+- MaxiCode: a crafted or damaged code whose content ends in the middle of a number or a change of character set made the recognition read past the end of its buffer and return the few bytes found there as content. zxing-cpp 3.2.2 no longer does; such a code is not read. Version 1.0.0 is affected.
+- .NET 10.0.16 (1.0.0: 10.0.15), the security update of December 2026, in the packages that include .NET.
+
 ## [1.0.0] – 2026-11-21
 
 First stable version: from now on, a change that breaks the command line, the settings file or the exit codes needs a new major version.
