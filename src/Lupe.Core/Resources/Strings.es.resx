@@ -1670,7 +1670,7 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM (--json: ASCII).</
     <value>Hora</value>
   </data>
   <data name="Page_History_CsvFileType" xml:space="preserve">
-    <value>CSV para Excel (*.csv)</value>
+    <value>CSV, punto y coma (*.csv)</value>
   </data>
   <data name="Page_History_Delete" xml:space="preserve">
     <value>Eliminar</value>
@@ -1696,20 +1696,23 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM (--json: ASCII).</
   <data name="Page_History_EntryCount_Other" xml:space="preserve">
     <value>{0} entradas</value>
   </data>
-  <data name="Page_History_ExportCsv" xml:space="preserve">
-    <value>Exportar como CSV…</value>
+  <data name="Page_History_Export" xml:space="preserve">
+    <value>Exportar…</value>
   </data>
   <data name="Page_History_ExportDialogTitle" xml:space="preserve">
-    <value>Exportar historial como CSV</value>
+    <value>Exportar historial</value>
   </data>
-  <data name="Page_History_Exported" xml:space="preserve">
-    <value>Exportado: {0}</value>
+  <data name="Page_History_Exported_One" xml:space="preserve">
+    <value>1 entrada exportada: {0}</value>
+  </data>
+  <data name="Page_History_Exported_Other" xml:space="preserve">
+    <value>{0} entradas exportadas: {1}</value>
   </data>
   <data name="Page_History_ExportFailed" xml:space="preserve">
     <value>La exportación falló: {0}</value>
   </data>
   <data name="Page_History_ExportFileName" xml:space="preserve">
-    <value>Lupe-Historial-{0}.csv</value>
+    <value>Lupe-Historial-{0}.xlsx</value>
   </data>
   <data name="Page_History_FilteredCount_One" xml:space="preserve">
     <value>{0} de 1 entrada</value>
@@ -1761,6 +1764,9 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM (--json: ASCII).</
   </data>
   <data name="Page_History_SortedDescending" xml:space="preserve">
     <value>{0}, orden descendente</value>
+  </data>
+  <data name="Page_History_XlsxFileType" xml:space="preserve">
+    <value>Libro de Excel (*.xlsx)</value>
   </data>
   <data name="Page_Info_CommandExampleName" xml:space="preserve">
     <value>Ejemplo de línea de comandos</value>
@@ -2067,21 +2073,21 @@ Redirigida a un archivo desde cmd, la salida es UTF-8 con BOM (--json: ASCII).</
 
 Se eliminará el archivo {0} para que el contenido escaneado no quede en el disco. No se puede deshacer.
 
-Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservarlas, expórtelas antes (Historial → Exportar como CSV…).</value>
+Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservarlas, expórtelas antes (Historial → Exportar…).</value>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_One" xml:space="preserve">
     <value>¿Dejar de guardar el historial?
 
 Se eliminará el archivo {0} con 1 entrada para que el contenido escaneado no quede en el disco. No se puede deshacer.
 
-Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservarlas, expórtelas antes (Historial → Exportar como CSV…).</value>
+Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservarlas, expórtelas antes (Historial → Exportar…).</value>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_Other" xml:space="preserve">
     <value>¿Dejar de guardar el historial?
 
 Se eliminará el archivo {0} con {1} entradas para que el contenido escaneado no quede en el disco. No se puede deshacer.
 
-Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservarlas, expórtelas antes (Historial → Exportar como CSV…).</value>
+Las entradas siguen visibles aquí hasta que se cierre Lupe. Si quiere conservarlas, expórtelas antes (Historial → Exportar…).</value>
   </data>
   <data name="Page_Settings_HistoryOffTitle" xml:space="preserve">
     <value>Dejar de guardar el historial</value>

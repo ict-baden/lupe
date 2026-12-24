@@ -215,7 +215,20 @@ public sealed class HistoryStore
     public void ExportCsv(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        var bytes = HistoryCsv.Build(Entries);
+        Export(path, HistoryCsv.Build(Entries));
+    }
+
+    /// <summary>Excel-Arbeitsmappe (.xlsx) mit Zeit, Format, Quelle und Inhalt; der Inhalt bleibt Text, auch reine Ziffern und „=…“.</summary>
+    /// <remarks>Neueste zuerst. Geschrieben und gemeldet wie <see cref="ExportCsv"/>.</remarks>
+    public void ExportXlsx(string path, HistoryXlsxTexts texts)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(texts);
+        Export(path, HistoryXlsx.Build(Entries, texts));
+    }
+
+    private static void Export(string path, byte[] bytes)
+    {
         try
         {
             // Ein Ort, den der Benutzer gewählt hat: nicht auf 0600 setzen (Rechte einer vorhandenen Datei bleiben, sonst umask)

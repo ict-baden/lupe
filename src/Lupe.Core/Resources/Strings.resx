@@ -2037,7 +2037,7 @@ Redirected into a file from cmd, the output is UTF-8 with BOM (--json: ASCII).</
     <comment>Column header</comment>
   </data>
   <data name="Page_History_CsvFileType" xml:space="preserve">
-    <value>CSV for Excel (*.csv)</value>
+    <value>CSV, semicolon (*.csv)</value>
     <comment>File type in the save dialog</comment>
   </data>
   <data name="Page_History_Delete" xml:space="preserve">
@@ -2067,23 +2067,27 @@ Redirected into a file from cmd, the output is UTF-8 with BOM (--json: ASCII).</
     <value>{0} entries</value>
     <comment>{0} = number of entries (0 or 2 and more)</comment>
   </data>
-  <data name="Page_History_ExportCsv" xml:space="preserve">
-    <value>Export as CSV …</value>
+  <data name="Page_History_Export" xml:space="preserve">
+    <value>Export …</value>
   </data>
   <data name="Page_History_ExportDialogTitle" xml:space="preserve">
-    <value>Export history as CSV</value>
+    <value>Export history</value>
     <comment>Title of the save dialog</comment>
   </data>
-  <data name="Page_History_Exported" xml:space="preserve">
-    <value>Exported: {0}</value>
+  <data name="Page_History_Exported_One" xml:space="preserve">
+    <value>1 entry exported: {0}</value>
     <comment>{0} = file path</comment>
+  </data>
+  <data name="Page_History_Exported_Other" xml:space="preserve">
+    <value>{0} entries exported: {1}</value>
+    <comment>{0} = number of entries (0 or 2 and more); {1} = file path</comment>
   </data>
   <data name="Page_History_ExportFailed" xml:space="preserve">
     <value>The export failed: {0}</value>
     <comment>{0} = error message</comment>
   </data>
   <data name="Page_History_ExportFileName" xml:space="preserve">
-    <value>Lupe-History-{0}.csv</value>
+    <value>Lupe-History-{0}.xlsx</value>
     <comment>Suggested file name; {0} = date yyyy-MM-dd; no characters that are invalid in file names</comment>
   </data>
   <data name="Page_History_FilteredCount_One" xml:space="preserve">
@@ -2146,6 +2150,10 @@ Redirected into a file from cmd, the output is UTF-8 with BOM (--json: ASCII).</
   <data name="Page_History_SortedDescending" xml:space="preserve">
     <value>{0}, sorted descending</value>
     <comment>Screen-reader name of a column header; {0} = column title</comment>
+  </data>
+  <data name="Page_History_XlsxFileType" xml:space="preserve">
+    <value>Excel workbook (*.xlsx)</value>
+    <comment>File type in the save dialog</comment>
   </data>
   <data name="Page_Info_CommandExampleName" xml:space="preserve">
     <value>Command line example</value>
@@ -2503,7 +2511,7 @@ Redirected into a file from cmd, the output is UTF-8 with BOM (--json: ASCII).</
 
 The file {0} will be deleted so that scanned content does not remain on disk. This cannot be undone.
 
-The entries stay visible here until Lupe is closed. If you want to keep them, export them first (History → Export as CSV …).</value>
+The entries stay visible here until Lupe is closed. If you want to keep them, export them first (History → Export …).</value>
     <comment>{0} = file path; the path in parentheses must match the History page labels</comment>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_One" xml:space="preserve">
@@ -2511,7 +2519,7 @@ The entries stay visible here until Lupe is closed. If you want to keep them, ex
 
 The file {0} with 1 entry will be deleted so that scanned content does not remain on disk. This cannot be undone.
 
-The entries stay visible here until Lupe is closed. If you want to keep them, export them first (History → Export as CSV …).</value>
+The entries stay visible here until Lupe is closed. If you want to keep them, export them first (History → Export …).</value>
     <comment>{0} = file path</comment>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_Other" xml:space="preserve">
@@ -2519,7 +2527,7 @@ The entries stay visible here until Lupe is closed. If you want to keep them, ex
 
 The file {0} with {1} entries will be deleted so that scanned content does not remain on disk. This cannot be undone.
 
-The entries stay visible here until Lupe is closed. If you want to keep them, export them first (History → Export as CSV …).</value>
+The entries stay visible here until Lupe is closed. If you want to keep them, export them first (History → Export …).</value>
     <comment>{0} = file path, {1} = number of entries</comment>
   </data>
   <data name="Page_Settings_HistoryOffTitle" xml:space="preserve">

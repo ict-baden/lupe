@@ -1666,7 +1666,7 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM (--json: ASCII).<
     <value>Zeit</value>
   </data>
   <data name="Page_History_CsvFileType" xml:space="preserve">
-    <value>CSV für Excel (*.csv)</value>
+    <value>CSV, Semikolon (*.csv)</value>
   </data>
   <data name="Page_History_Delete" xml:space="preserve">
     <value>Löschen</value>
@@ -1692,20 +1692,23 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM (--json: ASCII).<
   <data name="Page_History_EntryCount_Other" xml:space="preserve">
     <value>{0} Einträge</value>
   </data>
-  <data name="Page_History_ExportCsv" xml:space="preserve">
-    <value>Als CSV exportieren …</value>
+  <data name="Page_History_Export" xml:space="preserve">
+    <value>Exportieren …</value>
   </data>
   <data name="Page_History_ExportDialogTitle" xml:space="preserve">
-    <value>Verlauf als CSV exportieren</value>
+    <value>Verlauf exportieren</value>
   </data>
-  <data name="Page_History_Exported" xml:space="preserve">
-    <value>Exportiert: {0}</value>
+  <data name="Page_History_Exported_One" xml:space="preserve">
+    <value>1 Eintrag exportiert: {0}</value>
+  </data>
+  <data name="Page_History_Exported_Other" xml:space="preserve">
+    <value>{0} Einträge exportiert: {1}</value>
   </data>
   <data name="Page_History_ExportFailed" xml:space="preserve">
     <value>Der Export ist fehlgeschlagen: {0}</value>
   </data>
   <data name="Page_History_ExportFileName" xml:space="preserve">
-    <value>Lupe-Verlauf-{0}.csv</value>
+    <value>Lupe-Verlauf-{0}.xlsx</value>
   </data>
   <data name="Page_History_FilteredCount_One" xml:space="preserve">
     <value>{0} von 1 Eintrag</value>
@@ -1757,6 +1760,9 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM (--json: ASCII).<
   </data>
   <data name="Page_History_SortedDescending" xml:space="preserve">
     <value>{0}, absteigend sortiert</value>
+  </data>
+  <data name="Page_History_XlsxFileType" xml:space="preserve">
+    <value>Excel-Arbeitsmappe (*.xlsx)</value>
   </data>
   <data name="Page_Info_CommandExampleName" xml:space="preserve">
     <value>Beispiel für die Befehlszeile</value>
@@ -2063,21 +2069,21 @@ In cmd in eine Datei umgeleitet, ist die Ausgabe UTF-8 mit BOM (--json: ASCII).<
 
 Die Datei {0} wird dabei gelöscht, damit gescannte Inhalte nicht auf der Platte bleiben. Das lässt sich nicht rückgängig machen.
 
-Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten möchte, exportiert sie vorher (Verlauf → Als CSV exportieren …).</value>
+Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten möchte, exportiert sie vorher (Verlauf → Exportieren …).</value>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_One" xml:space="preserve">
     <value>Den Verlauf nicht mehr speichern?
 
 Die Datei {0} mit 1 Eintrag wird dabei gelöscht, damit gescannte Inhalte nicht auf der Platte bleiben. Das lässt sich nicht rückgängig machen.
 
-Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten möchte, exportiert sie vorher (Verlauf → Als CSV exportieren …).</value>
+Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten möchte, exportiert sie vorher (Verlauf → Exportieren …).</value>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_Other" xml:space="preserve">
     <value>Den Verlauf nicht mehr speichern?
 
 Die Datei {0} mit {1} Einträgen wird dabei gelöscht, damit gescannte Inhalte nicht auf der Platte bleiben. Das lässt sich nicht rückgängig machen.
 
-Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten möchte, exportiert sie vorher (Verlauf → Als CSV exportieren …).</value>
+Die Einträge bleiben hier sichtbar, bis Lupe beendet wird. Wer sie behalten möchte, exportiert sie vorher (Verlauf → Exportieren …).</value>
   </data>
   <data name="Page_Settings_HistoryOffTitle" xml:space="preserve">
     <value>Verlauf nicht mehr speichern</value>

@@ -134,14 +134,14 @@ If nothing is found, the page says *No code found* with a tip. A file that canno
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/history-dark.png">
-  <img alt="History page: search box “Content, format or source”, the count “12 entries”, buttons “Export as CSV …” and “Delete all”; a table with Time, Source, Format and Content, link icons before contents that match a link rule; at the bottom the selected entry with format, source, time, “Copied · Typed” and the buttons Copy, Open link and Delete." src="assets/screenshots/history-light.png" width="900">
+  <img alt="History page: search box “Content, format or source”, the count “12 entries”, buttons “Export …” and “Delete all”; a table with Time, Source, Format and Content, link icons before contents that match a link rule; at the bottom the selected entry with format, source, time, “Copied · Typed” and the buttons Copy, Open link and Delete." src="assets/screenshots/history-light.png" width="900">
 </picture>
 
 - **The list** shows every result, newest first: *Time*, *Source* (*Camera*, *Screen*, *File*, *Clipboard*), *Format* and *Content*. A link symbol marks contents for which a link rule currently matches.
 - **Search** (*Content, format or source*) filters by content, format or source.
 - **The selected entry** is shown below with format, source, time, what was done with it (*Copied*, *Typed*, *Link opened* – a later click on *Copy* or *Open link* in a result list or in the notification is added) and the link. Buttons: *Copy*, *Open link*, *Delete*.
 - **Keys:** double-click or <kbd>Ctrl</kbd>+<kbd>C</kbd> copies, <kbd>Enter</kbd> opens the link, <kbd>Del</kbd> deletes the entry.
-- ***Export as CSV …*** writes the whole history as a CSV file for Excel – format: [Data & privacy › CSV export](data-and-privacy.md#csv-export).
+- ***Export …*** writes the whole history as an Excel workbook or as a CSV file – both formats: [Data & privacy › Export](data-and-privacy.md#export). For Excel take the workbook; in a CSV file, Excel turns digits into numbers and GTINs lose their leading zeros.
 - ***Delete all*** deletes all entries after a confirmation.
 
 If saving is switched off (*Save history*), the page says *The history is not being saved* – entries exist only until Lupe quits. Problems with the history file appear as *Problem with the history file*.
@@ -201,7 +201,7 @@ The labels of the English interface and their counterparts in the German one:
 
 | English | German | Notes |
 |---|---|---|
-| *Camera / Screen / File / Clipboard* | *Kamera / Bildschirm / Datei / Zwischenablage* | the sources, also in the history and the CSV |
+| *Camera / Screen / File / Clipboard* | *Kamera / Bildschirm / Datei / Zwischenablage* | the sources, also in the history and the exports |
 | *Scan region* | *Ausschnitt scannen* | the screen scan |
 | *Screen region* | *Bildschirmausschnitt* | settings group for the screen scan |
 | *Keyboard shortcut* | *Tastenkürzel* | default *Win+Shift+Q* (German *Win+Umschalt+Q*) |

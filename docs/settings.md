@@ -92,7 +92,7 @@ Fewer formats mean a faster search and fewer chances for a false hit in pictures
 | ***Save history*** | on | Keeps the history in `%LocalAppData%\Lupe\verlauf.json`, only for you. |
 | ***At most … entries*** | 1,000 | Older entries drop out. Allowed: 10 to 10,000. |
 
-**Switching *Save history* off** asks first (*Stop saving the history?*) and then **deletes the file** `verlauf.json` – scanned contents can be confidential and should not stay on disk. The entries remain visible until Lupe quits. If you want to keep them, export them first (*History › Export as CSV …*). If the file cannot be deleted at that moment, Lupe says so and tries again at the next start. Switching it back on writes the entries of the current session into a new file.
+**Switching *Save history* off** asks first (*Stop saving the history?*) and then **deletes the file** `verlauf.json` – scanned contents can be confidential and should not stay on disk. The entries remain visible until Lupe quits. If you want to keep them, export them first (*History › Export …*). If the file cannot be deleted at that moment, Lupe says so and tries again at the next start. Switching it back on writes the entries of the current session into a new file.
 
 ## Startup and notification area
 

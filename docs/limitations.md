@@ -61,6 +61,7 @@ What Lupe cannot do, what was not tested the way it will be used, and the pitfal
 - **A broken history file is replaced** by the next entry, without a backup (the settings file, in contrast, is backed up as `.defekt-…`).
 - **Up to 10,000 history entries.** The whole file is rewritten after every scan; much larger histories would make every hit noticeably slower.
 - **CSV values starting with `=`, `+`, `-` or `@`** get an apostrophe in front, e.g. phone numbers like `+41 …` – deliberate protection against formulas in Excel.
+- **CSV in Excel damages digits:** leading zeros of a GTIN and the last digits of an SSCC are lost when Excel opens the file. The Excel workbook does not have this problem ([details](data-and-privacy.md#export)).
 - **Hand-edited settings** are overwritten by the next change in the app if Lupe was running while you edited ([details](settings.md#the-settings-file)).
 - **Uninstalling** leaves the settings, the history and the autostart entry behind ([details](installation.md#updates-and-uninstalling)).
 

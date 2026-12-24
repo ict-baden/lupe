@@ -1665,7 +1665,7 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
     <value>时间</value>
   </data>
   <data name="Page_History_CsvFileType" xml:space="preserve">
-    <value>适用于 Excel 的 CSV（*.csv）</value>
+    <value>CSV，分号（*.csv）</value>
   </data>
   <data name="Page_History_Delete" xml:space="preserve">
     <value>删除</value>
@@ -1691,20 +1691,23 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   <data name="Page_History_EntryCount_Other" xml:space="preserve">
     <value>{0} 个条目</value>
   </data>
-  <data name="Page_History_ExportCsv" xml:space="preserve">
-    <value>导出为 CSV…</value>
+  <data name="Page_History_Export" xml:space="preserve">
+    <value>导出…</value>
   </data>
   <data name="Page_History_ExportDialogTitle" xml:space="preserve">
-    <value>将历史记录导出为 CSV</value>
+    <value>导出历史记录</value>
   </data>
-  <data name="Page_History_Exported" xml:space="preserve">
-    <value>已导出：{0}</value>
+  <data name="Page_History_Exported_One" xml:space="preserve">
+    <value>已导出 1 个条目：{0}</value>
+  </data>
+  <data name="Page_History_Exported_Other" xml:space="preserve">
+    <value>已导出 {0} 个条目：{1}</value>
   </data>
   <data name="Page_History_ExportFailed" xml:space="preserve">
     <value>导出失败：{0}</value>
   </data>
   <data name="Page_History_ExportFileName" xml:space="preserve">
-    <value>Lupe-历史记录-{0}.csv</value>
+    <value>Lupe-历史记录-{0}.xlsx</value>
   </data>
   <data name="Page_History_FilteredCount_One" xml:space="preserve">
     <value>1 个条目中的 {0} 个</value>
@@ -1756,6 +1759,9 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
   </data>
   <data name="Page_History_SortedDescending" xml:space="preserve">
     <value>{0}，降序</value>
+  </data>
+  <data name="Page_History_XlsxFileType" xml:space="preserve">
+    <value>Excel 工作簿（*.xlsx）</value>
   </data>
   <data name="Page_Info_CommandExampleName" xml:space="preserve">
     <value>命令行示例</value>
@@ -2062,21 +2068,21 @@ Lupe.exe 是窗口程序；要让命令提示符等待其结束：
 
 文件 {0} 将被删除，以免扫描内容留在磁盘上。此操作无法撤销。
 
-在关闭 Lupe 之前，这些条目仍会显示在此处。如需保留，请先导出（历史记录 → 导出为 CSV…）。</value>
+在关闭 Lupe 之前，这些条目仍会显示在此处。如需保留，请先导出（历史记录 → 导出…）。</value>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_One" xml:space="preserve">
     <value>停止保存历史记录？
 
 包含 1 个条目的文件 {0} 将被删除，以免扫描内容留在磁盘上。此操作无法撤销。
 
-在关闭 Lupe 之前，这些条目仍会显示在此处。如需保留，请先导出（历史记录 → 导出为 CSV…）。</value>
+在关闭 Lupe 之前，这些条目仍会显示在此处。如需保留，请先导出（历史记录 → 导出…）。</value>
   </data>
   <data name="Page_Settings_HistoryOffQuestion_Other" xml:space="preserve">
     <value>停止保存历史记录？
 
 包含 {1} 个条目的文件 {0} 将被删除，以免扫描内容留在磁盘上。此操作无法撤销。
 
-在关闭 Lupe 之前，这些条目仍会显示在此处。如需保留，请先导出（历史记录 → 导出为 CSV…）。</value>
+在关闭 Lupe 之前，这些条目仍会显示在此处。如需保留，请先导出（历史记录 → 导出…）。</value>
   </data>
   <data name="Page_Settings_HistoryOffTitle" xml:space="preserve">
     <value>停止保存历史记录</value>

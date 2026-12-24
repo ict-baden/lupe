@@ -83,6 +83,17 @@ public sealed partial class LocalizationTests
     }
 
     [Fact]
+    public void Rueckfrage_zum_Verlauf_nennt_den_Knopf_zum_Exportieren()
+    {
+        foreach (var code in UiLanguage.Supported)
+        {
+            var texts = Load(code == UiLanguage.Fallback ? "Strings.resx" : $"Strings.{code}.resx");
+            foreach (var key in new[] { "", "_One", "_Other" })
+                Assert.Contains($"{texts["App_Nav_History"]} → {texts["Page_History_Export"]}", texts["Page_Settings_HistoryOffQuestion" + key]);
+        }
+    }
+
+    [Fact]
     public void Keine_leeren_Texte()
     {
         foreach (var file in UiLanguage.Supported.Select(c => c == UiLanguage.Fallback ? "Strings.resx" : $"Strings.{c}.resx"))

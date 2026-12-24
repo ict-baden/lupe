@@ -51,19 +51,19 @@ internal static class HistoryCsv
         return needsQuotes ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
     }
 
-    internal static string FormatTime(DateTimeOffset time)
+    internal static string FormatTime(DateTimeOffset time) => ToLocal(time).ToString(TimeFormat, CultureInfo.InvariantCulture);
+
+    internal static DateTimeOffset ToLocal(DateTimeOffset time)
     {
-        DateTimeOffset local;
         try
         {
-            local = time.ToLocalTime();
+            return time.ToLocalTime();
         }
         catch (ArgumentOutOfRangeException)
         {
             // Randwerte (MinValue/MaxValue) lassen sich nicht immer umrechnen
-            local = time;
+            return time;
         }
-        return local.ToString(TimeFormat, CultureInfo.InvariantCulture);
     }
 
     private static bool StartsLikeFormula(string value)

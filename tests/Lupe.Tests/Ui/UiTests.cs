@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -296,6 +297,44 @@ public sealed class UiTests
             finally
             {
                 window.Close();
+            }
+        });
+    }
+
+    [Theory]
+    [InlineData("verlauf.xlsx", "PK")]
+    [InlineData("VERLAUF.XLSX", "PK")]
+    [InlineData("verlauf.csv", "\uFEFFZeit;Format;Quelle;Inhalt")]
+    [InlineData("verlauf.txt", "\uFEFFZeit;Format;Quelle;Inhalt")] // wie bisher: CSV unter jedem anderen Namen
+    public void Verlauf_exportieren_die_Endung_entscheidet_und_die_Meldung_nennt_die_Anzahl(string name, string start)
+    {
+        UiSession.Run(() =>
+        {
+            var folder = Directory.CreateTempSubdirectory("lupe-export-");
+            try
+            {
+                using var state = Demo();
+                var notices = new List<(NoticeKind, string)>();
+                state.Notice += (kind, text) => notices.Add((kind, text));
+                var page = new HistoryPage(state);
+                var path = Path.Combine(folder.FullName, name);
+
+                page.Export(path);
+                Assert.StartsWith(start, Encoding.UTF8.GetString(File.ReadAllBytes(path)), StringComparison.Ordinal);
+                Assert.Equal((NoticeKind.Success, $"12 Einträge exportiert: {path}"), Assert.Single(notices));
+
+                foreach (var entry in state.History.Entries.Skip(1).ToList()) state.History.Remove(entry);
+                page.Export(path);
+                Assert.Equal((NoticeKind.Success, $"1 Eintrag exportiert: {path}"), notices[^1]);
+
+                // Der Ordner ist eine Datei: Die Meldung sagt, was nicht ging
+                page.Export(Path.Combine(path, name));
+                Assert.Equal(NoticeKind.Error, notices[^1].Item1);
+                Assert.StartsWith("Der Export ist fehlgeschlagen: Der Verlauf konnte nicht nach", notices[^1].Item2);
+            }
+            finally
+            {
+                folder.Delete(recursive: true);
             }
         });
     }

@@ -89,7 +89,7 @@
     <td align="center" valign="middle">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/history-dark.png">
-        <img alt="History page: twelve entries with time, source (Camera, Screen, File, Clipboard), format and content, a search box, and the buttons “Export as CSV …” and “Delete all”." src="docs/assets/screenshots/history-light.png" width="290">
+        <img alt="History page: twelve entries with time, source (Camera, Screen, File, Clipboard), format and content, a search box, and the buttons “Export …” and “Delete all”." src="docs/assets/screenshots/history-light.png" width="290">
       </picture>
     </td>
   </tr>
@@ -99,7 +99,7 @@
     <td valign="top"><b>Link rules</b><br>
       A regular expression and an optional prefix turn a code into a link, e.g. an EAN into the item page of your ERP. Only <code>http</code> and <code>https</code> are ever opened.</td>
     <td valign="top"><b>History</b><br>
-      Everything Lupe has read, searchable and exportable as CSV for Excel. Stored per user – or switched off, which deletes the file.</td>
+      Everything Lupe has read, searchable and exportable as an Excel workbook or CSV. Stored per user – or switched off, which deletes the file.</td>
   </tr>
 </table>
 
@@ -233,7 +233,7 @@ Lupe is a rewrite of the earlier internal Barcode-Reader (.NET Framework 4.5.2, 
 | Hand the content to another program | ✔︎ paste | ✔︎ Unicode typing into the window that was active before the screen scan, optional <kbd>Enter</kbd>/<kbd>Tab</kbd> |
 | Screen region with a global shortcut, all monitors | – | ✔︎ |
 | Image files, drag and drop, clipboard | – | ✔︎ |
-| History with search and CSV export | – | ✔︎ |
+| History with search and export (Excel, CSV) | – | ✔︎ |
 | Settings | `config.xml` in *Documents* | *Settings* page, `%LocalAppData%\Lupe\einstellungen.json` |
 | Command line | – | ✔︎ `read` |
 | EAN/UPC 2- and 5-digit add-ons | ✔︎ | – not part of the result |

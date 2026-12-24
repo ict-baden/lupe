@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
+using Lupe.Core.History;
 using Lupe.Core.Model;
 using Lupe.Core.Resources;
 using Lupe.Services;
@@ -34,7 +35,7 @@ public sealed class HistoryRow(HistoryEntry entry, Uri? link)
         || SourceLabel.Contains(search, StringComparison.CurrentCultureIgnoreCase);
 }
 
-/// <summary>Verlauf: Liste mit Suche, Sortieren, Kopieren, Link öffnen, Löschen, „Alles löschen“ und CSV-Export.</summary>
+/// <summary>Verlauf: Liste mit Suche, Sortieren, Kopieren, Link öffnen, Löschen, „Alles löschen“ und Export (Excel, CSV).</summary>
 public partial class HistoryPage : UserControl, IPage
 {
     private readonly AppState _state;
@@ -249,9 +250,18 @@ public partial class HistoryPage : UserControl, IPage
             {
                 Title = Strings.Page_History_ExportDialogTitle,
                 SuggestedFileName = string.Format(Strings.Page_History_ExportFileName, DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
-                DefaultExtension = "csv",
+                DefaultExtension = "xlsx",
                 ShowOverwritePrompt = true,
-                FileTypeChoices = [new FilePickerFileType(Strings.Page_History_CsvFileType) { Patterns = ["*.csv"], MimeTypes = ["text/csv"], AppleUniformTypeIdentifiers = ["public.comma-separated-values-text"] }],
+                FileTypeChoices =
+                [
+                    new FilePickerFileType(Strings.Page_History_XlsxFileType)
+                    {
+                        Patterns = ["*.xlsx"],
+                        MimeTypes = ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+                        AppleUniformTypeIdentifiers = ["org.openxmlformats.spreadsheetml.sheet"],
+                    },
+                    new FilePickerFileType(Strings.Page_History_CsvFileType) { Patterns = ["*.csv"], MimeTypes = ["text/csv"], AppleUniformTypeIdentifiers = ["public.comma-separated-values-text"] },
+                ],
             });
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -259,11 +269,23 @@ public partial class HistoryPage : UserControl, IPage
             _state.Report(NoticeKind.Error, string.Format(Strings.Page_History_SaveDialogFailed, ex.Message));
             return;
         }
-        if (file?.TryGetLocalPath() is not { } path) return;
+        if (file?.TryGetLocalPath() is { } path) Export(path);
+    }
+
+    /// <summary>Den ganzen Verlauf exportieren. Die Endung entscheidet: .xlsx wird eine Arbeitsmappe, jede andere wie bisher CSV.</summary>
+    internal void Export(string path)
+    {
+        int count = _state.History.Entries.Count;
         try
         {
-            _state.History.ExportCsv(path);
-            _state.Report(NoticeKind.Success, string.Format(Strings.Page_History_Exported, path));
+            if (Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+                _state.History.ExportXlsx(path, new HistoryXlsxTexts(Strings.Page_History_ColumnTime, Strings.Page_History_ColumnFormat,
+                    Strings.Page_History_ColumnSource, Strings.Page_History_ColumnContent, Labels.Format, Labels.Source));
+            else
+                _state.History.ExportCsv(path);
+            _state.Report(NoticeKind.Success, count == 1
+                ? string.Format(Strings.Page_History_Exported_One, path)
+                : string.Format(Strings.Page_History_Exported_Other, count.ToString("N0", CultureInfo.CurrentCulture), path));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

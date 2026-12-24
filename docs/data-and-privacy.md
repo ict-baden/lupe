@@ -4,7 +4,7 @@
 
 What Lupe looks at, what it keeps where, and how to get rid of it. In short: pictures stay in memory, results stay on your computer, and nothing goes to the internet. The main part describes Windows; [Linux and macOS](#linux-and-macos) has the paths and the few differences there.
 
-**Contents:** [What Lupe looks at](#what-lupe-looks-at) · [What is stored where](#what-is-stored-where) · [The history file](#the-history-file) · [CSV export](#csv-export) · [Clipboard and typing](#clipboard-and-typing) · [Registry](#registry) · [Network connections](#network-connections) · [Removing everything](#removing-everything) · [Linux and macOS](#linux-and-macos)
+**Contents:** [What Lupe looks at](#what-lupe-looks-at) · [What is stored where](#what-is-stored-where) · [The history file](#the-history-file) · [Export](#export) · [Clipboard and typing](#clipboard-and-typing) · [Registry](#registry) · [Network connections](#network-connections) · [Removing everything](#removing-everything) · [Linux and macOS](#linux-and-macos)
 
 ## What Lupe looks at
 
@@ -61,9 +61,29 @@ It does **not** contain pictures, file names, window titles or the name of the p
 - **Locked file** (another program, no permission): Lupe does not overwrite it. At the next change it reads it again and merges.
 - **Cannot be saved** (disk full): the entries stay in memory until Lupe quits, and a warning says why.
 
-## CSV export
+## Export
 
-*History › Export as CSV …* writes the whole history – independent of the search box – as a CSV file the way Excel in German-speaking countries expects it – with German column names and source names, whatever the language of the interface: UTF-8 with byte order mark, semicolons, Windows line ends.
+*History › Export …* writes the whole history – independent of the search box – into a file of your choice, as an Excel workbook or as CSV. The ending of the file name decides, not the type chosen in the dialog: `.xlsx` is a workbook, anything else is CSV. If the dialog does not change the ending along with the type, type it yourself. What was done with a code (*ActionsDone*) is not exported.
+
+### Excel workbook
+
+One sheet named *Lupe* with a fixed heading row and a filter, in the language of the interface:
+
+| Column | Content |
+|---|---|
+| *Time* | local time as a date cell, shown as `yyyy-mm-dd hh:mm:ss` |
+| *Format* | the name shown in the app, e.g. *QR code* |
+| *Source* | *Camera*, *Screen*, *File* or *Clipboard* |
+| *Content* | the content, always as text |
+
+- **Digits stay as they are.** `04012345000009` keeps its leading zero, and the 18 digits of an SSCC stay complete.
+- **Nothing becomes a formula.** A QR code with `=HYPERLINK(…)` is plain text in its cell, without an apostrophe in front.
+- **Control characters.** XML files cannot hold most of them, so they are written in the notation the file format has for this: the group separator of GS1 codes as `_x001D_`. Some libraries that read such files, for example openpyxl for Python, return this notation instead of the character.
+- **Very long contents** are cut after 32,767 characters, the most a cell can hold. No code is that long; only an edited history file can contain more.
+
+### CSV
+
+A CSV file with German column names and source names, whatever the language of the interface: UTF-8 with byte order mark, semicolons, Windows line ends.
 
 ```text
 Zeit;Format;Quelle;Inhalt
@@ -78,7 +98,8 @@ Zeit;Format;Quelle;Inhalt
 | `Quelle` | `Kamera`, `Bildschirm`, `Datei` or `Zwischenablage` |
 | `Inhalt` | the content |
 
-What was done with a code (*ActionsDone*) is not exported.
+> [!WARNING]
+> **Excel changes digits when it opens a CSV file.** It takes contents that consist only of digits for numbers: `04012345000009` loses its zero, and everything after the 15th digit of an SSCC becomes `0`. Saved again, the file contains the changed values. Use the workbook for Excel, and CSV for programs that import it.
 
 **CSV injection protection.** A field that starts – also after spaces – with `=`, `+`, `-`, `@`, a tab or a line break (or the full-width forms of these characters) gets an apostrophe `'` in front, so that Excel and LibreOffice show it as text instead of running it as a formula. A QR code with `=HYPERLINK(…)` therefore cannot act when the file is opened. The apostrophe is part of the exported value, as in the example above. Fields containing a semicolon, quotation mark, line break or leading/trailing space are quoted.
 
@@ -115,7 +136,7 @@ Uninstalling alone leaves steps 1 and 3 undone – see [Installation › Updates
 
 ## Linux and macOS
 
-What Lupe looks at and what the history contains is the same as on Windows. Settings and history are readable only by your user: new folders are created with mode `0700`, the files with `0600`. A CSV export goes where you choose and is not restricted this way: a new file follows your umask, an existing file you overwrite keeps its permissions.
+What Lupe looks at and what the history contains is the same as on Windows. Settings and history are readable only by your user: new folders are created with mode `0700`, the files with `0600`. An export goes where you choose and is not restricted this way: a new file follows your umask, an existing file you overwrite keeps its permissions.
 
 | | Linux | macOS |
 |---|---|---|
