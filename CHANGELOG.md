@@ -4,20 +4,31 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-24
+
+New: the history as an Excel workbook, a replacement for the GS1 separator when typing, and the image name or JSON on the command line. Updating is recommended for everyone: the new version of the recognition library fixes a memory error (see *Security*). Settings files, the history, the exit codes and the format of the command-line output from 1.0.0 stay valid.
+
+On macOS, Lupe is still only partly tested: on a real Mac (Apple Silicon), the screen scan and the shortcut have now been tried as well; typing, a real camera, several monitors and Intel Macs have not ([Limitations](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/limitations.md#linux-and-macos)). Where another change below has not been tried on a real system, its entry says so.
+
+### Security
+- MaxiCode: a crafted or damaged code whose content ends in the middle of a number or a change of character set made the recognition read past the end of its buffer and return the few bytes found there as content. zxing-cpp 3.2.2 no longer does; such a code is not read. Version 1.0.0 is affected.
+- .NET 10.0.16 (1.0.0: 10.0.15), the security update of December 2026, in the packages that include .NET.
+
 ### Added
-- Every release file has a build attestation from GitHub: `gh attestation verify <file> -R ict-baden/lupe` checks that the workflow of this repository built it, and from which commit ([Installation › Checksum and origin](https://github.com/ict-baden/lupe/blob/main/docs/installation.md#checksum-and-origin)). The files are still not code-signed.
-- *Settings › On a detected code › GS1 separator*: a character that is typed in place of the group separator in GS1 codes, e.g. `|` – so batch and expiry date stay apart in the target field (`10CH-4711|17271231`). Default: leave it out, as before. The clipboard, the history and links keep the original; in the settings file: `TypeGroupSeparator` ([Settings](https://github.com/ict-baden/lupe/blob/main/docs/settings.md#on-a-detected-code)).
-- Command line: `read --with-file` puts the path of the image in front of every line, and `read --json` prints one line of JSON per image, with its codes, their position and the error if it could not be read. JSON arrives unchanged through every console code page and pipe. Without these options, the output is the same as before ([Command line](https://github.com/ict-baden/lupe/blob/main/docs/command-line.md#json)).
-- *History › Export …* writes an Excel workbook (`.xlsx`): time as a date cell, contents always as text. In the CSV file, Excel turned digits into numbers – a GTIN lost its leading zero, an SSCC its last digits. Checked with the validator of the Open XML SDK and with openpyxl, ExcelDataReader and ClosedXML, not opened in Excel or LibreOffice yet ([Data & privacy](https://github.com/ict-baden/lupe/blob/main/docs/data-and-privacy.md#export)).
+- *History › Export …* writes an Excel workbook (`.xlsx`): time as a date cell, contents always as text. In the CSV file, Excel turned digits into numbers – a GTIN lost its leading zero, an SSCC its last digits. Checked in Excel (opened and read by a script, German version), with the validator of the Open XML SDK and with openpyxl, ExcelDataReader and ClosedXML; not opened in LibreOffice yet ([Data & privacy](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/data-and-privacy.md#export)).
+- *Settings › On a detected code › GS1 separator*: a character that is typed in place of the group separator in GS1 codes, e.g. `|` – so batch and expiry date stay apart in the target field (`10CH-4711|17271231`). Default: leave it out, as before. The clipboard, the history and links keep the original; in the settings file: `TypeGroupSeparator` ([Settings](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/settings.md#on-a-detected-code)).
+- Command line: `read --with-file` puts the path of the image in front of every line, and `read --json` prints one line of JSON per image, with its codes, their position and the error if it could not be read. JSON arrives unchanged through every console code page and pipe. Without these options, the output is the same as before ([Command line](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/command-line.md#json)).
 - Screen scan without a mouse: in the selection, <kbd>Enter</kbd> or <kbd>Space</kbd> takes the whole monitor under the mouse pointer, like a click without dragging, or the main monitor if the mouse has not been used.
+- Every release file has a build attestation from GitHub: `gh attestation verify <file> -R ict-baden/lupe` checks that the workflow of this repository built it, and from which commit ([Installation › Checksum and origin](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/installation.md#checksum-and-origin)). The files are still not code-signed.
 
 ### Changed
-- `SECURITY.md` and the issue chooser: without a GitHub account, vulnerabilities are reported by email to security@ict-baden.de (policy: https://ict-baden.de/en/security/) instead of through the contact page. Customers with a support contract also receive security fixes for the previous major version until twelve months after its successor appears.
-- `CLAUDE.md` no longer refers to internal repositories; it points to `CONTRIBUTING.md` and `docs/development.md`.
 - *History*: the button *Export as CSV …* is now called *Export …* and suggests the Excel workbook. CSV is the second type in the dialog, its content is unchanged. The message names the number of exported entries.
-- zxing-cpp 3.2.2 (1.0.0: 3.1.1) for reading codes, Avalonia 12.2.2 for the interface and FlashCap 1.14.0 for the camera on Linux; *About* and `THIRD-PARTY-NOTICES.txt` name the new versions.
 - Default link rule: it now also matches addresses in capitals (`HTTPS://EXAMPLE.ORG/A1`), as many QR codes contain them. Existing settings files keep their rules; put `(?i)` in front of the pattern `^https://\S+$` to get the same.
+- zxing-cpp 3.2.2 (1.0.0: 3.1.1) for reading codes, Avalonia 12.2.2 for the interface and FlashCap 1.14.0 for the camera on Linux; *About* and `THIRD-PARTY-NOTICES.txt` name the new versions.
+- Documentation: [Settings](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/settings.md#the-settings-file) now describes every key of the settings file, the language and the shortcut on macOS. [Data & privacy](https://github.com/ict-baden/lupe/blob/v1.1.0/docs/data-and-privacy.md) says where the single `Lupe.exe` unpacks its libraries, and that QR codes for two-factor authentication and Wi-Fi put a key or a password into the history. Corrected: *Type* under *Camera, file and clipboard* works for the camera, the command line follows the language set in Lupe, and what has been tried on a real Mac.
+- `SECURITY.md` and the issue chooser: without a GitHub account, vulnerabilities are reported by email to security@ict-baden.de (policy: https://ict-baden.de/en/security/) instead of through the contact page. Customers with a support contract also receive security fixes for the previous major version until twelve months after its successor appears.
 - CI: every action is pinned to a full commit and the container images of the zxing-cpp build to a digest, so a moved tag cannot bring foreign code into the packages; the run stops at one that is not. A test compares all places that name a package version, and Dependabot no longer mixes shipped packages with test packages.
+- `CLAUDE.md` no longer refers to internal repositories; it points to `CONTRIBUTING.md` and `docs/development.md`.
 
 ### Fixed
 - macOS screen scan: on a second desktop with an app in full screen (e.g. Chrome), the shortcut ⌥⌘Q showed the selection on the desktop of the Lupe window instead of the current one. The selection, the choice of several codes and the notification now appear on the current desktop, also over an app in full screen. While they are shown, Lupe has no Dock icon; macOS only lets such windows over another app in full screen then. Tested on a real Mac (Apple Silicon, macOS 26).
@@ -36,10 +47,6 @@ All notable changes to Lupe. The format follows [Keep a Changelog](https://keepa
 - Wayland: while the desktop asked for permission for the shortcut, the Lupe window did not appear or did not respond, for up to two minutes. The shortcut is now registered in the background; until then, Lupe shows it as not registered yet. Checked with a simulated desktop, not under Wayland.
 - Linux (X11): typing no longer depends on the active keyboard layout and on Caps Lock. With two layouts set up and the second one active, characters came out wrong (e.g. y and z swapped); with Caps Lock on, capital and small letters were swapped. Lupe switches both back to what they were after typing.
 - Linux: an image file with huge dimensions (a PNG of 76 KB can have 400 million pixels) took more than 2 GB of memory before it was reduced, or failed with a technical message. JPEG and WebP are now loaded reduced right away; the other formats are refused above 200 megapixels, before any memory is reserved.
-
-### Security
-- MaxiCode: a crafted or damaged code whose content ends in the middle of a number or a change of character set made the recognition read past the end of its buffer and return the few bytes found there as content. zxing-cpp 3.2.2 no longer does; such a code is not read. Version 1.0.0 is affected.
-- .NET 10.0.16 (1.0.0: 10.0.15), the security update of December 2026, in the packages that include .NET.
 
 ## [1.0.0] – 2026-11-21
 

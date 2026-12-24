@@ -11,7 +11,7 @@
   <img alt="Data stays on this PC" src="https://img.shields.io/badge/Data-stays%20local-2E7D32">
   <img alt="User interface in English, German, Spanish, French and Chinese" src="https://img.shields.io/badge/UI-en%20%7C%20de%20%7C%20es%20%7C%20fr%20%7C%20zh--Hans-6B7280">
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/Licence-MIT-blue"></a>
-  <img alt="Status: version 1.0, macOS partly tested" src="https://img.shields.io/badge/Status-1.0%20%C2%B7%20macOS%20partly%20tested-2E7D32">
+  <img alt="Status: version 1.1, macOS partly tested" src="https://img.shields.io/badge/Status-1.1%20%C2%B7%20macOS%20partly%20tested-2E7D32">
   <a href="https://github.com/ict-baden/lupe/actions/workflows/build.yml"><img alt="Build" src="https://github.com/ict-baden/lupe/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
@@ -130,18 +130,18 @@
   </tr>
 </table>
 
-**① Download** – the current version is **Lupe 1.0.0**, the release marked [**Latest**](https://github.com/ict-baden/lupe/releases/latest) under *Releases* on the right of the repository page. Its file names carry the version; only `Lupe.exe` keeps its name, so [`releases/latest/download/Lupe.exe`](https://github.com/ict-baden/lupe/releases/latest/download/Lupe.exe) always delivers the current version:
+**① Download** – the current version is **Lupe 1.1.0**, the release marked [**Latest**](https://github.com/ict-baden/lupe/releases/latest) under *Releases* on the right of the repository page. Its file names carry the version; only `Lupe.exe` keeps its name, so [`releases/latest/download/Lupe.exe`](https://github.com/ict-baden/lupe/releases/latest/download/Lupe.exe) always delivers the current version:
 
 | File | What it is |
 |---|---|
-| [`Lupe-1.0.0-x64.msi`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-x64.msi) | Installer for all users, Start menu entry, no autostart; .NET included. |
-| [`Lupe.exe`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe.exe) | A single file that runs without installation; .NET included. |
-| [`Lupe-1.0.0-win-x64-framework.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-win-x64-framework.zip) | Small variant; needs the .NET 10 Runtime. |
-| [`lupe_1.0.0_amd64.deb`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/lupe_1.0.0_amd64.deb) | Linux package for Debian and Ubuntu (x64): `sudo apt install ./lupe_1.0.0_amd64.deb`. |
-| [`Lupe-1.0.0-linux-x64.tar.gz`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-linux-x64.tar.gz), [`Lupe-1.0.0-linux-arm64.tar.gz`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-linux-arm64.tar.gz) | Linux, any distribution with glibc 2.31 or later (Ubuntu 20.04, Debian 11 and newer): unpack and run `lupe/install.sh` (per user, no root). |
-| [`Lupe-1.0.0-macos-arm64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-macos-arm64.zip), [`Lupe-1.0.0-macos-x64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/Lupe-1.0.0-macos-x64.zip) | `Lupe.app` for Apple Silicon or Intel Macs, not yet notarised: the first time, allow it under *System Settings › Privacy & Security › Open Anyway* ([how](docs/installation.md#macos)). macOS is only partly tested, see [Limits](#limits-honestly). |
+| [`Lupe-1.1.0-x64.msi`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe-1.1.0-x64.msi) | Installer for all users, Start menu entry, no autostart; .NET included. |
+| [`Lupe.exe`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe.exe) | A single file that runs without installation; .NET included. |
+| [`Lupe-1.1.0-win-x64-framework.zip`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe-1.1.0-win-x64-framework.zip) | Small variant; needs the .NET 10 Runtime. |
+| [`lupe_1.1.0_amd64.deb`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/lupe_1.1.0_amd64.deb) | Linux package for Debian and Ubuntu (x64): `sudo apt install ./lupe_1.1.0_amd64.deb`. |
+| [`Lupe-1.1.0-linux-x64.tar.gz`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe-1.1.0-linux-x64.tar.gz), [`Lupe-1.1.0-linux-arm64.tar.gz`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe-1.1.0-linux-arm64.tar.gz) | Linux, any distribution with glibc 2.31 or later (Ubuntu 20.04, Debian 11 and newer): unpack and run `lupe/install.sh` (per user, no root). |
+| [`Lupe-1.1.0-macos-arm64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe-1.1.0-macos-arm64.zip), [`Lupe-1.1.0-macos-x64.zip`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/Lupe-1.1.0-macos-x64.zip) | `Lupe.app` for Apple Silicon or Intel Macs, not yet notarised: the first time, allow it under *System Settings › Privacy & Security › Open Anyway* ([how](docs/installation.md#macos)). macOS is only partly tested, see [Limits](#limits-honestly). |
 
-Checksums of all files: [`SHA256SUMS.txt`](https://github.com/ict-baden/lupe/releases/download/v1.0.0/SHA256SUMS.txt). From version 1.1.0 on, the files also carry a GitHub build attestation: `gh attestation verify <file> -R ict-baden/lupe` ([what it proves](docs/installation.md#checksum-and-origin)). What changed: [CHANGELOG](CHANGELOG.md).
+Checksums of all files: [`SHA256SUMS.txt`](https://github.com/ict-baden/lupe/releases/download/v1.1.0/SHA256SUMS.txt). The files also carry a GitHub build attestation: `gh attestation verify <file> -R ict-baden/lupe` ([what it proves](docs/installation.md#checksum-and-origin)). What changed: [CHANGELOG](CHANGELOG.md).
 
 <details>
 <summary><b>Newest build from <code>main</code></b> (pre-release <i>latest</i>, for trying out changes, not for distribution)</summary>
